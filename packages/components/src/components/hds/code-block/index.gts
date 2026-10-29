@@ -7,7 +7,6 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { assert } from '@ember/debug';
 import { renderSettled } from '@ember/renderer';
-import { deferToAnimationFrame } from '../../../utils/hds-defer.ts';
 import { htmlSafe } from '@ember/template';
 import { guidFor } from '@ember/object/internals';
 import { isDestroyed, isDestroying } from '@ember/destroyable';
@@ -98,13 +97,12 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
       '.hds-code-block__code'
     ) as HTMLPreElement;
     this._observer = new ResizeObserver((entries) => {
-      if (entries.some((entry) => entry.contentBoxSize)) {
-        // layout-affecting work is deferred to avoid ResizeObserver loop errors
-        deferToAnimationFrame(this, () => {
+      entries.forEach((entry) => {
+        if (entry.contentBoxSize) {
           this._updateCodeHeights();
           this._updatePrismPlugins();
-        });
-      }
+        }
+      });
     });
     this._observer.observe(element);
 
