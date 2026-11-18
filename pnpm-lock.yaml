@@ -2951,7 +2951,7 @@ packages:
 
   '@hashicorp/design-system-components@file:packages/components':
     resolution: {directory: packages/components, type: directory}
-    engines: {node: '>= 18'}
+    engines: {node: '>= 24'}
     peerDependencies:
       '@ember/string': ^3.1.1 || ^4.0.0
       ember-basic-dropdown: ^7.3.0 || ^8.6.1
