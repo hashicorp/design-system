@@ -52,7 +52,7 @@ const reviewUsagePrompt: McpPrompt<typeof argsSchema> = {
 3. ${COMPONENT_EVIDENCE_GUIDANCE}
 4. Review styling and token usage. ${STYLING_GUIDANCE} Flag hard-coded values that a token covers, and token names that ${SEARCH_TOKENS_TOOL_NAME} reports a migration for.
 5. Review icon usage. ${ICON_GUIDANCE}
-6. Consider theming. ${THEMING_GUIDANCE}
+6. (Optional) If theming is relevant to the application, consider theming. ${THEMING_GUIDANCE}
 7. Check unsupported arguments, incorrect composition, state and event handling, and documented application-owned accessibility responsibilities such as accessible names, keyboard interaction, and focus handling. Identify custom markup or styling that duplicates a verified HDS capability only when replacement would preserve the intended behavior. Separate confirmed issues from questions requiring runtime checks; static review does not establish accessibility conformance.
 
 Return prioritized findings with severity, the relevant code location or excerpt, documented evidence and links, impact, and a minimal suggested correction. Include targeted verification steps for behavior and accessibility. If there are no supported findings, say so and identify any unresolved checks. Keep the response focused on review rather than rewriting the entire snippet; do not edit files or install dependencies.`,

@@ -35,10 +35,14 @@ const versionAwareTokenGuidance = [
 const versionUnawareTokenGuidance = ["--hds-* CSS variables"];
 const stylingAndThemingGuidance = [
   "Prefer documented HDS CSS helper classes",
+  "Semantic tokens describe a purpose, while core tokens describe primitive values",
+  "--hds-foreground-color-action and the core --hds-core-color-blue-200",
   "Prefer semantic tokens over core tokens",
   "avoid component-level tokens",
   "search_hds_icons",
-  "Core color tokens do not respond to light and dark Carbon themes",
+  "represent palette values and do not respond to light and dark Carbon themes",
+  "semantic color tokens describe a purpose",
+  "(Optional) If theming is relevant to the application",
   "Catalog modes and values describe available token data",
   "Check the application's token bundle and theme configuration",
   'the "Carbon theme" tab',
@@ -173,8 +177,29 @@ describe("Helios workflow prompts", () => {
     const steps = [
       "4. Review styling and token usage.",
       "5. Review icon usage.",
-      "6. Consider theming.",
+      "6. (Optional) If theming is relevant to the application, consider theming.",
       "7. Check unsupported arguments",
+    ];
+    const positions = steps.map((step) => content.text.indexOf(step));
+
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect(positions).toStrictEqual([...positions].sort((a, b) => a - b));
+  });
+
+  it("considers styling, icons and theming before producing an implementation", async () => {
+    const result = await client.getPrompt({
+      name: "implement_hds_pattern",
+      arguments: { requirements: "Build a settings form" },
+    });
+    const content = result.messages[0].content;
+    if (content.type !== "text") {
+      throw new Error("Expected text instructions");
+    }
+    const steps = [
+      "5. Prefer documented HDS CSS helper classes",
+      "6. Use search_hds_icons",
+      "7. (Optional) If theming is relevant to the application, consider theming.",
+      "8. Produce a focused Ember implementation",
     ];
     const positions = steps.map((step) => content.text.indexOf(step));
 
