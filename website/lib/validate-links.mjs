@@ -59,10 +59,7 @@ async function appRouteToFilePath(route) {
 
   // Handle root route
   if (cleanRoute === '/' || cleanRoute === '') {
-    return {
-      path: path.join(docsDir, 'index.md'),
-      exists: await fileExists(path.join(docsDir, 'index.md')),
-    };
+    return { path: '/ (homepage)', exists: true };
   }
 
   // Check if it's a top-level Ember route (like /foundations, /about)
@@ -102,8 +99,9 @@ function extractLinks(content) {
   const links = [];
 
   // Pattern: [text](url) or ![alt](url)
-  // Accounts for Markdown image extensions: (url "title") or (url =size)
-  const linkPattern = /(!?\[[^\]]*\])\(([^)"\s=]+)(\s+[^)]*?)?\)/g;
+  // Captures URL up to whitespace, which separates it from Markdown image extensions like "title" or =size
+  // This allows = in URLs for query parameters like ?tab=code
+  const linkPattern = /(!?\[[^\]]*\])\(([^)"\s]+)(\s+[^)]*?)?\)/g;
   let match;
 
   while ((match = linkPattern.exec(content)) !== null) {
