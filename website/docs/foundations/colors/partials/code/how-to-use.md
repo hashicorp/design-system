@@ -18,6 +18,6 @@ When a “border-color” CSS helper is used on an element a `1px solid` border 
 
 ### Design tokens
 
-Use the color [design tokens](../foundations/tokens) directly in your CSS definitions.
+Use the color [design tokens](/foundations/tokens) directly in your CSS definitions.
 
 [[code-snippets/colors-tokens]]

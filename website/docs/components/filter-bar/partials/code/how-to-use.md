@@ -68,7 +68,7 @@ The `numerical` filter type is used for any data which is numerical in nature. I
 
 There are filter types available for various date and time data through the `date`, `time`, and `datetime` filter types. All three types also support the `between` selector.
 
-Dates and times are formatted in the applied filter tags using the [ember-intl](getting-started/for-engineers#internationalization) service.
+Dates and times are formatted in the applied filter tags using the [ember-intl](/getting-started/for-engineers#internationalization) service.
 
 [[code-snippets/filter-bar-type-date]]
 

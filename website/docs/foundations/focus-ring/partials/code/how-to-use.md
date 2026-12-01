@@ -19,7 +19,7 @@ Note that `border-radius` is not included with this token and needs to be set ac
 
 ### Design tokens (recommended)
 
-Use the `--hds-focus-ring-box-shadow-action` [design token](./tokens) directly in your CSS definitions. Note that it can only be used with the `box-shadow` property.
+Use the `--hds-focus-ring-box-shadow-action` [design token](/foundations/tokens) directly in your CSS definitions. Note that it can only be used with the `box-shadow` property.
 
 [[code-snippets/focus-ring-token-usage]]
 

@@ -11,7 +11,7 @@ We’re currently accepting collaborations only from HashiCorp employees. Some r
 
 !!!
 
-We think of contributions as an opportunity for **collaboration** and are open to them as long as they follow our [collaborative process](/about/contribution/#our-collaborative-process).
+We think of contributions as an opportunity for **collaboration** and are open to them as long as they follow our [collaborative process](/about/contribution#our-collaborative-process).
 
 ## Direct contributions
 

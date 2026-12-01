@@ -61,6 +61,6 @@ The following are recommended style and weight combinations for use in our appli
 
 ### Design tokens
 
-Helios offers numerous [typographic design tokens](./tokens) should your project require more flexibility.
+Helios offers numerous [typographic design tokens](/foundations/tokens) should your project require more flexibility.
 
 Since these are “atomic” definitions that associate a particular typographic property (e.g., `font-size`, `line-height`, `letter-spacing`, etc.) to a single value, we don’t consider them “typographic” styles. Therefore, we advise against using them directly in your CSS and recommend using the CSS helper classes instead.
