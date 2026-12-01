@@ -36,6 +36,7 @@
     "start:prember": "pnpm build:packages && PREMBER=true ember serve",
     "algolia:index": "node docs-scraper/index-website-content.mjs",
     "test": "concurrently \"pnpm:lint\" \"pnpm:test:*\" --names \"lint,test:\"",
+    "test:link-validator": "vitest run lib/validate-links.test.mjs",
     "test:ember": "pnpm build:packages && ember test",
     "test:ember-a11y": "pnpm build:packages && ENABLE_A11Y_AUDIT=true ember test --server"
   },
@@ -158,6 +159,7 @@
     "unist-util-remove": "^4.0.0",
     "unist-util-select": "^5.1.0",
     "unist-util-visit": "^5.0.0",
+    "vitest": "^5.1.2",
     "walk-sync": "^3.0.0",
     "webpack": "^5.104.1",
     "yaml-front-matter": "^4.1.1"
