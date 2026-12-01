@@ -32,6 +32,8 @@ const INDEX_ROUTES = new Set([
   'error',
 ]);
 
+export { INDEX_ROUTES, extractLinks, appRouteToFilePath };
+
 /**
  * Check if a file exists
  */
@@ -89,7 +91,8 @@ async function appRouteToFilePath(route) {
 
 /**
  * Extract all links from markdown content
- * Returns array of {link, type, raw} where type is 'app-route', 'relative', 'asset', or 'external'
+ * Returns array of {link, type, raw} where type is 'app-route', 'asset', 'relative', or 'external'
+ * Relative links are extracted and flagged as errors during validation.
  *
  * Note: Handles Markdown image syntax extensions like:
  * ![alt](/path/to/image.png =295x*)
@@ -126,48 +129,12 @@ function extractLinks(content) {
     ) {
       links.push({ link: basePath, type: 'external', raw: url });
     } else if (basePath.length > 0) {
+      // Relative links are extracted and will be flagged as errors
       links.push({ link: basePath, type: 'relative', raw: url });
     }
   }
 
   return links;
-}
-
-/**
- * Check if a relative path exists
- */
-async function checkRelativeLink(linkPath, fromFile) {
-  const baseDir = path.dirname(fromFile);
-  const resolvedPath = path.resolve(baseDir, linkPath);
-
-  // Normalize path to avoid directory traversal beyond docsDir
-  const normalized = path.normalize(resolvedPath);
-  if (!normalized.startsWith(docsDir)) {
-    return { exists: false, reason: 'outside docs directory' };
-  }
-
-  if (await fileExists(resolvedPath)) {
-    return { exists: true };
-  }
-
-  // Try adding .md extension
-  if (await fileExists(`${resolvedPath}.md`)) {
-    return { exists: true };
-  }
-
-  // Try as directory with index.md
-  if (await fileExists(path.join(resolvedPath, 'index.md'))) {
-    return { exists: true };
-  }
-
-  return {
-    exists: false,
-    tried: [
-      resolvedPath,
-      `${resolvedPath}.md`,
-      path.join(resolvedPath, 'index.md'),
-    ],
-  };
 }
 
 async function validateLinks() {
@@ -221,20 +188,16 @@ async function validateLinks() {
           if (await fileExists(assetPath)) {
             exists = true;
           } else {
-            reason = `Asset file not found in website/public/assets/`;
+            reason = `Asset does not exist. Expected: website/public/assets/${link.slice('/assets/'.length)}`;
           }
         } else if (type === 'app-route') {
           const result = await appRouteToFilePath(link);
           exists = result.exists;
           if (!exists) {
-            reason = `Route does not map to any docs file. Tried: ${result.path}`;
+            reason = `Route does not exist. Tried: ${result.path}`;
           }
         } else if (type === 'relative') {
-          const result = await checkRelativeLink(link, file);
-          exists = result.exists;
-          if (!exists) {
-            reason = `File not found. Tried: ${result.tried?.join(', ') || 'unknown'}`;
-          }
+          reason = `Relative link not allowed. Use app-relative route instead, e.g., /components/button instead of ../button`;
         }
 
         if (!exists) {
@@ -289,7 +252,10 @@ async function validateLinks() {
   process.exit(1);
 }
 
-validateLinks().catch((err) => {
-  console.error('Fatal error:', err);
-  process.exit(1);
-});
+// Only run as CLI if this is the main module
+if (import.meta.url === `file://${process.argv[1]}`) {
+  validateLinks().catch((err) => {
+    console.error('Fatal error:', err);
+    process.exit(1);
+  });
+}
