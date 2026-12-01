@@ -52,6 +52,9 @@ jobs:
       - name: Lint
         run: pnpm lint
         working-directory: website
+      - name: Validate Documentation Links
+        run: pnpm lint:links
+        working-directory: website
 
   test:
     name: "Test"
