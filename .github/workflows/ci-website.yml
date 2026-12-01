@@ -81,6 +81,9 @@ jobs:
       - name: Check Component Catalog
         run: pnpm test:component-catalog
         working-directory: packages/components
+      - name: Test Link Validator
+        run: pnpm test:link-validator
+        working-directory: website
       - name: Run Tests
         run: pnpm exec ember test
         working-directory: website

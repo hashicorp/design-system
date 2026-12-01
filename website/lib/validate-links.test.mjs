@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { extractLinks, INDEX_ROUTES } from './validate-links.mjs';
+import {
+  appRouteToFilePath,
+  extractLinks,
+  INDEX_ROUTES,
+} from './validate-links.mjs';
 
 describe('extractLinks', () => {
   it('extracts basic markdown links', () => {
@@ -78,6 +82,68 @@ describe('extractLinks', () => {
     const links = extractLinks(content);
     expect(links).toHaveLength(1);
     expect(links[0].link).toBe('/image.png');
+  });
+
+  it('extracts reference-style markdown links and images', () => {
+    const content = `
+[guide][guide]
+![kitten][kitten]
+
+[guide]: /about/contribution/
+[kitten]: /assets/testing/small_cat.png =250x250 "Optional title"
+`;
+    const links = extractLinks(content);
+
+    expect(links).toEqual([
+      {
+        link: '/about/contribution/',
+        type: 'app-route',
+        raw: '/about/contribution/',
+      },
+      {
+        link: '/assets/testing/small_cat.png',
+        type: 'asset',
+        raw: '/assets/testing/small_cat.png',
+      },
+    ]);
+  });
+
+  it('extracts destinations from HTML links and images', () => {
+    const content =
+      '<a href="/about/contribution/">Contribution</a>\n<img src="/assets/testing/small_cat.png">';
+    const links = extractLinks(content);
+
+    expect(links).toEqual([
+      {
+        link: '/about/contribution/',
+        type: 'app-route',
+        raw: '/about/contribution/',
+      },
+      {
+        link: '/assets/testing/small_cat.png',
+        type: 'asset',
+        raw: '/assets/testing/small_cat.png',
+      },
+    ]);
+  });
+
+  it('rejects same-origin absolute URLs but skips other origins', () => {
+    const content =
+      '[internal](https://helios.hashicorp.design/about/contribution/?tab=guide#start) [external](https://example.com/about)';
+    const links = extractLinks(content);
+
+    expect(links).toEqual([
+      {
+        link: 'https://helios.hashicorp.design/about/contribution/?tab=guide#start',
+        type: 'absolute-internal',
+        raw: 'https://helios.hashicorp.design/about/contribution/?tab=guide#start',
+      },
+      {
+        link: 'https://example.com/about',
+        type: 'external',
+        raw: 'https://example.com/about',
+      },
+    ]);
   });
 
   it('extracts root link', () => {
@@ -178,12 +244,10 @@ Email: test@example.com (not a link)
   });
 
   it('handles links in code blocks', () => {
-    // Note: This extracts links even in code blocks since we're doing simple regex
-    // In practice, Markdown code blocks might need special handling
     const content = '`[link](/page)` and [real link](/other)';
     const links = extractLinks(content);
-    // Both are extracted - this is a limitation of the simple regex approach
-    expect(links.length).toBeGreaterThanOrEqual(1);
+    expect(links).toHaveLength(1);
+    expect(links[0].link).toBe('/other');
   });
 
   it('handles empty content', () => {
@@ -238,5 +302,28 @@ describe('INDEX_ROUTES', () => {
 
   it('is a Set for efficient lookup', () => {
     expect(INDEX_ROUTES).toBeInstanceOf(Set);
+  });
+});
+
+describe('appRouteToFilePath', () => {
+  it('normalizes trailing slashes on standalone pages', async () => {
+    const result = await appRouteToFilePath('/about/contribution/');
+
+    expect(result.exists).toBe(true);
+    expect(result.path).toMatch(/website\/docs\/about\/contribution\.md$/);
+  });
+
+  it('rejects routes that resolve outside the docs directory', async () => {
+    const result = await appRouteToFilePath('/../README');
+
+    expect(result.exists).toBe(false);
+  });
+
+  it('rejects source-only partials', async () => {
+    const result = await appRouteToFilePath(
+      '/components/button/partials/guidelines/guidelines',
+    );
+
+    expect(result.exists).toBe(false);
   });
 });

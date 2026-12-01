@@ -4,10 +4,17 @@
  * Copyright IBM Corp. 2021, 2026
  * SPDX-License-Identifier: MPL-2.0
  *
- * Validates internal links in markdown documentation files.
- * Handles both relative file paths and app-relative routes (starting with /).
+ * Checks links in the website's Markdown documentation.
  *
- * App-relative routes are validated by converting them to file paths:
+ * Flow: extract common Markdown/HTML destinations, classify them, validate local
+ * routes and assets, and report failures by source file.
+ *
+ * App routes map to docs files where applicable; the homepage and known top-level
+ * category routes (e.g., /components, /patterns) are recognized without files. Assets map to website/public/assets.
+ * Relative paths and same-origin absolute URLs are invalid; fragment-only and
+ * mailto links are ignored, and external URLs are skipped.
+ *
+ * Examples of app-route mappings:
  * - /components/button → docs/components/button/index.md
  * - /about/support → docs/about/support.md
  */
@@ -19,6 +26,7 @@ import { glob } from 'glob';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const docsDir = path.resolve(__dirname, '../docs');
+const siteOrigin = 'https://helios.hashicorp.design';
 
 // Top-level routes that don't have index.md files
 const INDEX_ROUTES = new Set([
@@ -34,9 +42,6 @@ const INDEX_ROUTES = new Set([
 
 export { INDEX_ROUTES, extractLinks, appRouteToFilePath };
 
-/**
- * Check if a file exists
- */
 async function fileExists(filePath) {
   try {
     await fs.access(filePath);
@@ -46,42 +51,61 @@ async function fileExists(filePath) {
   }
 }
 
+function resolveDocsPath(route) {
+  const filePath = path.resolve(docsDir, `.${route}`);
+  const relativePath = path.relative(docsDir, filePath);
+
+  // Never let a route resolve to a file outside the docs tree.
+  if (
+    relativePath === '..' ||
+    relativePath.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relativePath)
+  ) {
+    return null;
+  }
+
+  return filePath;
+}
+
 /**
- * Convert app-relative routes to file paths
- * Handles both directory-based routes and standalone .md files:
- * - /components/button → docs/components/button/index.md
- * - /about/support → docs/about/support.md
- * - /components/button?tab=code → docs/components/button/index.md (strips query params/fragments)
- *
- * Also recognizes top-level Ember routes that may not have index files
+ * Validate an app route by mapping it to a docs file when one exists.
  */
 async function appRouteToFilePath(route) {
-  // Strip query params and fragments
-  const cleanRoute = route.split('?')[0].split('#')[0];
+  // Drop URL-only suffixes and trailing slashes before resolving the route.
+  const cleanRoute =
+    route.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
 
-  // Handle root route
+  // The homepage is valid without a corresponding docs file.
   if (cleanRoute === '/' || cleanRoute === '') {
     return { path: '/ (homepage)', exists: true };
   }
 
-  // Check if it's a top-level Ember route (like /foundations, /about)
+  // First, try directory-based route: /components/button → docs/components/button/index.md
+  const dirBasedPath = resolveDocsPath(`${cleanRoute}/index.md`);
+  if (!dirBasedPath) {
+    return { path: 'outside docs directory', exists: false };
+  }
+
   const routeParts = cleanRoute.split('/').filter(Boolean);
+  // Partials are source fragments, not published routes.
+  if (routeParts.includes('partials')) {
+    return { path: dirBasedPath, exists: false };
+  }
+
+  // Top-level Ember routes are valid even without a Markdown source file.
   if (routeParts.length > 0 && INDEX_ROUTES.has(routeParts[0])) {
-    // If it's just the top-level route (e.g., /foundations), it's valid
     if (routeParts.length === 1) {
       return { path: `/${routeParts[0]} (Ember route)`, exists: true };
     }
   }
 
-  // First, try directory-based route: /components/button → docs/components/button/index.md
-  const dirBasedPath = path.join(docsDir, cleanRoute, 'index.md');
   if (await fileExists(dirBasedPath)) {
     return { path: dirBasedPath, exists: true };
   }
 
   // Then try standalone .md file: /about/support → docs/about/support.md
-  const fileBasedPath = path.join(docsDir, `${cleanRoute}.md`);
-  if (await fileExists(fileBasedPath)) {
+  const fileBasedPath = resolveDocsPath(`${cleanRoute}.md`);
+  if (fileBasedPath && (await fileExists(fileBasedPath))) {
     return { path: fileBasedPath, exists: true };
   }
 
@@ -90,47 +114,119 @@ async function appRouteToFilePath(route) {
 }
 
 /**
- * Extract all links from markdown content
- * Returns array of {link, type, raw} where type is 'app-route', 'asset', 'relative', or 'external'
- * Relative links are extracted and flagged as errors during validation.
+ * Extract destinations from inline/reference Markdown and basic HTML links/images.
+ * This handles common documentation forms without rendering full Markdown.
+ * Each destination is classified for validation as app-route, asset, relative,
+ * external, or absolute-internal.
  *
- * Note: Handles Markdown image syntax extensions like:
+ * Also accepts image size syntax and optional titles:
  * ![alt](/path/to/image.png =295x*)
  * ![alt](/path/to/image.png "title")
  */
 function extractLinks(content) {
   const links = [];
 
-  // Pattern: [text](url) or ![alt](url)
-  // Captures URL up to whitespace, which separates it from Markdown image extensions like "title" or =size
-  // This allows = in URLs for query parameters like ?tab=code
-  const linkPattern = /(!?\[[^\]]*\])\(([^)"\s]+)(\s+[^)]*?)?\)/g;
-  let match;
+  function addLink(destination) {
+    const url = destination.trim();
 
-  while ((match = linkPattern.exec(content)) !== null) {
-    // match[2] is the actual URL without extensions
-    let url = match[2].trim();
-
-    // Skip if it's a fragment-only link or mailto
-    if (url.startsWith('#') || url.startsWith('mailto:')) {
-      continue;
+    // Site-origin absolute URLs must not be skipped as external links.
+    if (/^https?:\/\//i.test(url)) {
+      try {
+        const parsedUrl = new URL(url);
+        if (parsedUrl.origin === siteOrigin) {
+          links.push({
+            link: url,
+            type: 'absolute-internal',
+            raw: destination,
+          });
+          return;
+        }
+      } catch {
+        // The scheme check below will still classify malformed URLs as external.
+      }
     }
 
-    // Strip fragments and query params for routing/file checking
+    if (url.startsWith('#') || url.startsWith('mailto:')) {
+      return;
+    }
+
     const basePath = url.split('?')[0].split('#')[0];
 
     if (basePath.startsWith('/assets/')) {
-      links.push({ link: basePath, type: 'asset', raw: url });
+      links.push({ link: basePath, type: 'asset', raw: destination });
     } else if (basePath.startsWith('/')) {
-      links.push({ link: basePath, type: 'app-route', raw: url });
-    } else if (
-      basePath.startsWith('http://') ||
-      basePath.startsWith('https://')
-    ) {
-      links.push({ link: basePath, type: 'external', raw: url });
+      links.push({ link: basePath, type: 'app-route', raw: destination });
+    } else if (/^https?:\/\//i.test(basePath)) {
+      links.push({ link: basePath, type: 'external', raw: destination });
     } else if (basePath.length > 0) {
-      // Relative links are extracted and will be flagged as errors
-      links.push({ link: basePath, type: 'relative', raw: url });
+      links.push({ link: basePath, type: 'relative', raw: destination });
+    }
+  }
+
+  // Ignore code examples so their sample URLs are not treated as documentation links.
+  const markdown = content
+    .replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*$/gm, '')
+    .replace(/(`+)[^\n]*?\1/g, '');
+  const definitions = new Map();
+  // Collect reference definitions before scanning their uses.
+  const definitionPattern =
+    /^[ \t]{0,3}\[([^\]]+)\]:[ \t]*(?:<([^>\n]+)>|(\S+))(?:[ \t]+.*)?$/gm;
+
+  const markdownWithoutDefinitions = markdown.replace(
+    definitionPattern,
+    (_match, label, bracketedUrl, bareUrl) => {
+      const key = label.trim().replace(/\s+/g, ' ').toLowerCase();
+      if (!definitions.has(key)) {
+        definitions.set(key, bracketedUrl ?? bareUrl);
+      }
+      return '';
+    },
+  );
+
+  // Extract inline Markdown links and image destinations.
+  const linkPattern = /(!?\[[^\]]*\])\(([^)"\s]+)(\s+[^)]*?)?\)/g;
+  let match;
+  while ((match = linkPattern.exec(markdownWithoutDefinitions)) !== null) {
+    addLink(match[2]);
+  }
+
+  // Resolve reference-style links using the definitions collected above.
+  const referencePattern = /(!?)\[([^\]]*)\](?:\[([^\]]*)\])?/g;
+  while ((match = referencePattern.exec(markdownWithoutDefinitions)) !== null) {
+    // Inline links were handled above; don't interpret their labels as references.
+    if (markdownWithoutDefinitions[referencePattern.lastIndex] === '(') {
+      continue;
+    }
+
+    const label = (match[3] || match[2])
+      .trim()
+      .replace(/\s+/g, ' ')
+      .toLowerCase();
+    const destination = definitions.get(label);
+    if (destination) {
+      addLink(destination);
+    }
+  }
+
+  // Support basic HTML anchors and images without parsing arbitrary HTML.
+  const htmlTagPattern = /<(a|img)\b([^>]*)>/gi;
+  let tagMatch;
+
+  while (
+    (tagMatch = htmlTagPattern.exec(markdownWithoutDefinitions)) !== null
+  ) {
+    const expectedAttribute =
+      tagMatch[1].toLowerCase() === 'a' ? 'href' : 'src';
+    const attributePattern = new RegExp(
+      `\\b${expectedAttribute}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'=<>\\x60]+))`,
+      'i',
+    );
+    const attributeMatch = attributePattern.exec(tagMatch[2]);
+    const destination =
+      attributeMatch?.[1] ?? attributeMatch?.[2] ?? attributeMatch?.[3];
+
+    if (destination) {
+      addLink(destination);
     }
   }
 
@@ -140,7 +236,6 @@ function extractLinks(content) {
 async function validateLinks() {
   console.log('🔍 Validating markdown links in', docsDir);
 
-  // Find all markdown files
   const mdFiles = await glob(`${docsDir}/**/*.md`, {
     ignore: 'node_modules/**',
   });
@@ -156,7 +251,6 @@ async function validateLinks() {
   let deadLinks = 0;
   const errors = [];
 
-  // Check each file
   for (const file of mdFiles) {
     try {
       const content = await fs.readFile(file, 'utf8');
@@ -167,10 +261,9 @@ async function validateLinks() {
         continue;
       }
 
-      // Check each link
       for (const { link, type, raw } of links) {
         if (type === 'external') {
-          // Skip external links for now
+          // Avoid network requests; external URLs are outside this checker's scope.
           continue;
         }
 
@@ -198,6 +291,8 @@ async function validateLinks() {
           }
         } else if (type === 'relative') {
           reason = `Relative link not allowed. Use app-relative route instead, e.g., /components/button instead of ../button`;
+        } else if (type === 'absolute-internal') {
+          reason = `Absolute internal links are not allowed. Use an app-relative route instead.`;
         }
 
         if (!exists) {
@@ -216,7 +311,6 @@ async function validateLinks() {
     }
   }
 
-  // Report results
   if (errors.length === 0) {
     console.log(
       `✅ All links validated successfully!\n   Checked: ${totalLinks} internal links across ${mdFiles.length} markdown files\n`,
@@ -226,6 +320,7 @@ async function validateLinks() {
 
   console.error(`\n❌ Found ${deadLinks} dead link(s):\n`);
 
+  // Group errors by source file so the output points back to each document.
   const errorsByFile = {};
   errors.forEach((err) => {
     if (!errorsByFile[err.file]) {
@@ -252,7 +347,7 @@ async function validateLinks() {
   process.exit(1);
 }
 
-// Only run as CLI if this is the main module
+// Keep imports side-effect-free so tests can use the exported helpers.
 if (import.meta.url === `file://${process.argv[1]}`) {
   validateLinks().catch((err) => {
     console.error('Fatal error:', err);
