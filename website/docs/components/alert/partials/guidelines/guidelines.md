@@ -44,7 +44,8 @@ Informational alerts are non-urgent, non-disruptive alerts that don’t require 
   </Hds::Alert>
   <Hds::Alert @type="inline" @color="highlight" as |A|>
     <A.Title>Upgrade</A.Title>
-    <A.Description>Looks like you’re getting close to using up free tier. Unlock more integrations and other premium features. [Upgrade now](https://helios.hashicorp.design/).</A.Description>
+    <A.Description>Looks like you’re getting close to using up free tier. Unlock more integrations and other premium features.
+    <Hds::Link::Inline @href="#" @color="secondary">Upgrade now</Hds::Link::Inline>.</A.Description>
       </Hds::Alert>
 </Doc::Layout>
 
