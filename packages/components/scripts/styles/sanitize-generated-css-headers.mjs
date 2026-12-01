@@ -69,6 +69,19 @@ function sanitizeRoot(root) {
   });
 
   normalizeNodeSpacing(root);
+
+  // Add "Do not edit" header after the copyright header if not present
+  if (canonicalHeaderNode) {
+    const hasDoNotEdit = canonicalHeaderNode.text.includes(
+      'Do not edit directly, this file was auto-generated.'
+    );
+
+    if (!hasDoNotEdit) {
+      canonicalHeaderNode.text =
+        canonicalHeaderNode.text +
+        '\n *\n * Do not edit directly, this file was auto-generated.';
+    }
+  }
 }
 
 export function sanitizeGeneratedCssHeadersWithSourceMap(

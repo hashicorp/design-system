@@ -40,6 +40,8 @@ describe('sanitizeGeneratedCssHeaders', () => {
 /**
  * Copyright IBM Corp. 2021, 2026
  * SPDX-License-Identifier: MPL-2.0
+ *
+ * Do not edit directly, this file was auto-generated.
  */
 .alpha { color: red; }
 
@@ -71,6 +73,8 @@ describe('sanitizeGeneratedCssHeaders', () => {
       `/**
  * Copyright IBM Corp. 2021, 2025
  * SPDX-License-Identifier: MPL-2.0
+ *
+ * Do not edit directly, this file was auto-generated.
  */
 .one { color: red; }
 
@@ -91,6 +95,29 @@ describe('sanitizeGeneratedCssHeaders', () => {
     const actual = sanitizeGeneratedCssHeaders(css);
 
     assert.match(actual, /\/\* custom note \*\//);
+  });
+
+  test('adds "do not edit" header after copyright if not present', () => {
+    const css = `/**
+ * Copyright IBM Corp. 2021, 2026
+ * SPDX-License-Identifier: MPL-2.0
+ */
+.one { color: red; }
+`;
+
+    const actual = sanitizeGeneratedCssHeaders(css);
+
+    assert.equal(
+      actual,
+      `/**
+ * Copyright IBM Corp. 2021, 2026
+ * SPDX-License-Identifier: MPL-2.0
+ *
+ * Do not edit directly, this file was auto-generated.
+ */
+.one { color: red; }
+`
+    );
   });
 
   test('composes source map after header cleanup', () => {
@@ -128,6 +155,8 @@ describe('sanitizeGeneratedCssHeaders', () => {
       `/**
  * Copyright IBM Corp. 2021, 2026
  * SPDX-License-Identifier: MPL-2.0
+ *
+ * Do not edit directly, this file was auto-generated.
  */
 .alpha .beta {
   color: red;
@@ -210,6 +239,8 @@ describe('sanitizeGeneratedCssHeaders', () => {
       `/**
  * Copyright IBM Corp. 2021, 2026
  * SPDX-License-Identifier: MPL-2.0
+ *
+ * Do not edit directly, this file was auto-generated.
  */
 .alpha .beta {
   color: red;
