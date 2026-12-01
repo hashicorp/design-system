@@ -14,7 +14,8 @@ describe('extractLinks', () => {
   });
 
   it('extracts multiple links from content', () => {
-    const content = 'See [button](/components/button) and [icon](/components/icon)';
+    const content =
+      'See [button](/components/button) and [icon](/components/icon)';
     const links = extractLinks(content);
     expect(links).toHaveLength(2);
     expect(links[0].link).toBe('/components/button');
@@ -160,7 +161,8 @@ Email: test@example.com (not a link)
 
   it('skips relative path links', () => {
     // Relative links are extracted and will be flagged as errors
-    const content = 'See [related](../related.md) and [button](/components/button)';
+    const content =
+      'See [related](../related.md) and [button](/components/button)';
     const links = extractLinks(content);
     expect(links).toHaveLength(2);
     expect(links[0]).toEqual({
