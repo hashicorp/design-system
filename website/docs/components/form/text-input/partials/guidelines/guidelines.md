@@ -11,7 +11,7 @@
 
 ## Types of text inputs
 
-Text Input accepts [a subset of types](https://helios.hashicorp.design/components/form/text-input?tab=code#component-api) and offer built in styling for the following:
+Text Input accepts [a subset of types](/components/form/text-input?tab=code#component-api) and offer built in styling for the following:
 
 ### Text
 

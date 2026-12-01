@@ -297,7 +297,7 @@ Some paragraph text after a self-closing component. This paragraph must not be e
   </C.Property>
   <C.Property @name="link-mid-sentence">
     <!-- link appears mid-sentence alongside other markdown -->
-    Accepts any [icon](https://helios.hashicorp.design/icons/library) name, or `false` for no icon.
+    Accepts any [icon](/icons/library) name, or `false` for no icon.
   </C.Property>
   <C.Property @name="multiple-links">
     <!-- multiple markdown links in the same description -->

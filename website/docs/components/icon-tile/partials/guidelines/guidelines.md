@@ -6,7 +6,7 @@
 
 ### When not to use
 
-- When an interactive or clickable element is needed. Use a [Button](https://helios.hashicorp.design/components/button) instead.
+- When an interactive or clickable element is needed. Use a [Button](/components/button) instead.
 
 ## Color
 
