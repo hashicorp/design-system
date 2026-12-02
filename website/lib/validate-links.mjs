@@ -51,10 +51,12 @@ export {
 
 async function fileExists(filePath) {
   try {
-    await fs.access(filePath);
-    return true;
-  } catch {
-    return false;
+    return (await fs.stat(filePath)).isFile();
+  } catch (error) {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') {
+      return false;
+    }
+    throw error;
   }
 }
 
@@ -191,10 +193,11 @@ function extractLinks(content) {
   );
 
   // Extract inline Markdown links and image destinations.
-  const linkPattern = /(!?\[[^\]]*\])\(([^)"\s]+)(\s+[^)]*?)?\)/g;
+  const linkPattern =
+    /(!?\[[^\]]*\])\((?:<([^<>\n]*)>|([^)"\s]+))(\s+[^)]*?)?\)/g;
   let match;
   while ((match = linkPattern.exec(markdownWithoutDefinitions)) !== null) {
-    addLink(match[2]);
+    addLink(match[2] ?? match[3]);
   }
 
   // Resolve reference-style links using the definitions collected above.
@@ -281,7 +284,7 @@ async function validateLinks(
           if (await fileExists(assetPath)) {
             exists = true;
           } else {
-            reason = `Asset does not exist. Expected: website/public/assets/${link.slice('/assets/'.length)}`;
+            reason = `Asset does not exist or is not a file. Expected: website/public/assets/${link.slice('/assets/'.length)}`;
           }
         } else if (type === 'app-route') {
           const result = await appRouteToFilePath(link, docsDirectory);

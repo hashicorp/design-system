@@ -223,6 +223,28 @@ Email: test@example.com (not a link)
     });
   });
 
+  it('extracts angle-bracketed link and image destinations', () => {
+    const content = [
+      '[button](</components/button?tab=code#example> "title")',
+      '[external](<https://example.com>)',
+      '![image](</assets/logo.png>)',
+    ].join('\n');
+
+    expect(extractLinks(content)).toEqual([
+      {
+        link: '/components/button',
+        type: 'app-route',
+        raw: '/components/button?tab=code#example',
+      },
+      {
+        link: 'https://example.com',
+        type: 'external',
+        raw: 'https://example.com',
+      },
+      { link: '/assets/logo.png', type: 'asset', raw: '/assets/logo.png' },
+    ]);
+  });
+
   it('handles empty content', () => {
     const links = extractLinks('');
     expect(links).toHaveLength(0);
@@ -400,6 +422,26 @@ describe('validateLinks', () => {
     });
     vi.spyOn(console, 'log').mockImplementation(() => {});
     expect(reportValidationResults(result)).toBe(0);
+  });
+
+  it('rejects directories as asset destinations', async () => {
+    await fs.mkdir(path.join(assetsDirectory, 'images'));
+    await fs.writeFile(
+      path.join(docsDirectory, 'source.md'),
+      '![image](/assets/images)',
+    );
+
+    const result = await validateLinks(docsDirectory, assetsDirectory);
+
+    expect(result.deadLinks).toBe(1);
+    expect(result.errors).toEqual([
+      expect.objectContaining({
+        file: 'source.md',
+        link: '/assets/images',
+        type: 'asset',
+        reason: expect.stringContaining('Asset does not exist'),
+      }),
+    ]);
   });
 
   it('reports read failures without treating them as successful validation', async () => {
