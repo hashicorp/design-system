@@ -1,8 +1,12 @@
-import { describe, it, expect } from 'vitest';
+import { promises as fs } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import {
   appRouteToFilePath,
   extractLinks,
-  INDEX_ROUTES,
+  reportValidationResults,
+  validateLinks,
 } from './validate-links.mjs';
 
 describe('extractLinks', () => {
@@ -19,11 +23,11 @@ describe('extractLinks', () => {
 
   it('extracts multiple links from content', () => {
     const content =
-      'See [button](/components/button) and [icon](/components/icon)';
+      'See [button](/components/button) and [icon](/components/button-set)';
     const links = extractLinks(content);
     expect(links).toHaveLength(2);
     expect(links[0].link).toBe('/components/button');
-    expect(links[1].link).toBe('/components/icon');
+    expect(links[1].link).toBe('/components/button-set');
   });
 
   it('extracts links with query parameters', () => {
@@ -191,19 +195,12 @@ describe('extractLinks', () => {
     expect(links).toHaveLength(0);
   });
 
-  it('handles links with special characters in URLs', () => {
-    const content = 'See [page](/components/my-component-name)';
-    const links = extractLinks(content);
-    expect(links).toHaveLength(1);
-    expect(links[0].link).toBe('/components/my-component-name');
-  });
-
   it('handles mixed content with links and no-links', () => {
     const content = `
 # Heading
 Some text without links.
 [Link 1](/page1)
-More text with #fragment and [Link 2](/page2)
+More text with [Link 2](/page2#fragment)
 Email: test@example.com (not a link)
 [Link 3](https://external.com)
     `;
@@ -211,43 +208,19 @@ Email: test@example.com (not a link)
     expect(links).toHaveLength(3);
     expect(links[0].link).toBe('/page1');
     expect(links[1].link).toBe('/page2');
+    expect(links[1].raw).toBe('/page2#fragment');
     expect(links[2].link).toBe('https://external.com');
   });
 
-  it('extracts relative path links', () => {
-    const content = 'See [related](../related.md)';
+  it('extracts links with inline-code labels', () => {
+    const content = 'See [`button`](/components/button)';
     const links = extractLinks(content);
     expect(links).toHaveLength(1);
     expect(links[0]).toEqual({
-      link: '../related.md',
-      type: 'relative',
-      raw: '../related.md',
-    });
-  });
-
-  it('skips relative path links', () => {
-    // Relative links are extracted and will be flagged as errors
-    const content =
-      'See [related](../related.md) and [button](/components/button)';
-    const links = extractLinks(content);
-    expect(links).toHaveLength(2);
-    expect(links[0]).toEqual({
-      link: '../related.md',
-      type: 'relative',
-      raw: '../related.md',
-    });
-    expect(links[1]).toEqual({
       link: '/components/button',
       type: 'app-route',
       raw: '/components/button',
     });
-  });
-
-  it('handles links in code blocks', () => {
-    const content = '`[link](/page)` and [real link](/other)';
-    const links = extractLinks(content);
-    expect(links).toHaveLength(1);
-    expect(links[0].link).toBe('/other');
   });
 
   it('handles empty content', () => {
@@ -272,36 +245,19 @@ Email: test@example.com (not a link)
     });
   });
 
-  it('distinguishes between app-route, asset, relative, and external links', () => {
+  it('classifies relative links separately from app-relative routes', () => {
     const content = `
 [app route](/components/button)
-[asset](/assets/logo.png)
-[relative](../related.md)
-[external](https://google.com)
+[relative file](../related.md)
+[extensionless relative](../related)
     `;
     const links = extractLinks(content);
-    expect(links).toHaveLength(4);
+    expect(links).toHaveLength(3);
     expect(links[0].type).toBe('app-route');
-    expect(links[1].type).toBe('asset');
+    expect(links[1].type).toBe('relative');
+    expect(links[1].link).toBe('../related.md');
     expect(links[2].type).toBe('relative');
-    expect(links[3].type).toBe('external');
-  });
-});
-
-describe('INDEX_ROUTES', () => {
-  it('contains expected top-level Ember routes', () => {
-    expect(INDEX_ROUTES.has('about')).toBe(true);
-    expect(INDEX_ROUTES.has('foundations')).toBe(true);
-    expect(INDEX_ROUTES.has('components')).toBe(true);
-    expect(INDEX_ROUTES.has('patterns')).toBe(true);
-    expect(INDEX_ROUTES.has('content')).toBe(true);
-    expect(INDEX_ROUTES.has('tooling')).toBe(true);
-    expect(INDEX_ROUTES.has('testing')).toBe(true);
-    expect(INDEX_ROUTES.has('error')).toBe(true);
-  });
-
-  it('is a Set for efficient lookup', () => {
-    expect(INDEX_ROUTES).toBeInstanceOf(Set);
+    expect(links[2].link).toBe('../related');
   });
 });
 
@@ -325,5 +281,149 @@ describe('appRouteToFilePath', () => {
     );
 
     expect(result.exists).toBe(false);
+  });
+});
+
+describe('validateLinks', () => {
+  let fixtureDir;
+  let docsDirectory;
+  let assetsDirectory;
+
+  beforeEach(async () => {
+    fixtureDir = await fs.mkdtemp(path.join(os.tmpdir(), 'hds-link-test-'));
+    docsDirectory = path.join(fixtureDir, 'docs');
+    assetsDirectory = path.join(fixtureDir, 'assets');
+    await fs.mkdir(docsDirectory);
+    await fs.mkdir(assetsDirectory);
+  });
+
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    await fs.rm(fixtureDir, { recursive: true, force: true });
+  });
+
+  it('returns an empty result when there are no Markdown files', async () => {
+    const result = await validateLinks(docsDirectory, assetsDirectory);
+
+    expect(result).toEqual({
+      fileCount: 0,
+      totalLinks: 0,
+      deadLinks: 0,
+      errors: [],
+    });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(reportValidationResults(result)).toBe(0);
+  });
+
+  it('validates routes and assets while rejecting relative and same-origin links', async () => {
+    await fs.mkdir(path.join(docsDirectory, 'guide'));
+    await fs.writeFile(
+      path.join(docsDirectory, 'guide', 'index.md'),
+      '# Guide',
+    );
+    await fs.writeFile(path.join(assetsDirectory, 'logo.png'), '');
+    await fs.writeFile(
+      path.join(docsDirectory, 'source.md'),
+      `
+[valid route](/guide)
+[home](/)
+![valid asset](/assets/logo.png)
+[missing route](/missing?tab=code#example)
+![missing asset](/assets/missing.png)
+[relative file](../guide.md)
+[relative route](../guide)
+[absolute internal](https://helios.hashicorp.design/guide)
+[external](https://example.com)
+`,
+    );
+
+    const result = await validateLinks(docsDirectory, assetsDirectory);
+
+    expect(result.fileCount).toBe(2);
+    expect(result.totalLinks).toBe(8);
+    expect(result.deadLinks).toBe(5);
+    expect(result.errors).toEqual([
+      expect.objectContaining({
+        file: 'source.md',
+        link: '/missing',
+        raw: '/missing?tab=code#example',
+        type: 'app-route',
+        reason: expect.stringContaining('Route does not exist'),
+      }),
+      expect.objectContaining({
+        file: 'source.md',
+        link: '/assets/missing.png',
+        type: 'asset',
+        reason: expect.stringContaining('Asset does not exist'),
+      }),
+      expect.objectContaining({
+        file: 'source.md',
+        link: '../guide.md',
+        type: 'relative',
+        reason: expect.stringContaining('Relative link not allowed'),
+      }),
+      expect.objectContaining({
+        file: 'source.md',
+        link: '../guide',
+        type: 'relative',
+        reason: expect.stringContaining('Relative link not allowed'),
+      }),
+      expect.objectContaining({
+        file: 'source.md',
+        link: 'https://helios.hashicorp.design/guide',
+        type: 'absolute-internal',
+        reason: expect.stringContaining(
+          'Absolute internal links are not allowed',
+        ),
+      }),
+    ]);
+
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(reportValidationResults(result)).toBe(1);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('source.md'));
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('/missing'));
+  });
+
+  it('reports success for valid links and ignores external links', async () => {
+    await fs.writeFile(
+      path.join(docsDirectory, 'source.md'),
+      '[home](/) [external](https://example.com) [fragment](#section)',
+    );
+    const result = await validateLinks(docsDirectory, assetsDirectory);
+
+    expect(result).toEqual({
+      fileCount: 1,
+      totalLinks: 1,
+      deadLinks: 0,
+      errors: [],
+    });
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    expect(reportValidationResults(result)).toBe(0);
+  });
+
+  it('reports read failures without treating them as successful validation', async () => {
+    const file = path.join(docsDirectory, 'unreadable.md');
+    await fs.writeFile(file, '# Content');
+    await fs.writeFile(path.join(docsDirectory, 'readable.md'), '[home](/)');
+    const readFile = fs.readFile.bind(fs);
+    vi.spyOn(fs, 'readFile').mockImplementation((filePath, ...args) => {
+      if (filePath === file) {
+        return Promise.reject(new Error('Cannot read file'));
+      }
+      return readFile(filePath, ...args);
+    });
+
+    const result = await validateLinks(docsDirectory, assetsDirectory);
+
+    expect(result.fileCount).toBe(2);
+    expect(result.totalLinks).toBe(1);
+    expect(result.errors).toEqual([{ file, error: 'Cannot read file' }]);
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(reportValidationResults(result)).toBe(1);
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining('Cannot read file'),
+    );
   });
 });

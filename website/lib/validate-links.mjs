@@ -26,6 +26,7 @@ import { glob } from 'glob';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const docsDir = path.resolve(__dirname, '../docs');
+const assetsDir = path.resolve(__dirname, '../public/assets');
 const siteOrigin = 'https://helios.hashicorp.design';
 
 // Top-level routes that don't have index.md files
@@ -40,7 +41,13 @@ const INDEX_ROUTES = new Set([
   'error',
 ]);
 
-export { INDEX_ROUTES, extractLinks, appRouteToFilePath };
+export {
+  INDEX_ROUTES,
+  extractLinks,
+  appRouteToFilePath,
+  validateLinks,
+  reportValidationResults,
+};
 
 async function fileExists(filePath) {
   try {
@@ -51,9 +58,9 @@ async function fileExists(filePath) {
   }
 }
 
-function resolveDocsPath(route) {
-  const filePath = path.resolve(docsDir, `.${route}`);
-  const relativePath = path.relative(docsDir, filePath);
+function resolveDocsPath(route, docsDirectory) {
+  const filePath = path.resolve(docsDirectory, `.${route}`);
+  const relativePath = path.relative(docsDirectory, filePath);
 
   // Never let a route resolve to a file outside the docs tree.
   if (
@@ -70,7 +77,7 @@ function resolveDocsPath(route) {
 /**
  * Validate an app route by mapping it to a docs file when one exists.
  */
-async function appRouteToFilePath(route) {
+async function appRouteToFilePath(route, docsDirectory = docsDir) {
   // Drop URL-only suffixes and trailing slashes before resolving the route.
   const cleanRoute =
     route.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
@@ -81,7 +88,7 @@ async function appRouteToFilePath(route) {
   }
 
   // First, try directory-based route: /components/button → docs/components/button/index.md
-  const dirBasedPath = resolveDocsPath(`${cleanRoute}/index.md`);
+  const dirBasedPath = resolveDocsPath(`${cleanRoute}/index.md`, docsDirectory);
   if (!dirBasedPath) {
     return { path: 'outside docs directory', exists: false };
   }
@@ -104,7 +111,7 @@ async function appRouteToFilePath(route) {
   }
 
   // Then try standalone .md file: /about/support → docs/about/support.md
-  const fileBasedPath = resolveDocsPath(`${cleanRoute}.md`);
+  const fileBasedPath = resolveDocsPath(`${cleanRoute}.md`, docsDirectory);
   if (fileBasedPath && (await fileExists(fileBasedPath))) {
     return { path: fileBasedPath, exists: true };
   }
@@ -233,19 +240,13 @@ function extractLinks(content) {
   return links;
 }
 
-async function validateLinks() {
-  console.log('🔍 Validating markdown links in', docsDir);
-
-  const mdFiles = await glob(`${docsDir}/**/*.md`, {
+async function validateLinks(
+  docsDirectory = docsDir,
+  assetsDirectory = assetsDir,
+) {
+  const mdFiles = await glob(`${docsDirectory}/**/*.md`, {
     ignore: 'node_modules/**',
   });
-
-  if (mdFiles.length === 0) {
-    console.warn('⚠️  No markdown files found');
-    process.exit(0);
-  }
-
-  console.log(`📄 Found ${mdFiles.length} markdown files\n`);
 
   let totalLinks = 0;
   let deadLinks = 0;
@@ -254,7 +255,7 @@ async function validateLinks() {
   for (const file of mdFiles) {
     try {
       const content = await fs.readFile(file, 'utf8');
-      const relativePath = path.relative(docsDir, file);
+      const relativePath = path.relative(docsDirectory, file);
       const links = extractLinks(content);
 
       if (links.length === 0) {
@@ -274,8 +275,7 @@ async function validateLinks() {
         if (type === 'asset') {
           // Assets are served from website/public/assets, not docs/assets
           const assetPath = path.join(
-            __dirname,
-            '../public/assets',
+            assetsDirectory,
             link.slice('/assets/'.length),
           );
           if (await fileExists(assetPath)) {
@@ -284,7 +284,7 @@ async function validateLinks() {
             reason = `Asset does not exist. Expected: website/public/assets/${link.slice('/assets/'.length)}`;
           }
         } else if (type === 'app-route') {
-          const result = await appRouteToFilePath(link);
+          const result = await appRouteToFilePath(link, docsDirectory);
           exists = result.exists;
           if (!exists) {
             reason = `Route does not exist. Tried: ${result.path}`;
@@ -311,11 +311,22 @@ async function validateLinks() {
     }
   }
 
+  return { fileCount: mdFiles.length, totalLinks, deadLinks, errors };
+}
+
+function reportValidationResults({ fileCount, totalLinks, deadLinks, errors }) {
+  if (fileCount === 0) {
+    console.warn('⚠️  No markdown files found');
+    return 0;
+  }
+
+  console.log(`📄 Found ${fileCount} markdown files\n`);
+
   if (errors.length === 0) {
     console.log(
-      `✅ All links validated successfully!\n   Checked: ${totalLinks} internal links across ${mdFiles.length} markdown files\n`,
+      `✅ All links validated successfully!\n   Checked: ${totalLinks} internal links across ${fileCount} markdown files\n`,
     );
-    process.exit(0);
+    return 0;
   }
 
   console.error(`\n❌ Found ${deadLinks} dead link(s):\n`);
@@ -344,13 +355,18 @@ async function validateLinks() {
     console.error();
   });
 
-  process.exit(1);
+  return 1;
 }
 
 // Keep imports side-effect-free so tests can use the exported helpers.
 if (import.meta.url === `file://${process.argv[1]}`) {
-  validateLinks().catch((err) => {
-    console.error('Fatal error:', err);
-    process.exit(1);
-  });
+  console.log('🔍 Validating markdown links in', docsDir);
+  validateLinks()
+    .then((result) => {
+      process.exitCode = reportValidationResults(result);
+    })
+    .catch((err) => {
+      console.error('Fatal error:', err);
+      process.exitCode = 1;
+    });
 }
