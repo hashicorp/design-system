@@ -9,11 +9,12 @@ import { assert } from '@ember/debug';
 import { next, schedule } from '@ember/runloop';
 import { htmlSafe } from '@ember/template';
 import { guidFor } from '@ember/object/internals';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
+import { waitForPromise } from '@ember/test-waiters';
 import { modifier } from 'ember-modifier';
 import { hash } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { service } from '@ember/service';
-import Prism from 'prismjs';
 import style from 'ember-style-modifier';
 
 import type { SafeString } from '@ember/template';
@@ -25,30 +26,19 @@ import HdsCodeBlockCopyButton from './copy-button.gts';
 import HdsButton from '../button/index.gts';
 import HdsCodeBlockTitle from './title.gts';
 import HdsCodeBlockDescription from './description.gts';
+import {
+  encodeCode,
+  getPrism,
+  loadPrism,
+  normalizeWhitespace,
+} from './prism.ts';
 
 import type { HdsCodeBlockTitleSignature } from './title.gts';
 import type { HdsCodeBlockDescriptionSignature } from './description.gts';
 import type { HdsCodeBlockLanguages } from './types.ts';
 import type { HdsCopyButtonSignature } from '../copy/button/index.gts';
 import type HdsIntlService from '../../../services/hds-intl.ts';
-
-import 'prismjs/plugins/line-numbers/prism-line-numbers';
-import 'prismjs/plugins/line-highlight/prism-line-highlight';
-
-import 'prismjs/components/prism-bash';
-import 'prismjs/components/prism-go';
-import 'prismjs/components/prism-hcl';
-import 'prismjs/components/prism-json';
-import 'prismjs/components/prism-log';
-import 'prismjs/components/prism-ruby';
-import 'prismjs/components/prism-shell-session';
-import 'prismjs/components/prism-yaml';
-
-// These imports are required to overcome a global variable clash in Helios website
-// where language import are overriden by the Prism instance in `CodeBlock`
-// Note that `prism-handlebars` is dependant on `prism-markup-templating`
-import 'prismjs/components/prism-markup-templating';
-import 'prismjs/components/prism-handlebars';
+import type { HdsPrism } from './prism.ts';
 
 export const LANGUAGES: HdsCodeBlockLanguages[] = Object.values(
   HdsCodeBlockLanguageValues
@@ -148,11 +138,6 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
       code !== undefined
     );
 
-    if (Prism?.plugins?.['NormalizeWhitespace']) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-      return Prism.plugins['NormalizeWhitespace'].normalize(code);
-    }
-
     return code;
   }
 
@@ -203,48 +188,86 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
   setPrismCode = (element: HTMLElement): void => {
     const code = this.code;
     const language = this.language;
-    const grammar = language ? Prism.languages[language] : undefined;
 
     if (code) {
-      // eslint-disable-next-line ember/no-runloop
-      next((): void => {
-        if (language && grammar) {
-          this._prismCode = htmlSafe(Prism.highlight(code, grammar, language));
-        } else {
-          // eslint-disable-next-line @typescript-eslint/no-base-to-string
-          this._prismCode = htmlSafe(Prism.util.encode(code).toString());
-        }
-
-        // Existing line numbers must be removed in order to be updated correctly
-        const lineNumbers = element.querySelector(
-          '.line-numbers-rows'
-        ) as HTMLElement;
-        if (lineNumbers) {
-          element.removeChild(lineNumbers);
-        }
-
-        if (this.args.highlightLines) {
-          this._prismCode = this._addHighlightSrOnlyText(
-            this._prismCode.toString()
-          );
-        }
-
-        // Force prism-line-numbers plugin initialization, required for Prism.highlight usage
-        // See https://github.com/PrismJS/prism/issues/1234
-        Prism.hooks.run('complete', {
-          code,
-          element,
-        });
-
-        // eslint-disable-next-line ember/no-runloop
-        schedule('afterRender', (): void => {
-          this._updateCodeHeights();
-          // we need to delay re-evaluating the context for prism plugins for as much as possible, and `afterRender` is the 'latest' we can use in the component lifecycle
-          this._updatePrismPlugins();
-        });
-      });
+      void waitForPromise(this._loadPrismAndHighlight(element, code, language));
     }
   };
+
+  private _loadPrismAndHighlight = async (
+    element: HTMLElement,
+    code: string,
+    language: HdsCodeBlockLanguages | undefined
+  ): Promise<void> => {
+    let prism: HdsPrism;
+
+    try {
+      prism = await loadPrism();
+    } catch {
+      if (!this._isTornDown) {
+        this._prismCode = htmlSafe(encodeCode(code));
+      }
+      return;
+    }
+
+    // a new run loop renders the highlighted code before the `afterRender` work in `_highlightCode` runs
+    // eslint-disable-next-line ember/no-runloop
+    next((): void => this._highlightCode(prism, element, code, language));
+  };
+
+  private _highlightCode = (
+    prism: HdsPrism,
+    element: HTMLElement,
+    code: string,
+    language: HdsCodeBlockLanguages | undefined
+  ): void => {
+    if (this._isTornDown) {
+      return;
+    }
+
+    const normalizedCode = normalizeWhitespace(prism, code);
+    const grammar = language ? prism.languages[language] : undefined;
+
+    if (language && grammar) {
+      this._prismCode = htmlSafe(
+        prism.highlight(normalizedCode, grammar, language)
+      );
+    } else {
+      this._prismCode = htmlSafe(encodeCode(normalizedCode));
+    }
+
+    // Existing line numbers must be removed in order to be updated correctly
+    const lineNumbers = element.querySelector(
+      '.line-numbers-rows'
+    ) as HTMLElement;
+    if (lineNumbers) {
+      element.removeChild(lineNumbers);
+    }
+
+    if (this.args.highlightLines) {
+      this._prismCode = this._addHighlightSrOnlyText(
+        this._prismCode.toString()
+      );
+    }
+
+    // Force prism-line-numbers plugin initialization, required for Prism.highlight usage
+    // See https://github.com/PrismJS/prism/issues/1234
+    prism.hooks.run('complete', {
+      code: normalizedCode,
+      element,
+    });
+
+    // eslint-disable-next-line ember/no-runloop
+    schedule('afterRender', (): void => {
+      this._updateCodeHeights();
+      // we need to delay re-evaluating the context for prism plugins for as much as possible, and `afterRender` is the 'latest' we can use in the component lifecycle
+      this._updatePrismPlugins();
+    });
+  };
+
+  private get _isTornDown(): boolean {
+    return isDestroying(this) || isDestroyed(this);
+  }
 
   private _updateCodeHeights = (): void => {
     if (!this._isExpanded) {
@@ -255,9 +278,16 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
   };
 
   private _updatePrismPlugins = (): void => {
-    if (this.hasLineNumbers && Prism?.plugins?.['lineNumbers']) {
+    const prism = getPrism();
+
+    // the resize observer can fire before prism has loaded
+    if (prism === undefined) {
+      return;
+    }
+
+    if (this.hasLineNumbers && prism.plugins['lineNumbers']) {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-      Prism.plugins['lineNumbers'].resize(this._preCodeElement);
+      prism.plugins['lineNumbers'].resize(this._preCodeElement);
     }
 
     // Force prism-line-highlight plugin initialization

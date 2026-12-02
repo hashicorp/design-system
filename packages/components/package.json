@@ -209,6 +209,7 @@
       "./components/hds/code-block/copy-button.js": "./dist/_app_/components/hds/code-block/copy-button.js",
       "./components/hds/code-block/description.js": "./dist/_app_/components/hds/code-block/description.js",
       "./components/hds/code-block.js": "./dist/_app_/components/hds/code-block.js",
+      "./components/hds/code-block/prism.js": "./dist/_app_/components/hds/code-block/prism.js",
       "./components/hds/code-block/title.js": "./dist/_app_/components/hds/code-block/title.js",
       "./components/hds/code-editor/description.js": "./dist/_app_/components/hds/code-editor/description.js",
       "./components/hds/code-editor/full-screen-button.js": "./dist/_app_/components/hds/code-editor/full-screen-button.js",
