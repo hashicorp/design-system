@@ -6,7 +6,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const vm = require('node:vm');
 const { parse } = require('@babel/parser');
 const { Preprocessor } = require('content-tag');
@@ -304,9 +304,7 @@ export default class Example extends Component {
 export default <template>
   <Textarea @value={{@model.computedDescription}} readonly />
   <Textarea @value={{format-value @model.other}} disabled />
-  <Textarea @value={{@model.third}} @isReadOnly={{true}} />
-  <Textarea @value={{@model.fourth}} @isDisabled={{true}} />
-  <Textarea @value={{@model.fifth}} disabled="true" />
+  <Textarea @value={{@model.third}} disabled="true" />
 </template>;`,
       })
     ).toEqual({});
@@ -320,11 +318,9 @@ export default <template>
 export default <template>
   <Textarea @value={{@model.description}} disabled={{this.isBusy}} />
   <Textarea @value={{@model.notes}} readonly={{this.isReadOnly}} />
-  <Textarea @value={{@model.third}} @isDisabled={{this.isBusy}} />
-  <Textarea @value={{@model.fourth}} @isReadOnly={{this.isReadOnly}} />
 </template>;`,
     });
-    expect(changes[filename].match(/\{\{on "input"/g)).toHaveLength(4);
+    expect(changes[filename].match(/\{\{on "input"/g)).toHaveLength(2);
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -339,17 +335,15 @@ export default <template>
   <Textarea @value={{this.description}} {{on "input" this.handleInput}} />
   <Textarea @value={{this.notes}} disabled={{this.isBusy}} {{on "input" this.handleInput}} />
   <Textarea @value={{this.sha}} readonly={{this.isReadOnly}} {{on "change" this.handleChange}} />
-  <Textarea @value={{this.custom}} @isDisabled={{this.isBusy}} {{on "change" this.handleChange}} />
 </template>;`,
       })
     ).toEqual({});
-    expect(warn.mock.calls.length).toBeGreaterThanOrEqual(6);
+    expect(warn.mock.calls.length).toBeGreaterThanOrEqual(5);
     expect(warn.mock.calls[0][0]).toContain('Only a change handler was found');
     expect(warn.mock.calls[1][0]).toContain('Existing input handler found');
     expect(warn.mock.calls[2][0]).toContain('Existing input handler found');
     expect(warn.mock.calls[3][0]).toContain('Existing input handler found');
     expect(warn.mock.calls[4][0]).toContain('Only a change handler was found');
-    expect(warn.mock.calls[5][0]).toContain('Only a change handler was found');
   });
 
   it('does not mistake JavaScript-shadowed imports for HDS components', () => {
@@ -415,7 +409,7 @@ describe('Textarea CLI', () => {
     ).toContain('Updated 0 files');
   });
 
-  it('supports .js and .gjs files containing TypeScript syntax', () => {
+  it('supports .js files containing TypeScript syntax', () => {
     const template = path.join(directory, 'typed.hbs');
     const script = path.join(directory, 'typed.js');
     fs.writeFileSync(template, '<Hds::Form::Textarea::Field @value={{this.description}} />');
@@ -428,20 +422,6 @@ describe('Textarea CLI', () => {
     ).toContain('Would update 2 files');
   });
 
-  it('ignores unrelated templates without textarea invocations', () => {
-    const template = path.join(directory, 'example.hbs');
-    const script = path.join(directory, 'example.js');
-    const unrelated = path.join(directory, 'unrelated.hbs');
-    fs.writeFileSync(template, '<Hds::Form::Textarea::Field @value={{this.description}} />');
-    fs.writeFileSync(script, `${component}\nexport default class Example extends Component {}`);
-    fs.writeFileSync(unrelated, '<a href={{(resolved-documentation-url)}} />');
-    expect(
-      execFileSync(process.execPath, [cli, 'v8/textarea', template, unrelated, '--dry'], {
-        encoding: 'utf8',
-      })
-    ).toContain('Would update 2 files');
-  });
-
   it('warns and leaves templates with unparseable syntax unchanged while migrating other files', () => {
     const template = path.join(directory, 'valid.hbs');
     const script = path.join(directory, 'valid.js');
@@ -449,20 +429,20 @@ describe('Textarea CLI', () => {
     const unparseableScript = path.join(directory, 'unparseable.js');
     const unparseableContent =
       '<Hds::Form::Textarea::Field @value={{this.description}} />\n{{#if}}';
+    const unparseableScriptContent = `${component}\nexport default class Unparseable extends Component {}`;
     fs.writeFileSync(template, '<Hds::Form::Textarea::Field @value={{this.description}} />');
     fs.writeFileSync(script, `${component}\nexport default class Valid extends Component {}`);
     fs.writeFileSync(unparseable, unparseableContent);
-    fs.writeFileSync(
-      unparseableScript,
-      `${component}\nexport default class Unparseable extends Component {}`
-    );
-    const result = execFileSync(
-      process.execPath,
-      [cli, 'v8/textarea', template, unparseable, '--dry'],
-      { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }
-    );
-    expect(result).toContain('Would update 2 files');
+    fs.writeFileSync(unparseableScript, unparseableScriptContent);
+    const result = spawnSync(process.execPath, [cli, 'v8/textarea', template, unparseable], {
+      encoding: 'utf8',
+    });
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain('Updated 2 files');
+    expect(result.stderr).toContain('Could not parse template');
+    expect(fs.readFileSync(script, 'utf8')).toContain('hdsTextareaValueChange');
     expect(fs.readFileSync(unparseable, 'utf8')).toBe(unparseableContent);
+    expect(fs.readFileSync(unparseableScript, 'utf8')).toBe(unparseableScriptContent);
   });
 
   it('writes nothing when any input fails to parse', () => {

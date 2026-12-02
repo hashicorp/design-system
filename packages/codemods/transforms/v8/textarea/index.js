@@ -26,7 +26,7 @@ function hasHelpers(filePath) {
   }
 }
 
-const READONLY_OR_DISABLED_ATTRIBUTES = ['readonly', 'disabled', '@isReadOnly', '@isDisabled'];
+const READONLY_OR_DISABLED_ATTRIBUTES = ['readonly', 'disabled'];
 
 function isTruthyAttribute(attr) {
   if (attr.value.type === 'TextNode') return attr.value.chars !== 'false';

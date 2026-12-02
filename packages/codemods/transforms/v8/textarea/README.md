@@ -61,7 +61,7 @@ The generated handler updates the value on `input` events. Applications that dis
 - Simple object/property paths such as `this.description`, `this.model.samlSettings.certificate`, and `@model.description`.
 - Contextual row objects are passed to the handler using `fn`; block-local values aren't referenced from JavaScript class scope.
 - Omitted and literal values are left unchanged because they don't require caller write-back.
-- Textareas that are statically read-only or disabled (`readonly`, `disabled`, `@isReadOnly`, or `@isDisabled` set to a truthy static value) are left unchanged because users can't edit them.
+- Textareas that are statically read-only or disabled (`readonly` or `disabled` set to a truthy static value) are left unchanged because users can't edit them.
 
 The codemod is idempotent and doesn't touch native textarea elements or Ember's built-in Textarea. It plans all files before writing: a script parse error aborts the run without writing template or backing-file changes. A template that can't be parsed is reported and left unchanged while other files continue. Ambiguous backing-file matches also abort instead of guessing.
 
