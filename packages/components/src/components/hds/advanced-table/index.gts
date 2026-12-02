@@ -532,7 +532,7 @@ export default class HdsAdvancedTable<
     if (!criteria) {
       return model;
     }
-    // @ts-expect-error: sortBy's type only accepts string[] keys but we also pass HdsAdvancedTableSortingFunction [HDS-4380]
+    // @ts-expect-error: sortBy's declaration only accepts string sort keys, but its runtime comparator supports this custom sorting function.
     return sortBy([criteria, model]);
   }
 
@@ -1187,7 +1187,7 @@ export default class HdsAdvancedTable<
               <HdsAdvancedTableBody
                 @childrenKey={{this.childrenKey}}
                 @expandedRowIds={{this.expandedRowIds}}
-                {{! @glint-expect-error: [HDS-4380](https://hashicorp.atlassian.net/browse/HDS-4380) }}
+                {{! @glint-expect-error: HdsAdvancedTableBody requires row models to extend Record<string, unknown>, but this component's generic T is unconstrained }}
                 @sortedModel={{this.sortedModel}}
                 as |B|
               >
