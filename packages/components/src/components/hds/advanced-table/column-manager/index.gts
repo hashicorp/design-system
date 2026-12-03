@@ -115,18 +115,9 @@ export default class HdsAdvancedTableColumnManager extends Component<HdsAdvanced
 
   syncThElements = modifier<HdsAdvancedTableSyncThElementsSignature>(
     (element, [key]) => {
-      if (key === undefined) {
-        return;
+      if (key !== undefined) {
+        this.thElements.set(key, element);
       }
-
-      this.thElements.set(key, element);
-
-      return () => {
-        // a re-rendered header can register before the old one tears down
-        if (this.thElements.get(key) === element) {
-          this.thElements.delete(key);
-        }
-      };
     }
   );
 

@@ -246,9 +246,16 @@ export default class HdsAdvancedTableColumnManagerWidth extends Component<HdsAdv
     );
   }
 
+  // headers of removed columns stay registered (unregistering them on teardown
+  // would update tracked state mid-render), so skip detached ones
+  private _getRenderedThElement(): HTMLDivElement | undefined {
+    return [...this.args.thElements.values()].find(
+      (thElement) => thElement.isConnected
+    );
+  }
+
   private _getGridElement(): HTMLElement | undefined {
-    const [thElement] = this.args.thElements.values();
-    const grid = thElement?.closest('.hds-advanced-table');
+    const grid = this._getRenderedThElement()?.closest('.hds-advanced-table');
 
     return grid instanceof HTMLElement ? grid : undefined;
   }
@@ -411,8 +418,9 @@ export default class HdsAdvancedTableColumnManagerWidth extends Component<HdsAdv
   // spilling past the last column
   private _isTableOverflowing(): boolean {
     const scroller = this._getGridElement();
-    const [thElement] = this.args.thElements.values();
-    const thead = thElement?.closest('.hds-advanced-table__thead');
+    const thead = this._getRenderedThElement()?.closest(
+      '.hds-advanced-table__thead'
+    );
 
     if (scroller === undefined || !(thead instanceof HTMLElement)) {
       return false;
