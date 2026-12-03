@@ -345,10 +345,11 @@ export default class HdsAdvancedTableColumnManagerWidth extends Component<HdsAdv
       return {
         column,
         pixelWidth,
-        startPixelWidth: startPixelWidth ?? pixelWidth,
-        frMultiplier: this._parseFrMultiplier(
-          this._columnWidths.get(column.key) ?? DEFAULT_WIDTH
-        ),
+        isMeasured: startPixelWidth !== undefined,
+        isFlexible:
+          this._parseFrMultiplier(
+            this._columnWidths.get(column.key) ?? DEFAULT_WIDTH
+          ) !== undefined,
         hasMoved:
           startPixelWidth !== undefined &&
           Math.abs(pixelWidth - startPixelWidth) > SUBPIXEL_TOLERANCE,
@@ -359,33 +360,25 @@ export default class HdsAdvancedTableColumnManagerWidth extends Component<HdsAdv
       return;
     }
 
-    const pxPerFrUnit = this._resolvePxPerFrUnit(entries);
     const isOverflowing = this._isTableOverflowing();
     // when only fixed columns moved, the space left for `fr` tracks is
     // unchanged, so the flexible columns keep their weights (and proportions)
     const hasFlexibleColumnMoved = entries.some(
-      (entry) => entry.hasMoved && entry.frMultiplier !== undefined
+      (entry) => entry.hasMoved && entry.isFlexible
     );
 
     for (const {
       column,
       pixelWidth,
-      startPixelWidth,
-      frMultiplier,
+      isMeasured,
+      isFlexible,
       hasMoved,
     } of entries) {
-      const isFlexible = frMultiplier !== undefined && pxPerFrUnit > 0;
-
-      if (isFlexible && hasFlexibleColumnMoved) {
-        this._columnWidths.set(
-          column.key,
-          this._commitFrWidth(
-            frMultiplier,
-            startPixelWidth,
-            pixelWidth,
-            pxPerFrUnit
-          )
-        );
+      // weights on a pixel scale resolve to the committed widths exactly; when
+      // a column is held at its floor, the weights left over must still sum to
+      // at least 1, or the grid leaves part of the free space empty
+      if (isFlexible && isMeasured && hasFlexibleColumnMoved) {
+        this._columnWidths.set(column.key, `${pixelWidth}fr`);
       }
 
       if (!hasMoved) {
@@ -405,30 +398,12 @@ export default class HdsAdvancedTableColumnManagerWidth extends Component<HdsAdv
             : Math.min(this._colMinPx(column), committedPx)
         );
       } else {
-        this._columnWidths.set(column.key, `${Math.round(pixelWidth)}px`);
+        // rounding to whole pixels would take the difference out of the
+        // flexible columns' share and push them below their floors
+        this._columnWidths.set(column.key, `${pixelWidth}px`);
       }
     }
   };
-
-  // a weight that matches its rendered width is shifted by the delta, so
-  // measurement rounding can't drift untouched columns; a column pushed past
-  // its share by its content is rederived from its width, or the grid would
-  // redistribute it by weight and jump on release
-  private _commitFrWidth(
-    frMultiplier: number,
-    startPixelWidth: number,
-    pixelWidth: number,
-    pxPerFrUnit: number
-  ): HdsAdvancedTableColumnWidth {
-    const isProportional =
-      Math.abs(frMultiplier * pxPerFrUnit - startPixelWidth) <=
-      MEASUREMENT_TOLERANCE;
-    const weight = isProportional
-      ? frMultiplier + (pixelWidth - startPixelWidth) / pxPerFrUnit
-      : pixelWidth / pxPerFrUnit;
-
-    return `${Math.round(Math.max(0, weight) * 1e6) / 1e6}fr`;
-  }
 
   // a resize moves width between columns without changing the total, so the
   // table overflows after the commit exactly when it did before; the header
@@ -444,28 +419,6 @@ export default class HdsAdvancedTableColumnManagerWidth extends Component<HdsAdv
     }
 
     return thead.offsetWidth - scroller.clientWidth > MEASUREMENT_TOLERANCE;
-  }
-
-  private _resolvePxPerFrUnit(
-    entries: {
-      startPixelWidth: number;
-      frMultiplier: number | undefined;
-    }[]
-  ): number {
-    const flexible = entries.filter(
-      (entry) => entry.frMultiplier !== undefined && entry.frMultiplier > 0
-    );
-
-    const totalWeight = flexible.reduce(
-      (sum, entry) => sum + (entry.frMultiplier ?? 0),
-      0
-    );
-    const totalPixels = flexible.reduce(
-      (sum, entry) => sum + entry.startPixelWidth,
-      0
-    );
-
-    return totalWeight > 0 ? totalPixels / totalWeight : 0;
   }
 
   resetTransientColumnWidths = (): void => {

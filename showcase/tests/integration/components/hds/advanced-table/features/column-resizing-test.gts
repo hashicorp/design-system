@@ -1806,5 +1806,88 @@ module('Integration | Component | hds/advanced-table/index', function (hooks) {
         `the flexible columns share the extra space equally again (c ${widthC}px, d ${widthD}px)`,
       );
     });
+
+    test('repeatedly resizing a column wider than its share leaves the columns before it in place', async function (assert) {
+      await render(
+        <template>
+          <div {{style width="836px"}}>
+            <HdsAdvancedTable
+              id="repeat-table"
+              @columns={{array
+                (hash key="a" label="A")
+                (hash key="b" label="B")
+                (hash key="c" label="C" width="400px")
+              }}
+              @model={{array (hash a="a1" b="b1" c="c1")}}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>
+                    <span {{style display="inline-block" width="225.578px"}}>
+                      {{get B.data "b"}}
+                    </span>
+                  </B.Td>
+                  <B.Td>{{get B.data "c"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForLayout();
+
+      const table = findOrThrow('#repeat-table .hds-advanced-table');
+      const thead = findOrThrow('#repeat-table .hds-advanced-table__thead');
+      const handles = findAll(
+        '#repeat-table .hds-advanced-table__th-resize-handle',
+      );
+      const startFirst = columnWidth('#repeat-table', 0);
+
+      assert.ok(
+        columnWidth('#repeat-table', 1) - startFirst > 50,
+        `precondition: the content makes the second column wider than its share (a ${startFirst}px, b ${columnWidth('#repeat-table', 1)}px)`,
+      );
+      assert.ok(
+        startFirst > 160,
+        `precondition: the first column has room to shrink by one step (${startFirst}px)`,
+      );
+
+      // to its maximum and back to its minimum, three times
+      const trace: number[][] = [];
+
+      for (let index = 0; index < 3; index++) {
+        for (const deltaX of [400, -500]) {
+          await simulatePointerDrag(
+            handles[1] as HTMLElement,
+            POINTER_DRAG_START_X + deltaX,
+          );
+
+          trace.push([0, 1, 2].map((i) => columnWidth('#repeat-table', i)));
+        }
+      }
+
+      const summary = `start ${startFirst}, trace ${JSON.stringify(trace)}`;
+
+      assert.ok(
+        Math.abs(columnWidth('#repeat-table', 0) - startFirst) <= 1,
+        `the first column did not move (${summary})`,
+      );
+      assert.ok(
+        Math.abs(thead.offsetWidth - table.clientWidth) <= 1,
+        `the columns fill the table exactly (columns ${thead.offsetWidth}, clientWidth ${table.clientWidth})`,
+      );
+
+      await focus(handles[0] as HTMLElement);
+      await triggerKeyEvent(handles[0] as HTMLElement, 'keydown', 'ArrowLeft');
+      await waitForLayout();
+
+      assert.ok(
+        Math.abs(columnWidth('#repeat-table', 0) - (startFirst - 10)) <= 1,
+        `the first column then shrinks by one step (start ${startFirst}, actual ${columnWidth('#repeat-table', 0)})`,
+      );
+    });
   });
 });
