@@ -35,6 +35,10 @@ node ./packages/codemods/bin/cli.js v3/dropdown path/to/some/glob/**/*.hbs
 ### v8
 * [v8/application-state-footer](transforms/v8/application-state-footer/README.md)
 
+### v8
+
+* [v8/textarea](transforms/v8/textarea/README.md)
+
 ## Contributing
 
 ### Installation
