@@ -6,7 +6,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { assert } from '@ember/debug';
-import { next, schedule } from '@ember/runloop';
+import { renderSettled } from '@ember/renderer';
 import { htmlSafe } from '@ember/template';
 import { guidFor } from '@ember/object/internals';
 import { isDestroyed, isDestroying } from '@ember/destroyable';
@@ -190,11 +190,11 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
     const language = this.language;
 
     if (code) {
-      void waitForPromise(this._loadPrismAndHighlight(element, code, language));
+      void waitForPromise(this._highlightCode(element, code, language));
     }
   };
 
-  private _loadPrismAndHighlight = async (
+  private _highlightCode = async (
     element: HTMLElement,
     code: string,
     language: HdsCodeBlockLanguages | undefined
@@ -210,17 +210,6 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
       return;
     }
 
-    // a new run loop renders the highlighted code before the `afterRender` work in `_highlightCode` runs
-    // eslint-disable-next-line ember/no-runloop
-    next((): void => this._highlightCode(prism, element, code, language));
-  };
-
-  private _highlightCode = (
-    prism: HdsPrism,
-    element: HTMLElement,
-    code: string,
-    language: HdsCodeBlockLanguages | undefined
-  ): void => {
     if (this._isTornDown) {
       return;
     }
@@ -257,12 +246,15 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
       element,
     });
 
-    // eslint-disable-next-line ember/no-runloop
-    schedule('afterRender', (): void => {
-      this._updateCodeHeights();
-      // we need to delay re-evaluating the context for prism plugins for as much as possible, and `afterRender` is the 'latest' we can use in the component lifecycle
-      this._updatePrismPlugins();
-    });
+    // the heights and prism plugins have to be measured against the rendered code
+    await renderSettled();
+
+    if (this._isTornDown) {
+      return;
+    }
+
+    this._updateCodeHeights();
+    this._updatePrismPlugins();
   };
 
   private get _isTornDown(): boolean {
