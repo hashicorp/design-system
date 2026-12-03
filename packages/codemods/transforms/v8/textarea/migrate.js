@@ -77,7 +77,7 @@ function scriptState(source, filename) {
       sourceType: 'module',
       plugins: [
         'decorators-legacy',
-        'typescript',
+        ...(filename.endsWith('ts') ? ['typescript'] : []),
         'exportDefaultFrom',
         'importMeta',
         'decoratorAutoAccessors',

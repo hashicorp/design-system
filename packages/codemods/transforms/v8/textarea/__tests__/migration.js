@@ -409,19 +409,6 @@ describe('Textarea CLI', () => {
     ).toContain('Updated 0 files');
   });
 
-  it('supports .js files containing TypeScript syntax', () => {
-    const template = path.join(directory, 'typed.hbs');
-    const script = path.join(directory, 'typed.js');
-    fs.writeFileSync(template, '<Hds::Form::Textarea::Field @value={{this.description}} />');
-    fs.writeFileSync(
-      script,
-      `import type { Service } from '@ember/service';\n${component}\nexport default class Typed extends Component {\n  description: string = '';\n}`
-    );
-    expect(
-      execFileSync(process.execPath, [cli, 'v8/textarea', template, '--dry'], { encoding: 'utf8' })
-    ).toContain('Would update 2 files');
-  });
-
   it('warns and leaves templates with unparseable syntax unchanged while migrating other files', () => {
     const template = path.join(directory, 'valid.hbs');
     const script = path.join(directory, 'valid.js');
