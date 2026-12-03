@@ -7,7 +7,7 @@
  * Checks links in the website's Markdown documentation.
  *
  * Flow: extract common Markdown/HTML destinations, classify them, validate local
- * routes and assets, and report failures by source file.
+ * routes and assets, and report failures by source file and line.
  *
  * App routes map to docs files where applicable; the homepage and known top-level
  * category routes (e.g., /components, /patterns) are recognized without files. Assets map to website/public/assets.
@@ -133,10 +133,15 @@ async function appRouteToFilePath(route, docsDirectory = docsDir) {
  * ![alt](/path/to/image.png "title")
  */
 function extractLinks(content) {
+  return extractLinksWithLines(content).map(({ line, ...link }) => link);
+}
+
+function extractLinksWithLines(content) {
   const links = [];
 
-  function addLink(destination) {
+  function addLink(destination, sourceIndex) {
     const url = destination.trim();
+    const line = content.slice(0, sourceIndex).split('\n').length;
 
     // Site-origin absolute URLs must not be skipped as external links.
     if (/^https?:\/\//i.test(url)) {
@@ -147,6 +152,7 @@ function extractLinks(content) {
             link: url,
             type: 'absolute-internal',
             raw: destination,
+            line,
           });
           return;
         }
@@ -162,20 +168,23 @@ function extractLinks(content) {
     const basePath = url.split('?')[0].split('#')[0];
 
     if (basePath.startsWith('/assets/')) {
-      links.push({ link: basePath, type: 'asset', raw: destination });
+      links.push({ link: basePath, type: 'asset', raw: destination, line });
     } else if (basePath.startsWith('/')) {
-      links.push({ link: basePath, type: 'app-route', raw: destination });
+      links.push({ link: basePath, type: 'app-route', raw: destination, line });
     } else if (/^https?:\/\//i.test(basePath)) {
-      links.push({ link: basePath, type: 'external', raw: destination });
+      links.push({ link: basePath, type: 'external', raw: destination, line });
     } else if (basePath.length > 0) {
-      links.push({ link: basePath, type: 'relative', raw: destination });
+      links.push({ link: basePath, type: 'relative', raw: destination, line });
     }
   }
 
   // Ignore code examples so their sample URLs are not treated as documentation links.
   const markdown = content
-    .replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*$/gm, '')
-    .replace(/(`+)[^\n]*?\1/g, '');
+    .replace(
+      /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*$/gm,
+      (match) => match.replace(/[^\n]/g, ' '),
+    )
+    .replace(/(`+)[^\n]*?\1/g, (match) => match.replace(/[^\n]/g, ' '));
   const definitions = new Map();
   // Collect reference definitions before scanning their uses.
   const definitionPattern =
@@ -188,7 +197,7 @@ function extractLinks(content) {
       if (!definitions.has(key)) {
         definitions.set(key, bracketedUrl ?? bareUrl);
       }
-      return '';
+      return _match.replace(/[^\n]/g, ' ');
     },
   );
 
@@ -197,7 +206,7 @@ function extractLinks(content) {
     /(!?\[[^\]]*\])\((?:<([^<>\n]*)>|([^)"\s]+))(\s+[^)]*?)?\)/g;
   let match;
   while ((match = linkPattern.exec(markdownWithoutDefinitions)) !== null) {
-    addLink(match[2] ?? match[3]);
+    addLink(match[2] ?? match[3], match.index);
   }
 
   // Resolve reference-style links using the definitions collected above.
@@ -214,7 +223,7 @@ function extractLinks(content) {
       .toLowerCase();
     const destination = definitions.get(label);
     if (destination) {
-      addLink(destination);
+      addLink(destination, match.index);
     }
   }
 
@@ -236,7 +245,7 @@ function extractLinks(content) {
       attributeMatch?.[1] ?? attributeMatch?.[2] ?? attributeMatch?.[3];
 
     if (destination) {
-      addLink(destination);
+      addLink(destination, tagMatch.index);
     }
   }
 
@@ -259,13 +268,13 @@ async function validateLinks(
     try {
       const content = await fs.readFile(file, 'utf8');
       const relativePath = path.relative(docsDirectory, file);
-      const links = extractLinks(content);
+      const links = extractLinksWithLines(content);
 
       if (links.length === 0) {
         continue;
       }
 
-      for (const { link, type, raw } of links) {
+      for (const { link, type, raw, line } of links) {
         if (type === 'external') {
           // Avoid network requests; external URLs are outside this checker's scope.
           continue;
@@ -306,6 +315,7 @@ async function validateLinks(
             raw,
             type,
             reason,
+            line,
           });
         }
       }
@@ -347,7 +357,7 @@ function reportValidationResults({ fileCount, totalLinks, deadLinks, errors }) {
     console.error(`📄 ${file}`);
     fileErrors.forEach((err) => {
       if (err.link) {
-        console.error(`   ❌ ${err.link}`);
+        console.error(`   ❌ ${file}:${err.line} ${err.link}`);
         console.error(
           `      (${err.type}${err.reason ? ': ' + err.reason : ''})`,
         );

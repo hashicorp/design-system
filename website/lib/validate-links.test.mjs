@@ -368,6 +368,7 @@ describe('validateLinks', () => {
       expect.objectContaining({
         file: 'source.md',
         link: '/missing',
+        line: 5,
         raw: '/missing?tab=code#example',
         type: 'app-route',
         reason: expect.stringContaining('Route does not exist'),
@@ -375,24 +376,28 @@ describe('validateLinks', () => {
       expect.objectContaining({
         file: 'source.md',
         link: '/assets/missing.png',
+        line: 6,
         type: 'asset',
         reason: expect.stringContaining('Asset does not exist'),
       }),
       expect.objectContaining({
         file: 'source.md',
         link: '../guide.md',
+        line: 7,
         type: 'relative',
         reason: expect.stringContaining('Relative link not allowed'),
       }),
       expect.objectContaining({
         file: 'source.md',
         link: '../guide',
+        line: 8,
         type: 'relative',
         reason: expect.stringContaining('Relative link not allowed'),
       }),
       expect.objectContaining({
         file: 'source.md',
         link: 'https://helios.hashicorp.design/guide',
+        line: 9,
         type: 'absolute-internal',
         reason: expect.stringContaining(
           'Absolute internal links are not allowed',
@@ -403,8 +408,31 @@ describe('validateLinks', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(reportValidationResults(result)).toBe(1);
-    expect(error).toHaveBeenCalledWith(expect.stringContaining('source.md'));
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('source.md:5'));
     expect(error).toHaveBeenCalledWith(expect.stringContaining('/missing'));
+  });
+
+  it('reports the source line for inline, reference, and HTML links', async () => {
+    await fs.writeFile(
+      path.join(docsDirectory, 'source.md'),
+      [
+        '```md',
+        '[ignored](/missing-in-code)',
+        '```',
+        '[inline](/missing-inline)',
+        '[reference][guide]',
+        '<img src="/assets/missing.png">',
+        '[guide]: /missing-reference',
+      ].join('\n'),
+    );
+
+    const result = await validateLinks(docsDirectory, assetsDirectory);
+
+    expect(result.errors).toEqual([
+      expect.objectContaining({ link: '/missing-inline', line: 4 }),
+      expect.objectContaining({ link: '/missing-reference', line: 5 }),
+      expect.objectContaining({ link: '/assets/missing.png', line: 6 }),
+    ]);
   });
 
   it('reports success for valid links and ignores external links', async () => {
