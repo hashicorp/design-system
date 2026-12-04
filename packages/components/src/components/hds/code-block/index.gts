@@ -249,8 +249,16 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
       this._updatePrismPlugins();
     } catch {
       // e.g. a prism chunk failed to download
+      if (this._isTornDown) {
+        return;
+      }
+
+      this._prismCode = htmlSafe(encodeCode(code));
+
+      await renderSettled();
+
       if (!this._isTornDown) {
-        this._prismCode = htmlSafe(encodeCode(code));
+        this._updateCodeHeights();
       }
     }
   };
