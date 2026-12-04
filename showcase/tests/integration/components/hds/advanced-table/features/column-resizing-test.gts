@@ -160,6 +160,57 @@ async function simulateLeftPointerDrag(handle: Element) {
   return simulatePointerDrag(handle, POINTER_DRAG_START_X - 30);
 }
 
+// measures every column mid-drag and again after release, to catch widths
+// that jump when the drag is committed
+async function measureDragAndRelease(
+  tableSelector: string,
+  handleIndex: number,
+  deltaX: number,
+): Promise<{ duringDrag: number[]; afterRelease: number[] }> {
+  const handle = findAtOrThrow(
+    `${tableSelector} .hds-advanced-table__th-resize-handle`,
+    handleIndex,
+  );
+  const measure = () =>
+    findAll(
+      `${tableSelector} .hds-advanced-table__thead .hds-advanced-table__th`,
+    ).map((th) => (th as HTMLElement).offsetWidth);
+
+  await triggerEvent(handle, 'pointerdown', {
+    clientX: POINTER_DRAG_START_X,
+    button: 0,
+  });
+  await triggerEvent(handle, 'pointermove', {
+    clientX: POINTER_DRAG_START_X + deltaX,
+    buttons: 1,
+  });
+  await waitForLayout();
+
+  const duringDrag = measure();
+
+  await triggerEvent(window, 'pointerup', { button: 0 });
+  await waitForLayout();
+
+  return { duringDrag, afterRelease: measure() };
+}
+
+function assertWidthsKeptOnRelease(
+  assert: Assert,
+  {
+    duringDrag,
+    afterRelease,
+  }: { duringDrag: number[]; afterRelease: number[] },
+) {
+  const summary = `during ${duringDrag.join(', ')}, after ${afterRelease.join(', ')}`;
+
+  duringDrag.forEach((width, index) => {
+    assert.ok(
+      Math.abs((afterRelease[index] ?? 0) - width) <= 1,
+      `column ${index} keeps its dragged width (${summary})`,
+    );
+  });
+}
+
 const DEFAULT_RESIZABLE_COLUMNS: HdsAdvancedTableColumn[] = [
   {
     key: 'col1',
@@ -567,6 +618,257 @@ module('Integration | Component | hds/advanced-table/index', function (hooks) {
       );
     });
 
+    test('resetting only one of two resized flexible columns restores its original share', async function (assert) {
+      await render(
+        <template>
+          <div {{style width="800px"}}>
+            <HdsAdvancedTable
+              id="reset-one-table"
+              @columns={{array
+                (hash key="a" label="A")
+                (hash key="b" label="B")
+              }}
+              @model={{array (hash a="a1" b="b1") (hash a="a2" b="b2")}}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForInitialTableLayout('#reset-one-table');
+
+      const widths = () =>
+        [0, 1].map((index) => columnWidth('#reset-one-table', index));
+      const originalWidths = widths();
+
+      await simulatePointerDrag(
+        findOrThrow('#reset-one-table .hds-advanced-table__th-resize-handle'),
+        200,
+      );
+
+      assert.notDeepEqual(
+        widths(),
+        originalWidths,
+        'the drag actually changed the column widths',
+      );
+
+      await performContextMenuAction(
+        findAtOrThrow('#reset-one-table .hds-advanced-table__th', 0),
+        'reset-column-width',
+      );
+      await waitForLayout();
+
+      const [firstWidth, secondWidth] = widths();
+
+      assert.ok(
+        Math.abs((firstWidth ?? 0) - (originalWidths[0] ?? 0)) <= 1,
+        `the reset column is back to its original width (expected ${originalWidths[0]}, actual ${firstWidth})`,
+      );
+      assert.ok(
+        Math.abs((secondWidth ?? 0) - (originalWidths[1] ?? 0)) <= 1,
+        `its neighbor is back to its original width (expected ${originalWidths[1]}, actual ${secondWidth})`,
+      );
+    });
+
+    test('resetting one of three resized flexible columns restores its original width and keeps the table filling its container', async function (assert) {
+      await render(
+        <template>
+          <div {{style width="900px"}}>
+            <HdsAdvancedTable
+              id="reset-one-of-three-table"
+              @columns={{array
+                (hash key="a" label="A")
+                (hash key="b" label="B")
+                (hash key="c" label="C")
+              }}
+              @model={{array
+                (hash a="a1" b="b1" c="c1")
+                (hash a="a2" b="b2" c="c2")
+              }}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                  <B.Td>{{get B.data "c"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForInitialTableLayout('#reset-one-of-three-table');
+
+      const originalFirstWidth = columnWidth('#reset-one-of-three-table', 0);
+
+      await simulatePointerDrag(
+        findOrThrow(
+          '#reset-one-of-three-table .hds-advanced-table__th-resize-handle',
+        ),
+        250,
+      );
+
+      assert.notEqual(
+        columnWidth('#reset-one-of-three-table', 0),
+        originalFirstWidth,
+        'the drag actually changed the first column width',
+      );
+
+      await performContextMenuAction(
+        findAtOrThrow('#reset-one-of-three-table .hds-advanced-table__th', 0),
+        'reset-column-width',
+      );
+      await waitForLayout();
+
+      const resetWidth = columnWidth('#reset-one-of-three-table', 0);
+      const table = findOrThrow(
+        '#reset-one-of-three-table .hds-advanced-table',
+      );
+
+      assert.ok(
+        Math.abs(resetWidth - originalFirstWidth) <= 1,
+        `the reset column is back to its original width (expected ${originalFirstWidth}, actual ${resetWidth})`,
+      );
+      assert.ok(
+        Math.abs(
+          table.offsetWidth - (table.parentElement as HTMLElement).offsetWidth,
+        ) <= 1,
+        'table fills its container after reset',
+      );
+    });
+
+    test('resetting a squeezed column restores its original width while a neighbor stays at its minimum', async function (assert) {
+      await render(
+        <template>
+          <div {{style width="900px"}}>
+            <HdsAdvancedTable
+              id="reset-squeezed-table"
+              @columns={{array
+                (hash key="a" label="A")
+                (hash key="b" label="B")
+                (hash key="c" label="C")
+              }}
+              @model={{array
+                (hash a="a1" b="b1" c="c1")
+                (hash a="a2" b="b2" c="c2")
+              }}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                  <B.Td>{{get B.data "c"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForInitialTableLayout('#reset-squeezed-table');
+
+      const widths = () =>
+        [0, 1, 2].map((index) => columnWidth('#reset-squeezed-table', index));
+      const [, originalSecondWidth] = widths();
+
+      // far enough that both neighbors reach their 150px minimum
+      await simulatePointerDrag(
+        findOrThrow(
+          '#reset-squeezed-table .hds-advanced-table__th-resize-handle',
+        ),
+        500,
+      );
+
+      const [, squeezedSecondWidth, squeezedThirdWidth] = widths();
+
+      assert.ok(
+        Math.abs((squeezedSecondWidth ?? 0) - 150) <= 1 &&
+          Math.abs((squeezedThirdWidth ?? 0) - 150) <= 1,
+        `both neighbors are at their minimum (actual ${squeezedSecondWidth}, ${squeezedThirdWidth})`,
+      );
+
+      await performContextMenuAction(
+        findAtOrThrow('#reset-squeezed-table .hds-advanced-table__th', 1),
+        'reset-column-width',
+      );
+      await waitForLayout();
+
+      const [, secondWidth, thirdWidth] = widths();
+      const table = findOrThrow('#reset-squeezed-table .hds-advanced-table');
+
+      assert.ok(
+        Math.abs((secondWidth ?? 0) - (originalSecondWidth ?? 0)) <= 1,
+        `the reset column is back to its original width (expected ${originalSecondWidth}, actual ${secondWidth})`,
+      );
+      assert.ok(
+        (thirdWidth ?? 0) >= 149,
+        `the column held at its minimum stays there (actual ${thirdWidth})`,
+      );
+      assert.ok(
+        Math.abs(
+          table.offsetWidth - (table.parentElement as HTMLElement).offsetWidth,
+        ) <= 1,
+        'table fills its container after reset',
+      );
+    });
+
+    test('flexible columns whose weights sum below 1fr keep their dragged widths on release', async function (assert) {
+      await render(
+        <template>
+          <div {{style width="1000px"}}>
+            <HdsAdvancedTable
+              id="partial-fr-table"
+              @columns={{array
+                (hash key="a" label="A" width="0.25fr")
+                (hash key="b" label="B" width="0.25fr")
+              }}
+              @model={{array (hash a="a1" b="b1") (hash a="a2" b="b2")}}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForInitialTableLayout('#partial-fr-table');
+
+      const widths = () =>
+        [0, 1].map((index) => columnWidth('#partial-fr-table', index));
+      const [originalFirstWidth = 0, originalSecondWidth = 0] = widths();
+
+      await simulatePointerDrag(
+        findOrThrow('#partial-fr-table .hds-advanced-table__th-resize-handle'),
+        POINTER_DRAG_START_X + 10,
+      );
+
+      const [firstWidth, secondWidth] = widths();
+
+      assert.ok(
+        Math.abs((firstWidth ?? 0) - (originalFirstWidth + 10)) <= 1,
+        `the dragged column keeps its width (expected ${originalFirstWidth + 10}, actual ${firstWidth})`,
+      );
+      assert.ok(
+        Math.abs((secondWidth ?? 0) - (originalSecondWidth - 10)) <= 1,
+        `its neighbor keeps its width (expected ${originalSecondWidth - 10}, actual ${secondWidth})`,
+      );
+    });
+
     test('it should focus the resize handle when the "resize column" context menu option is clicked', async function (assert) {
       await createResizableTable({});
 
@@ -860,6 +1162,64 @@ module('Integration | Component | hds/advanced-table/index', function (hooks) {
         flexible > 160,
         `flexible column kept its content width instead of collapsing to the 150px minimum (actual ${flexible})`,
       );
+
+      // growing the second column takes width from the flexible column, which
+      // must not collapse to its floor on release while the table overflows
+      const widths = await measureDragAndRelease('#of-table', 1, 10);
+
+      assert.ok(
+        Math.abs((widths.duringDrag[2] ?? 0) - (flexible - 10)) <= 1,
+        `precondition: the flexible column shrank by the dragged amount (during ${widths.duringDrag.join(', ')})`,
+      );
+      assertWidthsKeptOnRelease(assert, widths);
+    });
+
+    test('all-flexible columns keep their dragged widths on release when the table overflows', async function (assert) {
+      await render(
+        <template>
+          <div {{style width="400px"}}>
+            <HdsAdvancedTable
+              id="flex-of-table"
+              @columns={{array
+                (hash key="a" label="A")
+                (hash key="b" label="B")
+                (hash key="c" label="C")
+              }}
+              @model={{array
+                (hash
+                  a="/var/log/boundary_session.log"
+                  b="/var/log/boundary_session.log"
+                  c="/var/log/boundary_session.log"
+                )
+              }}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                  <B.Td>{{get B.data "c"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForLayout();
+
+      const table = findOrThrow('#flex-of-table .hds-advanced-table');
+      const thead = findOrThrow('#flex-of-table .hds-advanced-table__thead');
+
+      assert.ok(
+        thead.offsetWidth > table.clientWidth,
+        `precondition: the columns make the table overflow (columns ${thead.offsetWidth}, clientWidth ${table.clientWidth})`,
+      );
+
+      assertWidthsKeptOnRelease(
+        assert,
+        await measureDragAndRelease('#flex-of-table', 0, 10),
+      );
     });
 
     test('resizing chains across columns when a neighbor reaches its minimum width', async function (assert) {
@@ -911,6 +1271,538 @@ module('Integration | Component | hds/advanced-table/index', function (hooks) {
       assert.ok(
         columnWidth('#chain-table', 2) < 240,
         `third column also shrank, proving the chain continued (actual ${columnWidth('#chain-table', 2)})`,
+      );
+    });
+
+    test('dragging to the maximum does not snap back on release when neighbors have wide content', async function (assert) {
+      // the neighbors' content is wider than the 150px minimum, so the drag
+      // squeezes them below their content width
+      await render(
+        <template>
+          <div {{style width="1000px"}}>
+            <HdsAdvancedTable
+              id="max-table"
+              @columns={{array
+                (hash key="a" label="A")
+                (hash key="b" label="B")
+                (hash key="c" label="C")
+              }}
+              @model={{array
+                (hash
+                  a="a1"
+                  b="/var/log/boundary_session.log"
+                  c="/var/log/boundary_session.log"
+                )
+              }}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                  <B.Td>{{get B.data "c"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForLayout();
+
+      const handle = findOrThrow(
+        '#max-table .hds-advanced-table__th-resize-handle',
+      );
+
+      await triggerEvent(handle, 'pointerdown', {
+        clientX: POINTER_DRAG_START_X,
+        button: 0,
+      });
+      await triggerEvent(handle, 'pointermove', {
+        clientX: 5000,
+        buttons: 1,
+      });
+      await waitForLayout();
+
+      const duringDrag = [0, 1, 2].map((index) =>
+        columnWidth('#max-table', index),
+      );
+
+      await triggerEvent(window, 'pointerup', { button: 0 });
+      await waitForLayout();
+
+      const afterRelease = [0, 1, 2].map((index) =>
+        columnWidth('#max-table', index),
+      );
+
+      const summary = `during ${duringDrag.join(', ')}, after ${afterRelease.join(', ')}`;
+
+      assert.ok(
+        Math.abs((duringDrag[1] ?? 0) - 150) <= 1 &&
+          Math.abs((duringDrag[2] ?? 0) - 150) <= 1,
+        `neighbors are squeezed to their minimum during the drag (${summary})`,
+      );
+      // the flexible tracks may fill a few subpixels the pixel widths left over,
+      // but the dragged column must not jump back down
+      assert.ok(
+        (afterRelease[0] ?? 0) >= (duringDrag[0] ?? 0) - 1,
+        `dragged column does not shrink on release (${summary})`,
+      );
+      [1, 2].forEach((index) => {
+        assert.ok(
+          Math.abs((afterRelease[index] ?? 0) - 150) <= 1,
+          `column ${index} stays at its minimum after release (${summary})`,
+        );
+      });
+    });
+
+    test('only resized flexible columns get the resize minimum, and restoring a column removes it', async function (assert) {
+      await render(
+        <template>
+          <div {{style width="1000px"}}>
+            <HdsAdvancedTable
+              id="restore-table"
+              @columns={{array
+                (hash key="a" label="A")
+                (hash key="b" label="B")
+              }}
+              @model={{array (hash a="a1" b="/var/log/boundary_session.log")}}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForLayout();
+
+      const grid = findOrThrow('#restore-table .hds-advanced-table');
+      const minmaxTrackCount = () =>
+        (grid.style.gridTemplateColumns.match(/minmax\(150px,/g) ?? []).length;
+
+      assert.strictEqual(
+        minmaxTrackCount(),
+        0,
+        'untouched columns keep their content-based minimum',
+      );
+
+      await simulatePointerDrag(
+        findOrThrow('#restore-table .hds-advanced-table__th-resize-handle'),
+        5000,
+      );
+      await waitForLayout();
+
+      assert.strictEqual(
+        minmaxTrackCount(),
+        2,
+        `both resized columns use the resize minimum (${grid.style.gridTemplateColumns})`,
+      );
+      assert.ok(
+        Math.abs(columnWidth('#restore-table', 1) - 150) <= 1,
+        `the squeezed column stays at its minimum (actual ${columnWidth('#restore-table', 1)})`,
+      );
+
+      await performContextMenuAction(
+        findAtOrThrow('#restore-table .hds-advanced-table__th', 1),
+        'reset-column-width',
+      );
+      await waitForLayout();
+
+      assert.strictEqual(
+        minmaxTrackCount(),
+        1,
+        `the restored column no longer uses the resize minimum (${grid.style.gridTemplateColumns})`,
+      );
+    });
+
+    test('resizing does not shift columns outside the resized pair by sub-pixel amounts', async function (assert) {
+      // 1003px makes the 1fr tracks fractional
+      await render(
+        <template>
+          <div {{style width="1003px"}}>
+            <HdsAdvancedTable
+              id="jitter-table"
+              @columns={{array
+                (hash key="a" label="A")
+                (hash key="b" label="B")
+                (hash key="c" label="C")
+                (hash key="d" label="D")
+              }}
+              @model={{array (hash a="a1" b="b1" c="c1" d="d1")}}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                  <B.Td>{{get B.data "c"}}</B.Td>
+                  <B.Td>{{get B.data "d"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForInitialTableLayout('#jitter-table');
+
+      // exact rects, unlike `offsetWidth`, expose sub-pixel movement
+      const rects = () =>
+        findAll(
+          '#jitter-table .hds-advanced-table__thead .hds-advanced-table__th',
+        ).map((th) => {
+          const { left, width } = th.getBoundingClientRect();
+
+          return { left, width };
+        });
+      const assertUnchanged = (
+        expected: { left: number; width: number }[],
+        indexes: number[],
+        label: string,
+      ) => {
+        const actual = rects();
+
+        indexes.forEach((index) => {
+          assert.deepEqual(
+            actual[index],
+            expected[index],
+            `${label}: column ${index} did not move`,
+          );
+        });
+      };
+
+      const initial = rects();
+      const handle = findAtOrThrow(
+        '#jitter-table .hds-advanced-table__th-resize-handle',
+        1,
+      );
+
+      await triggerEvent(handle, 'pointerdown', {
+        clientX: POINTER_DRAG_START_X,
+        button: 0,
+      });
+      await waitForLayout();
+
+      assertUnchanged(initial, [0, 1, 2, 3], 'on pointerdown');
+
+      // fractional coordinates, as reported on high-density displays
+      for (const clientX of [100.4, 100.9, 101.3, 102.7]) {
+        await triggerEvent(handle, 'pointermove', { clientX, buttons: 1 });
+        await waitForLayout();
+
+        assertUnchanged(initial, [0, 3], `at clientX ${clientX}`);
+      }
+
+      await triggerEvent(handle, 'pointermove', {
+        clientX: POINTER_DRAG_START_X,
+        buttons: 1,
+      });
+      await triggerEvent(window, 'pointerup', { button: 0 });
+      await waitForLayout();
+
+      assertUnchanged(initial, [0, 1, 2, 3], 'after releasing at the start');
+    });
+
+    test('reversing a drag past the minimum width grows the column immediately', async function (assert) {
+      await createResizableTable({});
+
+      const handle = findOrThrow('.hds-advanced-table__th-resize-handle');
+
+      await triggerEvent(handle, 'pointerdown', {
+        clientX: POINTER_DRAG_START_X,
+        button: 0,
+      });
+      await triggerEvent(handle, 'pointermove', { clientX: 0, buttons: 1 });
+      await waitForLayout();
+      await triggerEvent(handle, 'pointermove', { clientX: 10, buttons: 1 });
+      await waitForLayout();
+
+      assert.ok(
+        columnWidth('#resize-test-table', 0) > 60,
+        `column grows right away after reversing (actual ${columnWidth('#resize-test-table', 0)})`,
+      );
+
+      await triggerEvent(window, 'pointerup', { button: 0 });
+      await waitForLayout();
+    });
+
+    test('a column whose content pushed it past its share keeps the dragged widths on release', async function (assert) {
+      await render(
+        <template>
+          <div {{style width="1000px"}}>
+            <HdsAdvancedTable
+              id="share-table"
+              @columns={{array
+                (hash key="a" label="A")
+                (hash key="b" label="B")
+              }}
+              @model={{array
+                (hash
+                  a="a1"
+                  b="/var/log/boundary_sessions_2026_11_04_worker_0001_session_0123456789abcdef.log"
+                )
+              }}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForLayout();
+
+      const startWidths = [0, 1].map((index) =>
+        columnWidth('#share-table', index),
+      );
+
+      assert.ok(
+        (startWidths[1] ?? 0) - (startWidths[0] ?? 0) > 100,
+        `precondition: the content makes the 1fr columns unequal (${startWidths.join(', ')})`,
+      );
+
+      assertWidthsKeptOnRelease(
+        assert,
+        await measureDragAndRelease('#share-table', 0, 10),
+      );
+    });
+
+    test('resizing again after the container shrinks moves the columns by the resized amount', async function (assert) {
+      const context = new TrackedObject({ width: '1000px' });
+
+      await render(
+        <template>
+          <div {{style width=context.width}}>
+            <HdsAdvancedTable
+              id="reshrink-table"
+              @columns={{array
+                (hash key="a" label="A")
+                (hash key="b" label="B")
+                (hash key="c" label="C")
+              }}
+              @model={{array (hash a="a1" b="b1" c="c1")}}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                  <B.Td>{{get B.data "c"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForLayout();
+
+      const handle = findOrThrow(
+        '#reshrink-table .hds-advanced-table__th-resize-handle',
+      );
+
+      // squeeze the other two columns close to their minimum
+      await simulatePointerDrag(handle, POINTER_DRAG_START_X + 300);
+
+      // the remaining columns' shares now fall below their minimum, so they
+      // are held at it and the first column takes up the slack
+      context.width = '600px';
+      await settled();
+      await waitForLayout();
+
+      const before = [0, 1, 2].map((index) =>
+        columnWidth('#reshrink-table', index),
+      );
+
+      await focus(handle);
+      await triggerKeyEvent(handle, 'keydown', 'ArrowLeft');
+      await waitForLayout();
+
+      const after = [0, 1, 2].map((index) =>
+        columnWidth('#reshrink-table', index),
+      );
+      const summary = `before ${before.join(', ')}, after ${after.join(', ')}`;
+
+      assert.ok(
+        Math.abs((before[0] ?? 0) - (after[0] ?? 0) - 10) <= 1,
+        `the first column shrank by one step (${summary})`,
+      );
+      assert.ok(
+        Math.abs((after[1] ?? 0) - (before[1] ?? 0) - 10) <= 1,
+        `its neighbor grew by one step (${summary})`,
+      );
+      assert.ok(
+        Math.abs((after[2] ?? 0) - (before[2] ?? 0)) <= 1,
+        `the last column did not move (${summary})`,
+      );
+    });
+
+    test('a flexible column that starts below its minimum keeps its resized width', async function (assert) {
+      await render(
+        <template>
+          <div {{style width="300px"}}>
+            <HdsAdvancedTable
+              id="narrow-table"
+              @columns={{array
+                (hash key="a" label="A" width="200px")
+                (hash key="b" label="B")
+              }}
+              @model={{array (hash a="a1" b="b1")}}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForLayout();
+
+      const table = findOrThrow('#narrow-table .hds-advanced-table');
+      const startFlexible = columnWidth('#narrow-table', 1);
+
+      assert.ok(
+        startFlexible < 140,
+        `precondition: the flexible column starts below its 150px minimum (actual ${startFlexible})`,
+      );
+
+      await simulatePointerDrag(
+        findOrThrow('#narrow-table .hds-advanced-table__th-resize-handle'),
+        POINTER_DRAG_START_X - 10,
+      );
+      await waitForLayout();
+
+      const flexible = columnWidth('#narrow-table', 1);
+
+      assert.ok(
+        Math.abs(flexible - (startFlexible + 10)) <= 1,
+        `the flexible column grew by the dragged amount instead of jumping to its minimum (start ${startFlexible}, actual ${flexible})`,
+      );
+      assert.ok(
+        table.scrollWidth <= table.clientWidth + 1,
+        `the table does not overflow (scrollWidth ${table.scrollWidth}, clientWidth ${table.clientWidth})`,
+      );
+    });
+
+    test('keyboard resizing scrolls the table to keep the handle visible', async function (assert) {
+      await render(
+        <template>
+          <div {{style width="400px"}}>
+            <HdsAdvancedTable
+              id="scroll-table"
+              @columns={{array
+                (hash key="a" label="A" width="300px")
+                (hash key="b" label="B" width="300px")
+                (hash key="c" label="C" width="300px")
+              }}
+              @model={{array (hash a="a1" b="b1" c="c1")}}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                  <B.Td>{{get B.data "c"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForLayout();
+
+      const table = findOrThrow('#scroll-table .hds-advanced-table');
+      const handle = findAtOrThrow(
+        '#scroll-table .hds-advanced-table__th-resize-handle',
+        1,
+      );
+
+      await focus(handle);
+
+      // focusing may scroll on its own, so start from the left edge
+      table.scrollLeft = 0;
+      await waitForLayout();
+
+      await triggerKeyEvent(handle, 'keydown', 'ArrowRight');
+      await waitForLayout();
+
+      const handleRect = handle.getBoundingClientRect();
+      const tableRect = table.getBoundingClientRect();
+
+      assert.ok(
+        table.scrollLeft > 0,
+        `the table scrolled horizontally (scrollLeft ${table.scrollLeft})`,
+      );
+      assert.ok(
+        handleRect.right <= tableRect.right + 1,
+        `the handle is within the table's visible area (handle right ${handleRect.right}, table right ${tableRect.right})`,
+      );
+    });
+
+    test('keyboard resizing scrolls the container to keep the handle visible when the table is empty', async function (assert) {
+      const emptyModel: Record<string, unknown>[] = [];
+
+      await render(
+        <template>
+          <div {{style width="400px"}}>
+            <HdsAdvancedTable
+              id="empty-scroll-table"
+              @columns={{array
+                (hash key="a" label="A" width="300px")
+                (hash key="b" label="B" width="300px")
+                (hash key="c" label="C" width="300px")
+              }}
+              @model={{emptyModel}}
+              @hasResizableColumns={{true}}
+            />
+          </div>
+        </template>,
+      );
+
+      await waitForLayout();
+
+      const container = findOrThrow('#empty-scroll-table');
+      const handle = findAtOrThrow(
+        '#empty-scroll-table .hds-advanced-table__th-resize-handle',
+        1,
+      );
+
+      await focus(handle);
+
+      // focusing may scroll on its own, so start from the left edge
+      container.scrollLeft = 0;
+      await waitForLayout();
+
+      await triggerKeyEvent(handle, 'keydown', 'ArrowRight');
+      await waitForLayout();
+
+      const handleRect = handle.getBoundingClientRect();
+      const containerRect = container.getBoundingClientRect();
+
+      assert.ok(
+        container.scrollLeft > 0,
+        `the container scrolled horizontally (scrollLeft ${container.scrollLeft})`,
+      );
+      assert.ok(
+        handleRect.right <= containerRect.right + 1,
+        `the handle is within the container's visible area (handle right ${handleRect.right}, container right ${containerRect.right})`,
       );
     });
 
@@ -1002,6 +1894,301 @@ module('Integration | Component | hds/advanced-table/index', function (hooks) {
         `aria-valuemax is present and not below the current value (max ${valueMax}, now ${valueNow})`,
       );
       assert.dom(handle).hasAttribute('aria-valuetext', `${valueNow}px`);
+    });
+
+    test('resizing follows the rendered column order after `@columns` is replaced in a different order', async function (assert) {
+      const columnA: HdsAdvancedTableColumn = {
+        key: 'a',
+        label: 'A',
+        width: '200px',
+        minWidth: '50px',
+      };
+      const columnB: HdsAdvancedTableColumn = {
+        key: 'b',
+        label: 'B',
+        width: '250px',
+        minWidth: '50px',
+      };
+      const columnC: HdsAdvancedTableColumn = {
+        key: 'c',
+        label: 'C',
+        width: '300px',
+        minWidth: '50px',
+      };
+      const context = new TrackedObject({
+        columns: [columnA, columnB, columnC],
+      });
+
+      await render(
+        <template>
+          <div {{style width="1000px"}}>
+            <HdsAdvancedTable
+              id="replaced-order-table"
+              @columns={{context.columns}}
+              @model={{array (hash id="1" a="A" b="B" c="C")}}
+              @hasResizableColumns={{true}}
+              @isSelectable={{true}}
+            >
+              <:body as |B|>
+                <B.Tr @selectionKey={{get B.data "id"}}>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                  <B.Td>{{get B.data "c"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForLayout();
+
+      context.columns = [columnC, columnA, columnB];
+      await settled();
+      await waitForLayout();
+
+      // the first header cell holds the checkboxes
+      const headers = ['C', 'A', 'B'].map((label, index) => {
+        const th = findAtOrThrow(
+          '#replaced-order-table .hds-advanced-table__thead .hds-advanced-table__th',
+          index + 1,
+        );
+
+        assert
+          .dom(th)
+          .hasText(
+            label,
+            `precondition: column ${label} renders at position ${index + 1}`,
+          );
+
+        return th;
+      });
+
+      await simulatePointerDrag(
+        findAtOrThrow(
+          '#replaced-order-table .hds-advanced-table__th-resize-handle',
+          0,
+        ),
+        POINTER_DRAG_START_X + 30,
+      );
+
+      const [widthC, widthA, widthB] = headers.map((th) => th.offsetWidth);
+
+      assert.ok(
+        Math.abs((widthC ?? 0) - 330) <= 1,
+        `the dragged column C grows by the drag (got ${widthC}px)`,
+      );
+      assert.ok(
+        Math.abs((widthA ?? 0) - 170) <= 1,
+        `its rendered neighbor A gives up the width (got ${widthA}px)`,
+      );
+      assert.ok(
+        Math.abs((widthB ?? 0) - 250) <= 1,
+        `column B keeps its width (got ${widthB}px)`,
+      );
+    });
+
+    test('resized columns keep their widths on release in an overflowing table after its first column is removed', async function (assert) {
+      const longText = '/var/log/boundary_session.log';
+      const allColumns: HdsAdvancedTableColumn[] = [
+        { key: 'a', label: 'A' },
+        { key: 'b', label: 'B' },
+        { key: 'c', label: 'C' },
+        { key: 'd', label: 'D' },
+      ];
+      const context = new TrackedObject({ columns: allColumns });
+
+      await render(
+        <template>
+          <div {{style width="400px"}}>
+            <HdsAdvancedTable
+              id="removed-first-table"
+              @columns={{context.columns}}
+              @model={{array
+                (hash a=longText b=longText c=longText d=longText)
+              }}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  {{#each context.columns}}
+                    <B.Td>{{longText}}</B.Td>
+                  {{/each}}
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForLayout();
+
+      context.columns = allColumns.slice(1);
+      await settled();
+      await waitForLayout();
+
+      const table = findOrThrow('#removed-first-table .hds-advanced-table');
+      const thead = findOrThrow(
+        '#removed-first-table .hds-advanced-table__thead',
+      );
+
+      assert.dom('#removed-first-table .hds-advanced-table__th').exists({
+        count: 3,
+      });
+      assert.ok(
+        thead.offsetWidth > table.clientWidth,
+        `precondition: the columns make the table overflow (columns ${thead.offsetWidth}, clientWidth ${table.clientWidth})`,
+      );
+
+      assertWidthsKeptOnRelease(
+        assert,
+        await measureDragAndRelease('#removed-first-table', 0, 10),
+      );
+    });
+
+    test('resizing only fixed columns keeps the weights of the flexible columns', async function (assert) {
+      const context = new TrackedObject({ width: '700px' });
+
+      await render(
+        <template>
+          <div {{style width=context.width}}>
+            <HdsAdvancedTable
+              id="fixed-pair-table"
+              @columns={{array
+                (hash key="a" label="A" width="200px")
+                (hash key="b" label="B" width="200px")
+                (hash key="c" label="C")
+                (hash key="d" label="D")
+              }}
+              @model={{array
+                (hash a="A" b="B" c="/var/log/boundary_session.log" d="D")
+              }}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                  <B.Td>{{get B.data "c"}}</B.Td>
+                  <B.Td>{{get B.data "d"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForLayout();
+
+      assert.ok(
+        columnWidth('#fixed-pair-table', 2) -
+          columnWidth('#fixed-pair-table', 3) >
+          10,
+        `precondition: content makes the flexible columns unequal (c ${columnWidth('#fixed-pair-table', 2)}px, d ${columnWidth('#fixed-pair-table', 3)}px)`,
+      );
+
+      await simulatePointerDrag(
+        findAtOrThrow(
+          '#fixed-pair-table .hds-advanced-table__th-resize-handle',
+          0,
+        ),
+        POINTER_DRAG_START_X + 20,
+      );
+
+      context.width = '1400px';
+      await settled();
+      await waitForLayout();
+
+      const widthC = columnWidth('#fixed-pair-table', 2);
+      const widthD = columnWidth('#fixed-pair-table', 3);
+
+      assert.ok(
+        Math.abs(widthC - widthD) <= 1,
+        `the flexible columns share the extra space equally again (c ${widthC}px, d ${widthD}px)`,
+      );
+    });
+
+    test('repeatedly resizing a column wider than its share leaves the columns before it in place', async function (assert) {
+      await render(
+        <template>
+          <div {{style width="836px"}}>
+            <HdsAdvancedTable
+              id="repeat-table"
+              @columns={{array
+                (hash key="a" label="A")
+                (hash key="b" label="B")
+                (hash key="c" label="C" width="400px")
+              }}
+              @model={{array (hash a="a1" b="b1" c="c1")}}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>
+                    <span {{style display="inline-block" width="225.578px"}}>
+                      {{get B.data "b"}}
+                    </span>
+                  </B.Td>
+                  <B.Td>{{get B.data "c"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForLayout();
+
+      const table = findOrThrow('#repeat-table .hds-advanced-table');
+      const thead = findOrThrow('#repeat-table .hds-advanced-table__thead');
+      const handles = findAll(
+        '#repeat-table .hds-advanced-table__th-resize-handle',
+      );
+      const startFirst = columnWidth('#repeat-table', 0);
+
+      assert.ok(
+        columnWidth('#repeat-table', 1) - startFirst > 50,
+        `precondition: the content makes the second column wider than its share (a ${startFirst}px, b ${columnWidth('#repeat-table', 1)}px)`,
+      );
+      assert.ok(
+        startFirst > 160,
+        `precondition: the first column has room to shrink by one step (${startFirst}px)`,
+      );
+
+      // to its maximum and back to its minimum, three times
+      const trace: number[][] = [];
+
+      for (let index = 0; index < 3; index++) {
+        for (const deltaX of [400, -500]) {
+          await simulatePointerDrag(
+            handles[1] as HTMLElement,
+            POINTER_DRAG_START_X + deltaX,
+          );
+
+          trace.push([0, 1, 2].map((i) => columnWidth('#repeat-table', i)));
+        }
+      }
+
+      const summary = `start ${startFirst}, trace ${JSON.stringify(trace)}`;
+
+      assert.ok(
+        Math.abs(columnWidth('#repeat-table', 0) - startFirst) <= 1,
+        `the first column did not move (${summary})`,
+      );
+      assert.ok(
+        Math.abs(thead.offsetWidth - table.clientWidth) <= 1,
+        `the columns fill the table exactly (columns ${thead.offsetWidth}, clientWidth ${table.clientWidth})`,
+      );
+
+      await focus(handles[0] as HTMLElement);
+      await triggerKeyEvent(handles[0] as HTMLElement, 'keydown', 'ArrowLeft');
+      await waitForLayout();
+
+      assert.ok(
+        Math.abs(columnWidth('#repeat-table', 0) - (startFirst - 10)) <= 1,
+        `the first column then shrinks by one step (start ${startFirst}, actual ${columnWidth('#repeat-table', 0)})`,
+      );
     });
   });
 });

@@ -154,7 +154,6 @@ export default class HdsAdvancedTableColumnManager extends Component<HdsAdvanced
       <HdsAdvancedTableColumnManagerWidth
         @columns={{this.normalizedColumns}}
         @orderedColumns={{Order.orderedColumns}}
-        @columnOrder={{Order.columnOrder}}
         @isSelectable={{@isSelectable}}
         @getColumnByKey={{this.getColumnByKey}}
         @thElements={{this.thElements}}
