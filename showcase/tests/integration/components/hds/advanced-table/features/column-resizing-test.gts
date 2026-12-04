@@ -1756,6 +1756,56 @@ module('Integration | Component | hds/advanced-table/index', function (hooks) {
       );
     });
 
+    test('keyboard resizing scrolls the container to keep the handle visible when the table is empty', async function (assert) {
+      const emptyModel: Record<string, unknown>[] = [];
+
+      await render(
+        <template>
+          <div {{style width="400px"}}>
+            <HdsAdvancedTable
+              id="empty-scroll-table"
+              @columns={{array
+                (hash key="a" label="A" width="300px")
+                (hash key="b" label="B" width="300px")
+                (hash key="c" label="C" width="300px")
+              }}
+              @model={{emptyModel}}
+              @hasResizableColumns={{true}}
+            />
+          </div>
+        </template>,
+      );
+
+      await waitForLayout();
+
+      const container = findOrThrow('#empty-scroll-table');
+      const handle = findAtOrThrow(
+        '#empty-scroll-table .hds-advanced-table__th-resize-handle',
+        1,
+      );
+
+      await focus(handle);
+
+      // focusing may scroll on its own, so start from the left edge
+      container.scrollLeft = 0;
+      await waitForLayout();
+
+      await triggerKeyEvent(handle, 'keydown', 'ArrowRight');
+      await waitForLayout();
+
+      const handleRect = handle.getBoundingClientRect();
+      const containerRect = container.getBoundingClientRect();
+
+      assert.ok(
+        container.scrollLeft > 0,
+        `the container scrolled horizontally (scrollLeft ${container.scrollLeft})`,
+      );
+      assert.ok(
+        handleRect.right <= containerRect.right + 1,
+        `the handle is within the container's visible area (handle right ${handleRect.right}, container right ${containerRect.right})`,
+      );
+    });
+
     test('repeated keyboard resizes leave the untouched columns alone', async function (assert) {
       await render(
         <template>

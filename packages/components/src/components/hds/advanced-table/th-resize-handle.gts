@@ -165,12 +165,30 @@ export default class HdsAdvancedTableThResizeHandle extends Component<HdsAdvance
     });
   }
 
+  // the empty state sets `overflow: visible` on the table, so the clipping
+  // container is the one to scroll then
+  private _getHorizontalScroller(): HTMLElement | undefined {
+    const table = this._handleElement.closest('.hds-advanced-table');
+
+    if (!(table instanceof HTMLElement)) {
+      return undefined;
+    }
+
+    if (window.getComputedStyle(table).overflowX !== 'visible') {
+      return table;
+    }
+
+    const container = table.closest('.hds-advanced-table__container');
+
+    return container instanceof HTMLElement ? container : undefined;
+  }
+
   // `scrollIntoView` also scrolls vertically (the handle spans the table height),
   // which toggles the scrollbars and makes the layout jump
   private _scrollHandleIntoViewHorizontally(): void {
-    const scroller = this._handleElement.closest('.hds-advanced-table');
+    const scroller = this._getHorizontalScroller();
 
-    if (!(scroller instanceof HTMLElement)) {
+    if (scroller === undefined) {
       return;
     }
 
