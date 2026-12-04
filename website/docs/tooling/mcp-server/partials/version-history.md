@@ -1,3 +1,67 @@
+## 0.3.0
+
+**Minor changes**
+
+Added support for token names from before `@hashicorp/design-system-tokens` 6.0:
+
+- `search_hds_tokens` now answers a renamed name such as `--token-color-foreground-action` with `migration`, and returns its replacement's results.
+- `hds://tokens/{tokenKey}` now names the replacement for a renamed token, or says it was removed.
+
+Added lookup of a token by its name without the `hds-` prefix, as the documentation writes it, e.g. `hds://tokens/foreground-color-action`.
+
+Added support for a `search_hds_tokens` query copied from CSS with its `var()`, e.g. `var(--hds-foreground-color-action)`.
+
+Added support for a `search_hds_docs` tab written as it appears in passage ids, e.g. `carbon-theme`.
+
+Added guidance on helper classes, design tokens, icons and Carbon themes to the `review_hds_usage` and `implement_hds_pattern` prompts, including how to verify the application's theme support.
+
+Updated the icon resource descriptions to call the icon set HDS icons.
+
+<small class="doc-whats-new-changelog-metadata">[#4303](https://github.com/hashicorp/design-system/pull/4303)</small>
+
+<div class="doc-whats-new-changelog-separator"></div>
+
+Added the Carbon icon name to `search_hds_icons` results and the `hds://icons` resources:
+
+- An icon that maps to a Carbon icon now includes `carbonIconName`, e.g. `Arrow--right`.
+- Searching a whole Carbon icon name now ranks the HDS icons mapped to it just below an icon with that exact name. For example, `Close` now finds `x` first.
+
+Fixed free-text notes in the `mapping` field of `@hashicorp/flight-icons` 5.0.0 being treated as Carbon mappings.
+
+<small class="doc-whats-new-changelog-metadata">[#4301](https://github.com/hashicorp/design-system/pull/4301)</small>
+
+<div class="doc-whats-new-changelog-separator"></div>
+
+Added each theme's token value to `search_hds_tokens` and the `hds://tokens/{tokenKey}` resource:
+
+- Results for a themed token now include `modes`, its value in the `default`, `cds-g0`, `cds-g10`, `cds-g90` and `cds-g100` themes.
+- A `search_hds_tokens` query now also matches a token's value in every theme, so a value from a Carbon theme finds its token.
+
+Fixed `search_hds_tokens` cutting the end off font stacks. Only inlined SVG data URLs are shortened now.
+
+Updated the `search_hds_tokens` examples and description to use current token names and categories.
+
+<small class="doc-whats-new-changelog-metadata">[#4299](https://github.com/hashicorp/design-system/pull/4299)</small>
+
+<div class="doc-whats-new-changelog-separator"></div>
+
+**Patch changes**
+
+Updated the bundled documentation catalog with the latest documentation:
+
+- Added the missing "Carbon theme" tab of the Typography page.
+- Added the 7.1.0 version history and the latest release notes.
+
+Added "Carbon theme" to the example values of the `search_hds_docs` `tab` filter.
+
+<small class="doc-whats-new-changelog-metadata">[#4298](https://github.com/hashicorp/design-system/pull/4298)</small>
+
+<div class="doc-whats-new-changelog-separator"></div>
+
+**🔄 Updated dependencies:**
+  - @hashicorp/design-system-components@7.1.1
+  - @hashicorp/design-system-tokens@6.1.0
+
 ## 0.2.3
 
 **Patch changes**

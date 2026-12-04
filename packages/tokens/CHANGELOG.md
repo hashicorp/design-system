@@ -1,5 +1,25 @@
 # @hashicorp/design-system-tokens
 
+## 6.1.0
+
+### Minor Changes
+
+Added `migrations/6.0.0.json`, which lists the tokens renamed, added and removed in `6.0.0` and the renamed CSS helper classes. `MIGRATION-6.0.0.md` is now generated from it, so tools can read the same data the migration guide shows.
+
+
+<small class="doc-whats-new-changelog-metadata">[#4303](https://github.com/hashicorp/design-system/pull/4303)</small>
+
+<div class="doc-whats-new-changelog-separator"></div>
+
+### Patch Changes
+
+`Alert` - Fixed border color tokens to use correct Carbon theme values for g10, g90, and g100 themes
+
+
+<small class="doc-whats-new-changelog-metadata">[#4339](https://github.com/hashicorp/design-system/pull/4339)</small>
+
+<div class="doc-whats-new-changelog-separator"></div>
+
 ## 6.0.1
 
 ### Patch Changes
