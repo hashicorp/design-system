@@ -436,13 +436,63 @@ export default class HdsAdvancedTableColumnManagerWidth extends Component<HdsAdv
   restoreColumnWidth = (
     columnKey: HdsAdvancedTableNormalizedColumn['key']
   ): void => {
-    const originalWidth =
-      this._originalColumnWidths.get(columnKey) ?? DEFAULT_WIDTH;
+    const originalWidth = this._getOriginalWidth(columnKey);
+    const originalWeight = this._parseFrMultiplier(originalWidth);
 
     this._transientColumnWidths.delete(columnKey);
     this._resizedColumnFloors.delete(columnKey);
-    this._columnWidths.set(columnKey, originalWidth);
+
+    if (originalWeight === undefined) {
+      this._columnWidths.set(columnKey, originalWidth);
+      return;
+    }
+
+    const flexibleKeys = this._renderedColumnKeys.filter(
+      (key) =>
+        this._parseFrMultiplier(this._getOriginalWidth(key)) !== undefined
+    );
+
+    if (!flexibleKeys.some((key) => this._resizedColumnFloors.has(key))) {
+      for (const key of flexibleKeys) {
+        this._columnWidths.set(key, this._getOriginalWidth(key));
+      }
+      return;
+    }
+
+    this._columnWidths.set(
+      columnKey,
+      `${this._scaleWeightToNeighbors(columnKey, originalWeight, flexibleKeys)}fr`
+    );
   };
+
+  private _getOriginalWidth(key: string): string {
+    return this._originalColumnWidths.get(key) ?? DEFAULT_WIDTH;
+  }
+
+  // committed weights are on a pixel scale, so an original weight is rescaled
+  // to give the column back its original share of the flexible space
+  private _scaleWeightToNeighbors(
+    columnKey: string,
+    originalWeight: number,
+    flexibleKeys: string[]
+  ): number {
+    const sumWeights = (getWidth: (key: string) => string): number =>
+      flexibleKeys
+        .filter((key) => key !== columnKey)
+        .reduce(
+          (sum, key) => sum + (this._parseFrMultiplier(getWidth(key)) ?? 0),
+          0
+        );
+
+    const currentSum = sumWeights(
+      (key) => this._columnWidths.get(key) ?? DEFAULT_WIDTH
+    );
+    const originalSum = sumWeights((key) => this._getOriginalWidth(key));
+
+    return currentSum > 0 && originalSum > 0
+      ? (originalWeight * currentSum) / originalSum
+      : originalWeight;
+  }
 
   getRenderedWidth = (
     columnKey: HdsAdvancedTableNormalizedColumn['key']

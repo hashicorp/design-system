@@ -618,6 +618,134 @@ module('Integration | Component | hds/advanced-table/index', function (hooks) {
       );
     });
 
+    test('resetting only one of two resized flexible columns restores its original share', async function (assert) {
+      await render(
+        <template>
+          <div {{style width="800px"}}>
+            <HdsAdvancedTable
+              id="reset-one-table"
+              @columns={{array
+                (hash key="a" label="A")
+                (hash key="b" label="B")
+              }}
+              @model={{array (hash a="a1" b="b1") (hash a="a2" b="b2")}}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForInitialTableLayout('#reset-one-table');
+
+      const widths = () =>
+        [0, 1].map((index) => columnWidth('#reset-one-table', index));
+      const originalWidths = widths();
+
+      await simulatePointerDrag(
+        findOrThrow('#reset-one-table .hds-advanced-table__th-resize-handle'),
+        200,
+      );
+
+      assert.notDeepEqual(
+        widths(),
+        originalWidths,
+        'the drag actually changed the column widths',
+      );
+
+      await performContextMenuAction(
+        findAtOrThrow('#reset-one-table .hds-advanced-table__th', 0),
+        'reset-column-width',
+      );
+      await waitForLayout();
+
+      const [firstWidth, secondWidth] = widths();
+
+      assert.ok(
+        Math.abs((firstWidth ?? 0) - (originalWidths[0] ?? 0)) <= 1,
+        `the reset column is back to its original width (expected ${originalWidths[0]}, actual ${firstWidth})`,
+      );
+      assert.ok(
+        Math.abs((secondWidth ?? 0) - (originalWidths[1] ?? 0)) <= 1,
+        `its neighbor is back to its original width (expected ${originalWidths[1]}, actual ${secondWidth})`,
+      );
+    });
+
+    test('resetting one of three resized flexible columns restores its original width and keeps the table filling its container', async function (assert) {
+      await render(
+        <template>
+          <div {{style width="900px"}}>
+            <HdsAdvancedTable
+              id="reset-one-of-three-table"
+              @columns={{array
+                (hash key="a" label="A")
+                (hash key="b" label="B")
+                (hash key="c" label="C")
+              }}
+              @model={{array
+                (hash a="a1" b="b1" c="c1")
+                (hash a="a2" b="b2" c="c2")
+              }}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                  <B.Td>{{get B.data "c"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForInitialTableLayout('#reset-one-of-three-table');
+
+      const originalFirstWidth = columnWidth('#reset-one-of-three-table', 0);
+
+      await simulatePointerDrag(
+        findOrThrow(
+          '#reset-one-of-three-table .hds-advanced-table__th-resize-handle',
+        ),
+        250,
+      );
+
+      assert.notEqual(
+        columnWidth('#reset-one-of-three-table', 0),
+        originalFirstWidth,
+        'the drag actually changed the first column width',
+      );
+
+      await performContextMenuAction(
+        findAtOrThrow('#reset-one-of-three-table .hds-advanced-table__th', 0),
+        'reset-column-width',
+      );
+      await waitForLayout();
+
+      const resetWidth = columnWidth('#reset-one-of-three-table', 0);
+      const table = findOrThrow(
+        '#reset-one-of-three-table .hds-advanced-table',
+      );
+
+      assert.ok(
+        Math.abs(resetWidth - originalFirstWidth) <= 1,
+        `the reset column is back to its original width (expected ${originalFirstWidth}, actual ${resetWidth})`,
+      );
+      assert.ok(
+        Math.abs(
+          table.offsetWidth - (table.parentElement as HTMLElement).offsetWidth,
+        ) <= 1,
+        'table fills its container after reset',
+      );
+    });
+
     test('it should focus the resize handle when the "resize column" context menu option is clicked', async function (assert) {
       await createResizableTable({});
 
