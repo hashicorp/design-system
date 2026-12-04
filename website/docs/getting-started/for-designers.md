@@ -47,7 +47,7 @@ Once the libraries are enabled, components will be accessible in the [assets pan
 
 ## Tokens and styles
 
-Tokens create consistency in the application of color (as a fill or stroke), typography, and effects within Figma. Using [Helios tokens](https://helios.hashicorp.design/foundations/tokens) aligns the values used in design to those in code.
+Tokens create consistency in the application of color (as a fill or stroke), typography, and effects within Figma. Using [Helios tokens](/foundations/tokens) aligns the values used in design to those in code.
 
 ### Variables in Figma
 

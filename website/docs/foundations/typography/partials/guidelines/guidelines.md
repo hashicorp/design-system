@@ -15,7 +15,7 @@ In code, these styles are constructed differently using “Tokens.” Tokens are
 - `line-height:var(--hds-typography-display-500-line-height);`
 - `font-weight:var(--hds-typography-font-weight-bold);`
 
-Rather than calling upon each of these tokens in code every time text is styled, the [Text Component](/components/text) was created to replicate how Figma styles group text-based properties. Additional [CSS helper classes](https://helios.hashicorp.design/foundations/typography?tab=code#css-helper-classes) have been created to ease the style creation process, if necessary.
+Rather than calling upon each of these tokens in code every time text is styled, the [Text Component](/components/text) was created to replicate how Figma styles group text-based properties. Additional [CSS helper classes](/foundations/typography?tab=code#css-helper-classes) have been created to ease the style creation process, if necessary.
 
 ## Font families
 
