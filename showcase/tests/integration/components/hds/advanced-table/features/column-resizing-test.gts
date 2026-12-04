@@ -746,6 +746,129 @@ module('Integration | Component | hds/advanced-table/index', function (hooks) {
       );
     });
 
+    test('resetting a squeezed column restores its original width while a neighbor stays at its minimum', async function (assert) {
+      await render(
+        <template>
+          <div {{style width="900px"}}>
+            <HdsAdvancedTable
+              id="reset-squeezed-table"
+              @columns={{array
+                (hash key="a" label="A")
+                (hash key="b" label="B")
+                (hash key="c" label="C")
+              }}
+              @model={{array
+                (hash a="a1" b="b1" c="c1")
+                (hash a="a2" b="b2" c="c2")
+              }}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                  <B.Td>{{get B.data "c"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForInitialTableLayout('#reset-squeezed-table');
+
+      const widths = () =>
+        [0, 1, 2].map((index) => columnWidth('#reset-squeezed-table', index));
+      const [, originalSecondWidth] = widths();
+
+      // far enough that both neighbors reach their 150px minimum
+      await simulatePointerDrag(
+        findOrThrow(
+          '#reset-squeezed-table .hds-advanced-table__th-resize-handle',
+        ),
+        500,
+      );
+
+      const [, squeezedSecondWidth, squeezedThirdWidth] = widths();
+
+      assert.ok(
+        Math.abs((squeezedSecondWidth ?? 0) - 150) <= 1 &&
+          Math.abs((squeezedThirdWidth ?? 0) - 150) <= 1,
+        `both neighbors are at their minimum (actual ${squeezedSecondWidth}, ${squeezedThirdWidth})`,
+      );
+
+      await performContextMenuAction(
+        findAtOrThrow('#reset-squeezed-table .hds-advanced-table__th', 1),
+        'reset-column-width',
+      );
+      await waitForLayout();
+
+      const [, secondWidth, thirdWidth] = widths();
+      const table = findOrThrow('#reset-squeezed-table .hds-advanced-table');
+
+      assert.ok(
+        Math.abs((secondWidth ?? 0) - (originalSecondWidth ?? 0)) <= 1,
+        `the reset column is back to its original width (expected ${originalSecondWidth}, actual ${secondWidth})`,
+      );
+      assert.ok(
+        (thirdWidth ?? 0) >= 149,
+        `the column held at its minimum stays there (actual ${thirdWidth})`,
+      );
+      assert.ok(
+        Math.abs(
+          table.offsetWidth - (table.parentElement as HTMLElement).offsetWidth,
+        ) <= 1,
+        'table fills its container after reset',
+      );
+    });
+
+    test('flexible columns whose weights sum below 1fr keep their dragged widths on release', async function (assert) {
+      await render(
+        <template>
+          <div {{style width="1000px"}}>
+            <HdsAdvancedTable
+              id="partial-fr-table"
+              @columns={{array
+                (hash key="a" label="A" width="0.25fr")
+                (hash key="b" label="B" width="0.25fr")
+              }}
+              @model={{array (hash a="a1" b="b1") (hash a="a2" b="b2")}}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForInitialTableLayout('#partial-fr-table');
+
+      const widths = () =>
+        [0, 1].map((index) => columnWidth('#partial-fr-table', index));
+      const [originalFirstWidth = 0, originalSecondWidth = 0] = widths();
+
+      await simulatePointerDrag(
+        findOrThrow('#partial-fr-table .hds-advanced-table__th-resize-handle'),
+        POINTER_DRAG_START_X + 10,
+      );
+
+      const [firstWidth, secondWidth] = widths();
+
+      assert.ok(
+        Math.abs((firstWidth ?? 0) - (originalFirstWidth + 10)) <= 1,
+        `the dragged column keeps its width (expected ${originalFirstWidth + 10}, actual ${firstWidth})`,
+      );
+      assert.ok(
+        Math.abs((secondWidth ?? 0) - (originalSecondWidth - 10)) <= 1,
+        `its neighbor keeps its width (expected ${originalSecondWidth - 10}, actual ${secondWidth})`,
+      );
+    });
+
     test('it should focus the resize handle when the "resize column" context menu option is clicked', async function (assert) {
       await createResizableTable({});
 

@@ -373,6 +373,15 @@ export default class HdsAdvancedTableColumnManagerWidth extends Component<HdsAdv
     const hasFlexibleColumnMoved = entries.some(
       (entry) => entry.hasMoved && entry.isFlexible
     );
+    const flexibleEntries = entries.filter(
+      (entry) => entry.isFlexible && entry.isMeasured
+    );
+    const weightScale = this._getWeightScale(
+      this._sumOriginalWeights(
+        flexibleEntries.map((entry) => entry.column.key)
+      ),
+      flexibleEntries.reduce((sum, entry) => sum + entry.pixelWidth, 0)
+    );
 
     for (const {
       column,
@@ -385,7 +394,7 @@ export default class HdsAdvancedTableColumnManagerWidth extends Component<HdsAdv
       // a column is held at its floor, the weights left over must still sum to
       // at least 1, or the grid leaves part of the free space empty
       if (isFlexible && isMeasured && hasFlexibleColumnMoved) {
-        this._columnWidths.set(column.key, `${pixelWidth}fr`);
+        this._columnWidths.set(column.key, `${pixelWidth * weightScale}fr`);
       }
 
       if (!hasMoved) {
@@ -459,39 +468,88 @@ export default class HdsAdvancedTableColumnManagerWidth extends Component<HdsAdv
       return;
     }
 
-    this._columnWidths.set(
-      columnKey,
-      `${this._scaleWeightToNeighbors(columnKey, originalWeight, flexibleKeys)}fr`
+    const trackWidths = this._measureTrackWidths();
+    const flexiblePx = flexibleKeys.reduce(
+      (sum, key) => sum + (trackWidths.get(key) ?? this._getPxWidth(key)),
+      0
     );
+    const originalSum = this._sumOriginalWeights(flexibleKeys);
+
+    if (flexiblePx <= 0 || originalSum <= 0) {
+      this._columnWidths.set(columnKey, originalWidth);
+      return;
+    }
+
+    // the column gets back its original share of the flexible space, and the
+    // other flexible columns share the rest
+    const targetPx = (flexiblePx * originalWeight) / originalSum;
+    const otherWidths = this._distributeFlexibleSpace(
+      flexibleKeys.filter((key) => key !== columnKey),
+      flexiblePx - targetPx
+    );
+    const weightScale = this._getWeightScale(originalSum, flexiblePx);
+
+    this._columnWidths.set(columnKey, `${targetPx * weightScale}fr`);
+
+    for (const [key, px] of otherWidths) {
+      this._columnWidths.set(key, `${px * weightScale}fr`);
+    }
   };
 
   private _getOriginalWidth(key: string): string {
     return this._originalColumnWidths.get(key) ?? DEFAULT_WIDTH;
   }
 
-  // committed weights are on a pixel scale, so an original weight is rescaled
-  // to give the column back its original share of the flexible space
-  private _scaleWeightToNeighbors(
-    columnKey: string,
-    originalWeight: number,
-    flexibleKeys: string[]
-  ): number {
-    const sumWeights = (getWidth: (key: string) => string): number =>
-      flexibleKeys
-        .filter((key) => key !== columnKey)
-        .reduce(
-          (sum, key) => sum + (this._parseFrMultiplier(getWidth(key)) ?? 0),
-          0
-        );
-
-    const currentSum = sumWeights(
-      (key) => this._columnWidths.get(key) ?? DEFAULT_WIDTH
+  private _sumOriginalWeights(keys: string[]): number {
+    return keys.reduce(
+      (sum, key) =>
+        sum + (this._parseFrMultiplier(this._getOriginalWidth(key)) ?? 0),
+      0
     );
-    const originalSum = sumWeights((key) => this._getOriginalWidth(key));
+  }
 
-    return currentSum > 0 && originalSum > 0
-      ? (originalWeight * currentSum) / originalSum
-      : originalWeight;
+  // `fr` weights that sum below 1 only fill that fraction of the free space,
+  // so pixel-scale weights are scaled down to keep the original sum
+  private _getWeightScale(originalSum: number, flexiblePx: number): number {
+    return originalSum < 1 && flexiblePx > 0 ? originalSum / flexiblePx : 1;
+  }
+
+  // sizes tracks the way the grid sizes `fr` tracks: a track whose share falls
+  // below its floor is held there, and the others share what's left
+  private _distributeFlexibleSpace(
+    keys: string[],
+    space: number,
+    heldKeys: ReadonlySet<string> = new Set()
+  ): Map<string, number> {
+    const floorOf = (key: string): number =>
+      this._resizedColumnFloors.get(key) ?? 0;
+    const weightOf = (key: string): number =>
+      this._parseFrMultiplier(this._columnWidths.get(key) ?? DEFAULT_WIDTH) ??
+      0;
+
+    const freeKeys = keys.filter((key) => !heldKeys.has(key));
+    const heldSpace = [...heldKeys].reduce((sum, key) => sum + floorOf(key), 0);
+    const freeWeight = freeKeys.reduce((sum, key) => sum + weightOf(key), 0);
+    const pxPerWeight =
+      freeWeight > 0 ? Math.max(0, space - heldSpace) / freeWeight : 0;
+    const newlyHeldKeys = freeKeys.filter(
+      (key) => weightOf(key) * pxPerWeight < floorOf(key)
+    );
+
+    if (newlyHeldKeys.length > 0) {
+      return this._distributeFlexibleSpace(
+        keys,
+        space,
+        new Set([...heldKeys, ...newlyHeldKeys])
+      );
+    }
+
+    return new Map(
+      keys.map((key) => [
+        key,
+        heldKeys.has(key) ? floorOf(key) : weightOf(key) * pxPerWeight,
+      ])
+    );
   }
 
   getRenderedWidth = (
