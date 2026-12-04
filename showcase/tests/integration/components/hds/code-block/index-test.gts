@@ -8,6 +8,7 @@ import {
   click,
   find,
   findAll,
+  getRootElement,
   render,
   resetOnerror,
   settled,
@@ -298,6 +299,35 @@ module('Integration | Component | hds/code-block/index', function (hooks) {
 
     assert.dom('#test-code-block .token.property').hasText('"bar"');
     assert.dom('#test-code-block .token.number').hasText('2');
+  });
+
+  test('it renders the unhighlighted code before the code is highlighted', async function (assert) {
+    let initialCodeElement: Element | undefined;
+    const observer = new MutationObserver(() => {
+      initialCodeElement ??= getRootElement()
+        .querySelector('#test-code-block pre code')
+        ?.cloneNode(true) as Element | undefined;
+    });
+    observer.observe(getRootElement(), { childList: true, subtree: true });
+
+    await render(
+      <template>
+        <HdsCodeBlock
+          @value="echo '<b>Hello world</b>'"
+          @language="bash"
+          id="test-code-block"
+        />
+      </template>,
+    );
+    observer.disconnect();
+
+    assert.strictEqual(
+      initialCodeElement?.textContent,
+      "echo '<b>Hello world</b>'",
+    );
+    assert.strictEqual(initialCodeElement?.querySelector('.token'), null);
+    assert.strictEqual(initialCodeElement?.querySelector('b'), null);
+    assert.dom('#test-code-block .token.builtin').hasText('echo');
   });
 
   test('it escapes HTML in the code when no language is passed in', async function (assert) {

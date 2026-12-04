@@ -38,7 +38,6 @@ import type { HdsCodeBlockDescriptionSignature } from './description.gts';
 import type { HdsCodeBlockLanguages } from './types.ts';
 import type { HdsCopyButtonSignature } from '../copy/button/index.gts';
 import type HdsIntlService from '../../../services/hds-intl.ts';
-import type { HdsPrism } from './prism.ts';
 
 export const LANGUAGES: HdsCodeBlockLanguages[] = Object.values(
   HdsCodeBlockLanguageValues
@@ -79,7 +78,8 @@ export interface HdsCodeBlockSignature {
 export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
   @service declare readonly hdsIntl: HdsIntlService;
 
-  @tracked private _prismCode: SafeString = htmlSafe('');
+  // shows the unhighlighted code (e.g. for copying) until prism has loaded
+  @tracked private _prismCode: SafeString = htmlSafe(encodeCode(this.code));
   @tracked private _isExpanded: boolean = false;
   @tracked private _codeContentHeight: number = 0;
   @tracked private _codeContainerHeight: number = 0;
@@ -199,62 +199,60 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
     code: string,
     language: HdsCodeBlockLanguages | undefined
   ): Promise<void> => {
-    let prism: HdsPrism;
-
     try {
-      prism = await loadPrism();
+      const prism = await loadPrism();
+
+      if (this._isTornDown) {
+        return;
+      }
+
+      const normalizedCode = normalizeWhitespace(prism, code);
+      const grammar = language ? prism.languages[language] : undefined;
+
+      if (language && grammar) {
+        this._prismCode = htmlSafe(
+          prism.highlight(normalizedCode, grammar, language)
+        );
+      } else {
+        this._prismCode = htmlSafe(encodeCode(normalizedCode));
+      }
+
+      // Existing line numbers must be removed in order to be updated correctly
+      const lineNumbers = element.querySelector(
+        '.line-numbers-rows'
+      ) as HTMLElement;
+      if (lineNumbers) {
+        element.removeChild(lineNumbers);
+      }
+
+      if (this.args.highlightLines) {
+        this._prismCode = this._addHighlightSrOnlyText(
+          this._prismCode.toString()
+        );
+      }
+
+      // Force prism-line-numbers plugin initialization, required for Prism.highlight usage
+      // See https://github.com/PrismJS/prism/issues/1234
+      prism.hooks.run('complete', {
+        code: normalizedCode,
+        element,
+      });
+
+      // the heights and prism plugins have to be measured against the rendered code
+      await renderSettled();
+
+      if (this._isTornDown) {
+        return;
+      }
+
+      this._updateCodeHeights();
+      this._updatePrismPlugins();
     } catch {
+      // e.g. a prism chunk failed to download
       if (!this._isTornDown) {
         this._prismCode = htmlSafe(encodeCode(code));
       }
-      return;
     }
-
-    if (this._isTornDown) {
-      return;
-    }
-
-    const normalizedCode = normalizeWhitespace(prism, code);
-    const grammar = language ? prism.languages[language] : undefined;
-
-    if (language && grammar) {
-      this._prismCode = htmlSafe(
-        prism.highlight(normalizedCode, grammar, language)
-      );
-    } else {
-      this._prismCode = htmlSafe(encodeCode(normalizedCode));
-    }
-
-    // Existing line numbers must be removed in order to be updated correctly
-    const lineNumbers = element.querySelector(
-      '.line-numbers-rows'
-    ) as HTMLElement;
-    if (lineNumbers) {
-      element.removeChild(lineNumbers);
-    }
-
-    if (this.args.highlightLines) {
-      this._prismCode = this._addHighlightSrOnlyText(
-        this._prismCode.toString()
-      );
-    }
-
-    // Force prism-line-numbers plugin initialization, required for Prism.highlight usage
-    // See https://github.com/PrismJS/prism/issues/1234
-    prism.hooks.run('complete', {
-      code: normalizedCode,
-      element,
-    });
-
-    // the heights and prism plugins have to be measured against the rendered code
-    await renderSettled();
-
-    if (this._isTornDown) {
-      return;
-    }
-
-    this._updateCodeHeights();
-    this._updatePrismPlugins();
   };
 
   private get _isTornDown(): boolean {
