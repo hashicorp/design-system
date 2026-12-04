@@ -8,6 +8,7 @@ import {
   click,
   find,
   findAll,
+  getRootElement,
   render,
   resetOnerror,
   settled,
@@ -263,6 +264,87 @@ module('Integration | Component | hds/code-block/index', function (hooks) {
     assert.dom('#test-code-block .token').doesNotExist();
   });
 
+  test('it highlights the code with the grammar of the passed in language', async function (assert) {
+    await render(
+      <template>
+        <HdsCodeBlock
+          @value="echo 'Hello world'"
+          @language="bash"
+          id="test-code-block"
+        />
+      </template>,
+    );
+    assert.dom('#test-code-block .token.builtin').hasText('echo');
+    assert.dom('#test-code-block .token.string').hasText("'Hello world'");
+  });
+
+  test('it highlights the updated code when the value changes', async function (assert) {
+    const context = new TrackedObject({
+      value: '{ "foo": 1 }',
+    });
+
+    await render(
+      <template>
+        <HdsCodeBlock
+          @value={{context.value}}
+          @language="json"
+          id="test-code-block"
+        />
+      </template>,
+    );
+    assert.dom('#test-code-block .token.property').hasText('"foo"');
+
+    context.value = '{ "bar": 2 }';
+    await settled();
+
+    assert.dom('#test-code-block .token.property').hasText('"bar"');
+    assert.dom('#test-code-block .token.number').hasText('2');
+  });
+
+  test('it renders the unhighlighted code before the code is highlighted', async function (assert) {
+    let initialCodeElement: Element | undefined;
+    const observer = new MutationObserver(() => {
+      initialCodeElement ??= getRootElement()
+        .querySelector('#test-code-block pre code')
+        ?.cloneNode(true) as Element | undefined;
+    });
+    observer.observe(getRootElement(), { childList: true, subtree: true });
+
+    await render(
+      <template>
+        <HdsCodeBlock
+          @value="echo '<b>Hello world</b>'"
+          @language="bash"
+          id="test-code-block"
+        />
+      </template>,
+    );
+    observer.disconnect();
+
+    assert.strictEqual(
+      initialCodeElement?.textContent,
+      "echo '<b>Hello world</b>'",
+    );
+    assert.strictEqual(initialCodeElement?.querySelector('.token'), null);
+    assert.strictEqual(initialCodeElement?.querySelector('b'), null);
+    assert.dom('#test-code-block .token.builtin').hasText('echo');
+  });
+
+  test('it escapes HTML in the code when no language is passed in', async function (assert) {
+    await render(
+      <template>
+        <HdsCodeBlock
+          @value="<script>alert('Hello world')</script>"
+          id="test-code-block"
+        />
+      </template>,
+    );
+    assert.dom('#test-code-block script').doesNotExist();
+    assert
+      .dom('#test-code-block pre code')
+      .hasText("<script>alert('Hello world')</script>");
+  });
+
   // hasCopyButton
   test('it does not display a Copy button by default', async function (assert) {
     await render(
@@ -393,6 +475,22 @@ module('Integration | Component | hds/code-block/index', function (hooks) {
     assert.dom('#test-code-block').hasClass('line-numbers');
   });
 
+  test('it renders a line number for each line of code', async function (assert) {
+    await render(
+      <template>
+        <HdsCodeBlock
+          @value="first line
+second line
+third line"
+          id="test-code-block"
+        />
+      </template>,
+    );
+    assert
+      .dom('#test-code-block .line-numbers-rows > span')
+      .exists({ count: 3 });
+  });
+
   test('it does not display line numbers if hasLineNumbers is set to false', async function (assert) {
     await render(
       <template>
@@ -404,6 +502,7 @@ module('Integration | Component | hds/code-block/index', function (hooks) {
       </template>,
     );
     assert.dom('#test-code-block').doesNotHaveClass('line-numbers');
+    assert.dom('#test-code-block .line-numbers-rows').doesNotExist();
   });
 
   // hasLineWrapping
