@@ -12,6 +12,7 @@ import {
   render,
   settled,
   setupOnerror,
+  triggerEvent,
 } from '@ember/test-helpers';
 import { on } from '@ember/modifier';
 import { TrackedObject } from 'tracked-built-ins';
@@ -19,6 +20,7 @@ import sinon from 'sinon';
 
 import { HdsPopoverPrimitive } from '@hashicorp/design-system-components/components';
 import type { HdsPopoverPrimitiveForceStates } from '@hashicorp/design-system-components/components/hds/popover-primitive/types';
+import type { HdsAnchoredPositionOptions } from '@hashicorp/design-system-components/modifiers/hds-anchored-position';
 
 import { setupRenderingTest } from 'showcase/tests/helpers';
 
@@ -116,6 +118,39 @@ module(
       // should go back to hidden
       assert.dom('#test-popover-primitive-content').isNotVisible();
     });
+
+    test('it should not reopen when the browser returns focus to the toggle on close with soft events enabled', async function (assert) {
+      await render(
+        <template>
+          <HdsPopoverPrimitive @enableSoftEvents={{true}} as |PP|>
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
+              >
+                <button
+                  id="test-popover-primitive-close-button"
+                  type="button"
+                  {{on "click" PP.hidePopover}}
+                >Close</button>
+              </div>
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      await focus('#test-popover-primitive-toggle');
+      assert.dom('#test-popover-primitive-content').isVisible();
+      await click('#test-popover-primitive-close-button');
+      assert.dom('#test-popover-primitive-content').isNotVisible();
+      assert.dom('#test-popover-primitive-toggle').isFocused();
+    });
+
     test('it should toggle the popover visibility on click', async function (assert) {
       await render(
         <template>
@@ -150,6 +185,7 @@ module(
       // should go back to hidden
       assert.dom('#test-popover-primitive-content').isNotVisible();
     });
+
     test('it should continue to work when the toggle element is dynamically swapped', async function (assert) {
       const context = new TrackedObject({
         isSwapped: false,
@@ -229,6 +265,45 @@ module(
       assert
         .dom('[data-test-id="popover-content"]')
         .isNotVisible('The popover is hidden again by the new toggle');
+    });
+
+    test('it keeps the same popover open when its position options change', async function (assert) {
+      const context = new TrackedObject<{
+        positionOptions: HdsAnchoredPositionOptions;
+      }>({ positionOptions: { placement: 'bottom' } });
+
+      await render(
+        <template>
+          <HdsPopoverPrimitive @enableClickEvents={{true}} as |PP|>
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover
+                  anchoredPositionOptions=context.positionOptions
+                }}
+                id="test-popover-primitive-content"
+              />
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      await click('#test-popover-primitive-toggle');
+      const popover = find('#test-popover-primitive-content');
+      assert
+        .dom('#test-popover-primitive-content')
+        .isVisible('The popover is open before changing its position');
+
+      context.positionOptions = { placement: 'top' };
+      await settled();
+      assert.strictEqual(find('#test-popover-primitive-content'), popover);
+      assert
+        .dom('#test-popover-primitive-content')
+        .isVisible('The popover stays open after changing its position');
     });
 
     // CALLBACKS
@@ -554,6 +629,47 @@ module(
       assert.dom('#test-popover-primitive-content').isVisible();
     });
 
+    test('the popover opens and closes when `isOpen` changes and `@forceState` is not set', async function (assert) {
+      const context = new TrackedObject({ isOpen: false });
+
+      await render(
+        <template>
+          <HdsPopoverPrimitive @isOpen={{context.isOpen}} as |PP|>
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
+              />
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      assert
+        .dom('#test-popover-primitive-content')
+        .isNotVisible()
+        .hasAttribute('popover', 'auto');
+      context.isOpen = true;
+      await settled();
+      assert
+        .dom('#test-popover-primitive-content')
+        .isVisible()
+        .hasAttribute('popover', 'manual');
+      context.isOpen = false;
+      await settled();
+      assert
+        .dom('#test-popover-primitive-content')
+        .isNotVisible()
+        .hasAttribute('popover', 'auto');
+    });
+
+    // forceState
+
     test('it displays the correct state based on `@forceState`', async function (assert) {
       const context = new TrackedObject<{
         forceState: HdsPopoverPrimitiveForceStates | undefined;
@@ -633,29 +749,47 @@ module(
         </template>,
       );
 
+      // starts closed
       assert.strictEqual(context.forceState, 'close');
       assert.dom('#test-popover-primitive-content').isNotVisible();
+
+      // external open
+      context.forceState = 'open';
+      await settled();
+      assert.strictEqual(context.forceState, 'open');
+      assert.dom('#test-popover-primitive-content').isVisible();
+
+      // internal close
+      await click('#test-popover-primitive-toggle');
+      assert.strictEqual(context.forceState, 'close');
+      assert.dom('#test-popover-primitive-content').isNotVisible();
+
+      // internal open
       await click('#test-popover-primitive-toggle');
       assert.strictEqual(context.forceState, 'open');
       assert.dom('#test-popover-primitive-content').isVisible();
-      await click('#test-popover-primitive-toggle');
+
+      // external close
+      context.forceState = 'close';
+      await settled();
       assert.strictEqual(context.forceState, 'close');
       assert.dom('#test-popover-primitive-content').isNotVisible();
-      context.forceState = 'open';
-      await settled();
-      assert.dom('#test-popover-primitive-content').isVisible();
     });
 
-    test('it opens an auto popover when `@forceState` is initially open', async function (assert) {
+    test('it renders open as auto when `@forceState` is initially open', async function (assert) {
       await render(
         <template>
           <HdsPopoverPrimitive @forceState="open" as |PP|>
             <div {{PP.setupPrimitiveContainer}}>
-              <button type="button" {{PP.setupPrimitiveToggle}}>Toggle</button>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
               <div
-                id="test-popover-primitive-content"
                 {{PP.setupPrimitivePopover}}
-              >Content</div>
+                id="test-popover-primitive-content"
+              />
             </div>
           </HdsPopoverPrimitive>
         </template>,
@@ -667,24 +801,327 @@ module(
         .hasAttribute('popover', 'auto');
     });
 
-    test('it prioritizes an initially true `@isOpen` over `@forceState`, but reflects later `@forceState changes', async function (assert) {
+    test('it keeps the current state when `@forceState` changes to undefined', async function (assert) {
       const context = new TrackedObject<{
-        forceState: HdsPopoverPrimitiveForceStates;
-      }>({ forceState: 'close' });
+        forceState: HdsPopoverPrimitiveForceStates | undefined;
+      }>({ forceState: 'open' });
+
+      await render(
+        <template>
+          <HdsPopoverPrimitive @forceState={{context.forceState}} as |PP|>
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
+              />
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      assert.dom('#test-popover-primitive-content').isVisible();
+      context.forceState = undefined;
+      await settled();
+      assert
+        .dom('#test-popover-primitive-content')
+        .isVisible()
+        .hasAttribute('popover', 'auto');
+    });
+
+    // isOpen + forceState
+
+    test('it renders closed + auto when `@isOpen` is true and `@forceState` is initially close', async function (assert) {
+      await render(
+        <template>
+          <HdsPopoverPrimitive @isOpen={{true}} @forceState="close" as |PP|>
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
+              />
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      assert
+        .dom('#test-popover-primitive-content')
+        .isNotVisible()
+        .hasAttribute('popover', 'auto');
+    });
+
+    test('it renders open + auto when `@isOpen` is false and `@forceState` is initially open', async function (assert) {
+      await render(
+        <template>
+          <HdsPopoverPrimitive @isOpen={{false}} @forceState="open" as |PP|>
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
+              />
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      assert
+        .dom('#test-popover-primitive-content')
+        .isVisible()
+        .hasAttribute('popover', 'auto');
+    });
+
+    test('it renders open + auto when `@isOpen` is true and `@forceState` is initially open', async function (assert) {
+      await render(
+        <template>
+          <HdsPopoverPrimitive @isOpen={{true}} @forceState="open" as |PP|>
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
+              />
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      assert
+        .dom('#test-popover-primitive-content')
+        .isVisible()
+        .hasAttribute('popover', 'auto');
+    });
+
+    test('it renders closed + auto when `@isOpen` is false and `@forceState` is initially close', async function (assert) {
+      await render(
+        <template>
+          <HdsPopoverPrimitive @isOpen={{false}} @forceState="close" as |PP|>
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
+              />
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      assert
+        .dom('#test-popover-primitive-content')
+        .isNotVisible()
+        .hasAttribute('popover', 'auto');
+    });
+
+    test('it stays closed when only `@isOpen` changes to true while `@forceState` is close', async function (assert) {
+      const context = new TrackedObject({ isOpen: false });
 
       await render(
         <template>
           <HdsPopoverPrimitive
+            @isOpen={{context.isOpen}}
+            @forceState="close"
+            as |PP|
+          >
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
+              />
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      assert.dom('#test-popover-primitive-content').isNotVisible();
+      context.isOpen = true;
+      await settled();
+      assert
+        .dom('#test-popover-primitive-content')
+        .isNotVisible()
+        .hasAttribute('popover', 'auto');
+    });
+
+    test('it stays open when only `@isOpen` changes to false while `@forceState` is open', async function (assert) {
+      const context = new TrackedObject({ isOpen: true });
+
+      await render(
+        <template>
+          <HdsPopoverPrimitive
+            @isOpen={{context.isOpen}}
+            @forceState="open"
+            as |PP|
+          >
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
+              />
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      assert.dom('#test-popover-primitive-content').isVisible();
+      context.isOpen = false;
+      await settled();
+      assert
+        .dom('#test-popover-primitive-content')
+        .isVisible()
+        .hasAttribute('popover', 'auto');
+    });
+
+    test('it closes a popover set to `@isOpen` true as auto when `@forceState` changes to close', async function (assert) {
+      const context = new TrackedObject<{
+        forceState: HdsPopoverPrimitiveForceStates | undefined;
+        status: string;
+      }>({ forceState: undefined, status: '' });
+
+      const onClose = () => {
+        context.status = 'closed';
+      };
+
+      await render(
+        <template>
+          <button
+            id="test-popover-primitive-return-focus-button"
+            type="button"
+          >Return focus here</button>
+          <HdsPopoverPrimitive
             @isOpen={{true}}
+            @forceState={{context.forceState}}
+            @returnFocusTo="test-popover-primitive-return-focus-button"
+            @onClose={{onClose}}
+            as |PP|
+          >
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
+              >
+                <button
+                  id="test-popover-primitive-inner-button"
+                  type="button"
+                >Inner</button>
+              </div>
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      assert
+        .dom('#test-popover-primitive-content')
+        .isVisible()
+        .hasAttribute('popover', 'manual');
+      await focus('#test-popover-primitive-inner-button');
+      context.forceState = 'close';
+      await settled();
+      assert
+        .dom('#test-popover-primitive-content')
+        .isNotVisible()
+        .hasAttribute('popover', 'auto');
+      assert.dom('#test-popover-primitive-return-focus-button').isFocused();
+      assert.strictEqual(context.status, 'closed');
+    });
+
+    test('it renders closed + auto when `@isOpen` changes to true and `@forceState` changes to close at the same time', async function (assert) {
+      const context = new TrackedObject<{
+        isOpen: boolean;
+        forceState: HdsPopoverPrimitiveForceStates | undefined;
+      }>({ isOpen: false, forceState: undefined });
+
+      await render(
+        <template>
+          <HdsPopoverPrimitive
+            @isOpen={{context.isOpen}}
             @forceState={{context.forceState}}
             as |PP|
           >
             <div {{PP.setupPrimitiveContainer}}>
-              <button type="button" {{PP.setupPrimitiveToggle}}>Toggle</button>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
               <div
-                id="test-popover-primitive-content"
                 {{PP.setupPrimitivePopover}}
-              >Content</div>
+                id="test-popover-primitive-content"
+              />
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      assert.dom('#test-popover-primitive-content').isNotVisible();
+      context.forceState = 'close';
+      context.isOpen = true;
+      await settled();
+      assert
+        .dom('#test-popover-primitive-content')
+        .isNotVisible()
+        .hasAttribute('popover', 'auto');
+    });
+
+    test('it renders open + auto when `@isOpen` changes to false and `@forceState` changes to open at the same time', async function (assert) {
+      const context = new TrackedObject<{
+        isOpen: boolean;
+        forceState: HdsPopoverPrimitiveForceStates | undefined;
+      }>({ isOpen: true, forceState: undefined });
+
+      await render(
+        <template>
+          <HdsPopoverPrimitive
+            @isOpen={{context.isOpen}}
+            @forceState={{context.forceState}}
+            as |PP|
+          >
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
+              />
             </div>
           </HdsPopoverPrimitive>
         </template>,
@@ -695,22 +1132,398 @@ module(
         .isVisible()
         .hasAttribute('popover', 'manual');
       context.forceState = 'open';
+      context.isOpen = false;
       await settled();
+      assert
+        .dom('#test-popover-primitive-content')
+        .isVisible()
+        .hasAttribute('popover', 'auto');
+    });
+
+    test('it does not run close handling when `@isOpen` changes to false and `@forceState` changes to open at the same time', async function (assert) {
+      const context = new TrackedObject<{
+        isOpen: boolean;
+        forceState: HdsPopoverPrimitiveForceStates | undefined;
+        status: string;
+      }>({ isOpen: true, forceState: undefined, status: '' });
+
+      const onOpen = () => {
+        context.status = 'opened';
+      };
+      const onClose = () => {
+        context.status = 'closed';
+      };
+
+      await render(
+        <template>
+          <button
+            id="test-popover-primitive-return-focus-button"
+            type="button"
+          >Return focus here</button>
+          <HdsPopoverPrimitive
+            @isOpen={{context.isOpen}}
+            @forceState={{context.forceState}}
+            @returnFocusTo="test-popover-primitive-return-focus-button"
+            @onOpen={{onOpen}}
+            @onClose={{onClose}}
+            as |PP|
+          >
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
+              >
+                <button
+                  id="test-popover-primitive-inner-button"
+                  type="button"
+                >Inner</button>
+              </div>
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      await focus('#test-popover-primitive-inner-button');
+      context.status = '';
+      context.forceState = 'open';
+      context.isOpen = false;
+      await settled();
+
+      assert
+        .dom('#test-popover-primitive-content')
+        .isVisible()
+        .hasAttribute('popover', 'auto');
+      assert.dom('#test-popover-primitive-inner-button').isFocused();
+      assert.strictEqual(context.status, '');
+    });
+
+    test('it changes to auto + does not run close handling when `@forceState` is changed from undefined to open on an open `@isOpen` popover', async function (assert) {
+      const context = new TrackedObject<{
+        forceState: HdsPopoverPrimitiveForceStates | undefined;
+        status: string;
+      }>({ forceState: undefined, status: '' });
+
+      const onOpen = () => {
+        context.status = 'opened';
+      };
+      const onClose = () => {
+        context.status = 'closed';
+      };
+
+      await render(
+        <template>
+          <button
+            id="test-popover-primitive-return-focus-button"
+            type="button"
+          >Return focus here</button>
+          <HdsPopoverPrimitive
+            @isOpen={{true}}
+            @forceState={{context.forceState}}
+            @returnFocusTo="test-popover-primitive-return-focus-button"
+            @onOpen={{onOpen}}
+            @onClose={{onClose}}
+            as |PP|
+          >
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
+              >
+                <button
+                  id="test-popover-primitive-inner-button"
+                  type="button"
+                >Inner</button>
+              </div>
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      await focus('#test-popover-primitive-inner-button');
+      context.status = '';
+      context.forceState = 'open';
+      await settled();
+
+      assert
+        .dom('#test-popover-primitive-content')
+        .isVisible()
+        .hasAttribute('popover', 'auto');
+      assert.dom('#test-popover-primitive-inner-button').isFocused();
+      assert.strictEqual(context.status, '');
+    });
+
+    // forceState + element lifecycle
+
+    test('it renders a replacement popover element as open when `@forceState` changes to open, even if the user manually closed the original', async function (assert) {
+      const context = new TrackedObject<{
+        isSwapped: boolean;
+        forceState: HdsPopoverPrimitiveForceStates;
+      }>({ isSwapped: false, forceState: 'close' });
+
+      await render(
+        <template>
+          <HdsPopoverPrimitive
+            @enableClickEvents={{true}}
+            @forceState={{context.forceState}}
+            as |PP|
+          >
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              {{#if context.isSwapped}}
+                <div
+                  {{PP.setupPrimitivePopover}}
+                  id="test-popover-primitive-content"
+                >Replacement</div>
+              {{else}}
+                <div
+                  {{PP.setupPrimitivePopover}}
+                  id="test-popover-primitive-content"
+                >Original</div>
+              {{/if}}
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      context.forceState = 'open';
+      await settled();
+      assert.dom('#test-popover-primitive-content').isVisible();
+      await click('#test-popover-primitive-toggle');
+      assert.dom('#test-popover-primitive-content').isNotVisible();
+      context.isSwapped = true;
+      await settled();
+      assert
+        .dom('#test-popover-primitive-content')
+        .isVisible()
+        .hasAttribute('popover', 'auto')
+        .hasText('Replacement');
+    });
+
+    test('it renders a replacement popover element as closed when `@forceState` changes to close, even if the user manually opened the original', async function (assert) {
+      const context = new TrackedObject<{
+        isSwapped: boolean;
+        forceState: HdsPopoverPrimitiveForceStates;
+      }>({ isSwapped: false, forceState: 'open' });
+
+      await render(
+        <template>
+          <HdsPopoverPrimitive
+            @enableClickEvents={{true}}
+            @forceState={{context.forceState}}
+            as |PP|
+          >
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              {{#if context.isSwapped}}
+                <div
+                  {{PP.setupPrimitivePopover}}
+                  id="test-popover-primitive-content"
+                >Replacement</div>
+              {{else}}
+                <div
+                  {{PP.setupPrimitivePopover}}
+                  id="test-popover-primitive-content"
+                >Original</div>
+              {{/if}}
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
       context.forceState = 'close';
       await settled();
       assert.dom('#test-popover-primitive-content').isNotVisible();
+      await click('#test-popover-primitive-toggle');
+      assert.dom('#test-popover-primitive-content').isVisible();
+      context.isSwapped = true;
+      await settled();
+      assert
+        .dom('#test-popover-primitive-content')
+        .isNotVisible()
+        .hasAttribute('popover', 'auto')
+        .hasText('Replacement');
     });
 
-    test('it opens an auto popover when `@isOpen` is false and `@forceState` is initially open', async function (assert) {
+    test('it renders open + auto using the latest `@forceState` value when the popover element is rendered later', async function (assert) {
+      const context = new TrackedObject<{
+        isRendered: boolean;
+        forceState: HdsPopoverPrimitiveForceStates;
+      }>({ isRendered: false, forceState: 'close' });
+
       await render(
         <template>
-          <HdsPopoverPrimitive @isOpen={{false}} @forceState="open" as |PP|>
+          <HdsPopoverPrimitive @forceState={{context.forceState}} as |PP|>
             <div {{PP.setupPrimitiveContainer}}>
-              <button type="button" {{PP.setupPrimitiveToggle}}>Toggle</button>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              {{#if context.isRendered}}
+                <div
+                  {{PP.setupPrimitivePopover}}
+                  id="test-popover-primitive-content"
+                />
+              {{/if}}
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      context.forceState = 'open';
+      await settled();
+      assert.dom('#test-popover-primitive-content').doesNotExist();
+      context.isRendered = true;
+      await settled();
+      assert
+        .dom('#test-popover-primitive-content')
+        .isVisible()
+        .hasAttribute('popover', 'auto');
+    });
+
+    test('it renders closed + auto using the latest `@forceState` value when the popover element is rendered later', async function (assert) {
+      const context = new TrackedObject<{
+        isRendered: boolean;
+        forceState: HdsPopoverPrimitiveForceStates;
+      }>({ isRendered: false, forceState: 'open' });
+
+      await render(
+        <template>
+          <HdsPopoverPrimitive @forceState={{context.forceState}} as |PP|>
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              {{#if context.isRendered}}
+                <div
+                  {{PP.setupPrimitivePopover}}
+                  id="test-popover-primitive-content"
+                />
+              {{/if}}
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      context.forceState = 'close';
+      await settled();
+      context.isRendered = true;
+      await settled();
+      assert
+        .dom('#test-popover-primitive-content')
+        .isNotVisible()
+        .hasAttribute('popover', 'auto');
+    });
+
+    test('it renders open + auto when `@forceState` changes to open in the same render that inserts the popover element', async function (assert) {
+      const context = new TrackedObject<{
+        isRendered: boolean;
+        forceState: HdsPopoverPrimitiveForceStates;
+      }>({ isRendered: false, forceState: 'close' });
+
+      await render(
+        <template>
+          <HdsPopoverPrimitive @forceState={{context.forceState}} as |PP|>
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              {{#if context.isRendered}}
+                <div
+                  {{PP.setupPrimitivePopover}}
+                  id="test-popover-primitive-content"
+                />
+              {{/if}}
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      context.forceState = 'open';
+      context.isRendered = true;
+      await settled();
+      assert
+        .dom('#test-popover-primitive-content')
+        .isVisible()
+        .hasAttribute('popover', 'auto');
+    });
+
+    test('it stays open as auto when its position options change while `@forceState` is open', async function (assert) {
+      const context = new TrackedObject<{
+        positionOptions: HdsAnchoredPositionOptions;
+      }>({ positionOptions: { placement: 'bottom' } });
+
+      await render(
+        <template>
+          <HdsPopoverPrimitive @forceState="open" as |PP|>
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
               <div
+                {{PP.setupPrimitivePopover
+                  anchoredPositionOptions=context.positionOptions
+                }}
                 id="test-popover-primitive-content"
-                {{PP.setupPrimitivePopover}}
-              >Content</div>
+              />
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      assert.dom('#test-popover-primitive-content').isVisible();
+      context.positionOptions = { placement: 'top' };
+      await settled();
+      assert
+        .dom('#test-popover-primitive-content')
+        .isVisible()
+        .hasAttribute('popover', 'auto');
+    });
+
+    test('it stays open as manual when its position options change while `@isOpen` is true', async function (assert) {
+      const context = new TrackedObject<{
+        positionOptions: HdsAnchoredPositionOptions;
+      }>({ positionOptions: { placement: 'bottom' } });
+
+      await render(
+        <template>
+          <HdsPopoverPrimitive @isOpen={{true}} as |PP|>
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover
+                  anchoredPositionOptions=context.positionOptions
+                }}
+                id="test-popover-primitive-content"
+              />
             </div>
           </HdsPopoverPrimitive>
         </template>,
@@ -719,10 +1532,187 @@ module(
       assert
         .dom('#test-popover-primitive-content')
         .isVisible()
-        .hasAttribute('popover', 'auto');
+        .hasAttribute('popover', 'manual');
+      context.positionOptions = { placement: 'top' };
+      await settled();
+      assert
+        .dom('#test-popover-primitive-content')
+        .isVisible()
+        .hasAttribute('popover', 'manual');
     });
 
-    test('it returns focus to the element specified by `@returnFocusTo` when closed from inside', async function (assert) {
+    // forceState + soft events
+
+    test('it can still open on focus when `@forceState` is close and soft events are enabled', async function (assert) {
+      await render(
+        <template>
+          <HdsPopoverPrimitive
+            @enableSoftEvents={{true}}
+            @forceState="close"
+            as |PP|
+          >
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
+              />
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      assert.dom('#test-popover-primitive-content').isNotVisible();
+      await focus('#test-popover-primitive-toggle');
+      assert.dom('#test-popover-primitive-content').isVisible();
+    });
+
+    test('it keeps `@forceState` in sync using `@onOpen` and `@onClose` with soft events enabled', async function (assert) {
+      const context = new TrackedObject<{
+        forceState: HdsPopoverPrimitiveForceStates;
+      }>({ forceState: 'close' });
+
+      const onOpen = () => {
+        context.forceState = 'open';
+      };
+      const onClose = () => {
+        context.forceState = 'close';
+      };
+
+      await render(
+        <template>
+          <HdsPopoverPrimitive
+            @enableSoftEvents={{true}}
+            @forceState={{context.forceState}}
+            @onOpen={{onOpen}}
+            @onClose={{onClose}}
+            as |PP|
+          >
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
+              />
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      // starts closed
+      assert.strictEqual(context.forceState, 'close');
+      assert.dom('#test-popover-primitive-content').isNotVisible();
+
+      // internal open
+      await focus('#test-popover-primitive-toggle');
+      assert.strictEqual(context.forceState, 'open');
+      assert.dom('#test-popover-primitive-content').isVisible();
+
+      // internal close
+      await blur('#test-popover-primitive-toggle');
+      assert.strictEqual(context.forceState, 'close');
+      assert.dom('#test-popover-primitive-content').isNotVisible();
+
+      // external open
+      context.forceState = 'open';
+      await settled();
+      assert.strictEqual(context.forceState, 'open');
+      assert.dom('#test-popover-primitive-content').isVisible();
+
+      // external close
+      context.forceState = 'close';
+      await settled();
+      assert.strictEqual(context.forceState, 'close');
+      assert.dom('#test-popover-primitive-content').isNotVisible();
+    });
+
+    test('it does not reopen when `@returnFocusTo` moves focus to the toggle with soft events enabled', async function (assert) {
+      await render(
+        <template>
+          <HdsPopoverPrimitive
+            @enableSoftEvents={{true}}
+            @returnFocusTo="test-popover-primitive-toggle"
+            as |PP|
+          >
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
+              >
+                <button
+                  id="test-popover-primitive-close-button"
+                  type="button"
+                  {{on "click" PP.hidePopover}}
+                >Close</button>
+              </div>
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      await focus('#test-popover-primitive-toggle');
+      assert.dom('#test-popover-primitive-content').isVisible();
+      await click('#test-popover-primitive-close-button');
+      assert.dom('#test-popover-primitive-content').isNotVisible();
+      assert.dom('#test-popover-primitive-toggle').isFocused();
+    });
+
+    test('it stays open when `@forceState` is set to open during the mouse leave delay', async function (assert) {
+      const context = new TrackedObject<{
+        forceState: HdsPopoverPrimitiveForceStates;
+      }>({ forceState: 'close' });
+
+      await render(
+        <template>
+          <HdsPopoverPrimitive
+            @enableSoftEvents={{true}}
+            @forceState={{context.forceState}}
+            as |PP|
+          >
+            <div
+              {{PP.setupPrimitiveContainer}}
+              id="test-popover-primitive-container"
+            >
+              <button
+                {{PP.setupPrimitiveToggle}}
+                id="test-popover-primitive-toggle"
+                type="button"
+              />
+              <div
+                {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
+              />
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      await triggerEvent('#test-popover-primitive-container', 'mouseenter');
+      assert.dom('#test-popover-primitive-content').isVisible();
+      await triggerEvent('#test-popover-primitive-container', 'mouseleave');
+      context.forceState = 'open';
+      await settled();
+      // the leave delay uses a plain timeout, which `settled` does not wait for
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      assert.dom('#test-popover-primitive-content').isVisible();
+    });
+
+    // returnFocusTo
+
+    test('it moves focus to the `@returnFocusTo` element when closed from inside', async function (assert) {
       await render(
         <template>
           <button
@@ -736,13 +1726,13 @@ module(
           >
             <div {{PP.setupPrimitiveContainer}}>
               <button
+                {{PP.setupPrimitiveToggle}}
                 id="test-popover-primitive-toggle"
                 type="button"
-                {{PP.setupPrimitiveToggle}}
-              >Toggle</button>
+              />
               <div
-                id="test-popover-primitive-content"
                 {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
               >
                 <button
                   id="test-popover-primitive-close-button"
@@ -756,45 +1746,52 @@ module(
       );
 
       await click('#test-popover-primitive-toggle');
-      await focus('#test-popover-primitive-close-button');
       await click('#test-popover-primitive-close-button');
       assert.dom('#test-popover-primitive-content').isNotVisible();
       assert.dom('#test-popover-primitive-return-focus-button').isFocused();
     });
 
-    test('it closes even when the provided `@returnFocusTo` id is invalid', async function (assert) {
+    test('it moves focus to the `@returnFocusTo` element when `@forceState` changes to close with focus inside', async function (assert) {
+      const context = new TrackedObject<{
+        forceState: HdsPopoverPrimitiveForceStates;
+      }>({ forceState: 'open' });
+
       await render(
         <template>
+          <button
+            id="test-popover-primitive-return-focus-button"
+            type="button"
+          >Return focus here</button>
           <HdsPopoverPrimitive
-            @enableClickEvents={{true}}
-            @returnFocusTo="invalid-id"
+            @forceState={{context.forceState}}
+            @returnFocusTo="test-popover-primitive-return-focus-button"
             as |PP|
           >
             <div {{PP.setupPrimitiveContainer}}>
               <button
+                {{PP.setupPrimitiveToggle}}
                 id="test-popover-primitive-toggle"
                 type="button"
-                {{PP.setupPrimitiveToggle}}
-              >Toggle</button>
+              />
               <div
-                id="test-popover-primitive-content"
                 {{PP.setupPrimitivePopover}}
+                id="test-popover-primitive-content"
               >
                 <button
-                  id="test-popover-primitive-close-button"
+                  id="test-popover-primitive-inner-button"
                   type="button"
-                  {{on "click" PP.hidePopover}}
-                >Close</button>
+                >Inner</button>
               </div>
             </div>
           </HdsPopoverPrimitive>
         </template>,
       );
 
-      await click('#test-popover-primitive-toggle');
-      await focus('#test-popover-primitive-close-button');
-      await click('#test-popover-primitive-close-button');
+      await focus('#test-popover-primitive-inner-button');
+      context.forceState = 'close';
+      await settled();
       assert.dom('#test-popover-primitive-content').isNotVisible();
+      assert.dom('#test-popover-primitive-return-focus-button').isFocused();
     });
 
     // TEARDOWN

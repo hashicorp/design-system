@@ -79,15 +79,18 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
   enableClickEvents = this.args.enableClickEvents ?? false;
   private _timer?: ReturnType<typeof setTimeout> | null;
   private _cleanupAnchoredPosition?: () => void;
-  // store initial value so setupPrimitivePopover doesn't track forceState
-  private _initialForceState = this.args.forceState;
-  private _isInitialStateSet = false;
-  private _isInitialSync = true;
+  // used to cache forceState value, so setupPrimitivePopover can avoid tracking forceState
+  private _currentForceState = this.args.forceState;
   private _isReturningFocus = false;
+  private _isSwitchingMode = false;
 
   constructor(owner: Owner, args: HdsPopoverPrimitiveSignature['Args']) {
     super(owner, args);
-    this._isOpen = this.args.isOpen ?? this.args.forceState === 'open';
+    // prioritize forceState over isOpen
+    this._isOpen =
+      this._currentForceState !== undefined
+        ? this._currentForceState === 'open'
+        : (this.args.isOpen ?? false);
   }
 
   willDestroy(): void {
@@ -126,26 +129,43 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
   );
 
   private _syncForceState(): void {
-    const { forceState } = this.args;
+    // cache value in currentForceState, so setupPrimitivePopover can avoid tracking forceState
+    this._currentForceState = this.args.forceState;
 
-    // skip first sync so initial state can apply
-    if (this._isInitialSync) {
-      this._isInitialSync = false;
+    if (
+      this._currentForceState === undefined ||
+      this._popoverElement === undefined
+    ) {
       return;
     }
 
-    if (forceState === undefined || this._popoverElement === undefined) {
-      return;
+    // so that an explicit forceState change overrides the mouse-leave close delay for soft events
+    if (this._timer) {
+      clearTimeout(this._timer);
     }
 
-    // use :popover-open to get popover state in browser
-    const isOpen = this._popoverElement.matches(':popover-open');
-
-    // sync browser state with user controlled arg if they differ
-    if (forceState === 'open' && !isOpen) {
-      this.showPopover();
-    } else if (forceState === 'close' && isOpen) {
+    // close before switching modes, so close handling (e.g. returnFocusTo) can run as usual
+    if (
+      this._currentForceState === 'close' &&
+      this._popoverElement.matches(':popover-open')
+    ) {
       this.hidePopover();
+    }
+
+    if (this._popoverElement.popover !== 'auto') {
+      // browser will automatically close an open popover when its mode changes
+      // use isSwitchingMode flag to suppress beforetoggle while this happens
+      this._isSwitchingMode = true;
+      this._popoverElement.popover = 'auto';
+      this._isSwitchingMode = false;
+    }
+
+    // use :popover-open to get live popover state in browser
+    if (
+      this._currentForceState === 'open' &&
+      !this._popoverElement.matches(':popover-open')
+    ) {
+      this.showPopover();
     }
   }
 
@@ -170,48 +190,53 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
     }
   );
 
-  setupPrimitivePopover = modifier(
+  setupPrimitivePopover = modifier<SetupPrimitivePopoverModifier>(
     (
       element: HTMLElement,
       _positional,
       named: { anchoredPositionOptions?: HdsAnchoredPositionOptions }
-    ): void => {
+    ): void | (() => void) => {
+      // aside from initial render, setup modifier reruns for changes to isOpen or element changes
+      const isNew = element !== this._popoverElement;
+      // update component reference
       this._popoverElement = element;
 
       // We need to create a popoverId in order to connect the popover and the toggle with aria-controls
       // and an id is needed to implement `onclick` event listeners
-      if (!this._popoverElement.id) {
-        this._popoverElement.id = guidFor(this);
-      }
-
-      // @isOpen is tracked, so if a consumer chooses to change it and the modifier reruns,
-      // this ensures initialForceState is not applied again
-      const isInitialState = !this._isInitialStateSet;
-      this._isInitialStateSet = true;
-
-      // this should be an extremely edge case, but in the case the popover needs to be initially forced to be open
-      // we need to use the "manual" state to support the case of multiple "menus" opened at the same time
-      // IMPORTANT! if a "popover" is set to "open" with a "manual" state, then it can't be closed via `esc` and `click outside`
-      if (this.args.isOpen) {
-        this._popoverElement.popover = 'manual';
-        this._popoverElement.showPopover();
-      } else {
-        this._popoverElement.popover = 'auto';
-
-        // popover can also be set initially open via forceState
-        if (isInitialState && this._initialForceState === 'open') {
-          this.showPopover();
-        }
+      if (!element.id) {
+        element.id = guidFor(this);
       }
 
       // Register "onBeforeToggle" + "onToggle" callback functions to be called when a native 'toggle' event is dispatched
-      // @ts-expect-error: known issue with type of invocation
-      registerEvent(this._popoverElement, [
-        'beforetoggle',
-        this.onBeforeTogglePopover,
-      ]);
-      // @ts-expect-error: known issue with type of invocation
-      registerEvent(this._popoverElement, ['toggle', this.onTogglePopover]);
+      // registered before applying state, so closes triggered below are handled
+      element.addEventListener('beforetoggle', this.onBeforeTogglePopover);
+      element.addEventListener('toggle', this.onTogglePopover);
+
+      // any defined forceState value should take precedence over isOpen
+      // use currentForceState which caches value of forceState, so we can avoid having modifier rerun every time forceState changes
+      if (this._currentForceState !== undefined) {
+        if (isNew) {
+          element.popover = 'auto';
+
+          if (this._currentForceState === 'open') {
+            element.showPopover();
+          } else {
+            element.hidePopover();
+          }
+        }
+      } else if (this.args.isOpen) {
+        // this should be an extremely edge case, but in the case the popover needs to be initially forced to be open
+        // we need to use the "manual" state to support the case of multiple "menus" opened at the same time
+        // IMPORTANT! if a "popover" is set to "open" with a "manual" state, then it can't be closed via `esc` and `click outside`
+        // skip if already open, since changing the mode of an open popover closes it
+        if (!element.matches(':popover-open')) {
+          element.popover = 'manual';
+          element.showPopover();
+        }
+      } else if (element.popover !== 'auto') {
+        // switching an open "manual" popover to "auto" closes it, so a later `@isOpen` false still closes it
+        element.popover = 'auto';
+      }
 
       // we need to spread the argument because if it's set via `{{ hash … }}` Ember complains when we overwrite one of its values
       if (named.anchoredPositionOptions) {
@@ -221,6 +246,11 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
       }
 
       this._linkToggleAndPopover();
+
+      return () => {
+        element.removeEventListener('beforetoggle', this.onBeforeTogglePopover);
+        element.removeEventListener('toggle', this.onTogglePopover);
+      };
     }
   );
 
@@ -330,6 +360,10 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
 
   // fired just _before_ the "popover" is shown or hidden
   onBeforeTogglePopover = (event: ToggleEvent): void => {
+    if (this._isSwitchingMode) {
+      return;
+    }
+
     if (event.newState === 'closed') {
       // we need this flag to check if it's in the "closing" process,
       // because the browser automatically returns the focus to the "trigger" button
@@ -346,12 +380,8 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
           this._popoverElement.contains(document.activeElement)
         ) {
           this._isReturningFocus = true;
-
-          try {
-            initiator.focus();
-          } finally {
-            this._isReturningFocus = false;
-          }
+          initiator.focus();
+          this._isReturningFocus = false;
         }
       }
     }
@@ -359,6 +389,11 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
 
   // fired just _after_ the "popover" is shown or hidden
   onTogglePopover = (event: ToggleEvent): void => {
+    // the browser coalesces a close and reopen in the same task into a single open -> open event
+    if (event.oldState === event.newState) {
+      return;
+    }
+
     if (event.newState === 'open') {
       this._isOpen = true;
 
