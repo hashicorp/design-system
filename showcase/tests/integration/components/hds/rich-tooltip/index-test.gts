@@ -11,11 +11,13 @@ import {
   focus,
   render,
   resetOnerror,
+  settled,
 } from '@ember/test-helpers';
 import { on } from '@ember/modifier';
 import { TrackedObject } from 'tracked-built-ins';
 
 import { HdsRichTooltip } from '@hashicorp/design-system-components/components';
+import type { HdsPopoverPrimitiveForceStates } from '@hashicorp/design-system-components/components/hds/popover-primitive/types';
 
 import { setupRenderingTest, wait } from 'showcase/tests/helpers';
 
@@ -33,7 +35,7 @@ module('Integration | Component | hds/rich-tooltip/index', function (hooks) {
     assert.dom('#test-rich-tooltip').hasClass('hds-rich-tooltip');
   });
 
-  // CONTENT + VISIBILITY + IS-OPEN
+  // CONTENT + VISIBILITY
 
   test('it should render the toggle (visible) and bubble (not visible) but not the yielded content by default', async function (assert) {
     await render(
@@ -200,6 +202,244 @@ module('Integration | Component | hds/rich-tooltip/index', function (hooks) {
 
   // ANCHORED POSITION OPTIONS
   // unfortunately there is no easy/reliable way to test them here
+
+  // forceState
+
+  test('it displays the correct state when `@forceState` changes', async function (assert) {
+    const context = new TrackedObject<{
+      forceState: HdsPopoverPrimitiveForceStates;
+    }>({
+      forceState: 'close',
+    });
+
+    await render(
+      <template>
+        <HdsRichTooltip
+          id="test-rich-tooltip"
+          @enableClickEvents={{true}}
+          @forceState={{context.forceState}}
+          as |RT|
+        >
+          <RT.Toggle>Toggle</RT.Toggle>
+          <RT.Bubble><span
+              id="test-rich-tooltip-content"
+            >Content</span></RT.Bubble>
+        </HdsRichTooltip>
+      </template>,
+    );
+
+    assert.dom('#test-rich-tooltip .hds-rich-tooltip__bubble').isNotVisible();
+    context.forceState = 'open';
+    await settled();
+    assert.dom('#test-rich-tooltip .hds-rich-tooltip__bubble').isVisible();
+    assert.dom('#test-rich-tooltip #test-rich-tooltip-content').exists();
+    context.forceState = 'close';
+    await settled();
+    assert.dom('#test-rich-tooltip .hds-rich-tooltip__bubble').isNotVisible();
+    assert.dom('#test-rich-tooltip #test-rich-tooltip-content').doesNotExist();
+  });
+
+  test('it renders the correct state when `@forceState` is initially open', async function (assert) {
+    await render(
+      <template>
+        <HdsRichTooltip
+          id="test-rich-tooltip"
+          @enableClickEvents={{true}}
+          @forceState="open"
+          as |RT|
+        >
+          <RT.Toggle>Toggle</RT.Toggle>
+          <RT.Bubble><span
+              id="test-rich-tooltip-content"
+            >Content</span></RT.Bubble>
+        </HdsRichTooltip>
+      </template>,
+    );
+
+    assert
+      .dom('#test-rich-tooltip .hds-rich-tooltip__bubble')
+      .isVisible()
+      .hasAttribute('popover', 'auto');
+    assert.dom('#test-rich-tooltip #test-rich-tooltip-content').exists();
+  });
+
+  test('it keeps `@forceState` in sync using `@onOpen` and `@onClose` when clicked', async function (assert) {
+    const context = new TrackedObject<{
+      forceState: HdsPopoverPrimitiveForceStates;
+    }>({ forceState: 'close' });
+
+    const onOpen = () => {
+      context.forceState = 'open';
+    };
+    const onClose = () => {
+      context.forceState = 'close';
+    };
+
+    await render(
+      <template>
+        <HdsRichTooltip
+          id="test-rich-tooltip"
+          @enableClickEvents={{true}}
+          @forceState={{context.forceState}}
+          @onOpen={{onOpen}}
+          @onClose={{onClose}}
+          as |RT|
+        >
+          <RT.Toggle>Toggle</RT.Toggle>
+          <RT.Bubble><span
+              id="test-rich-tooltip-content"
+            >Content</span></RT.Bubble>
+        </HdsRichTooltip>
+      </template>,
+    );
+
+    // starts closed
+    assert.strictEqual(context.forceState, 'close');
+    assert.dom('#test-rich-tooltip .hds-rich-tooltip__bubble').isNotVisible();
+    assert.dom('#test-rich-tooltip #test-rich-tooltip-content').doesNotExist();
+
+    // external open
+    context.forceState = 'open';
+    await settled();
+    assert.strictEqual(context.forceState, 'open');
+    assert.dom('#test-rich-tooltip .hds-rich-tooltip__bubble').isVisible();
+    assert.dom('#test-rich-tooltip #test-rich-tooltip-content').exists();
+
+    // internal close
+    await click('button.hds-rich-tooltip__toggle');
+    assert.strictEqual(context.forceState, 'close');
+    assert.dom('#test-rich-tooltip .hds-rich-tooltip__bubble').isNotVisible();
+    assert.dom('#test-rich-tooltip #test-rich-tooltip-content').doesNotExist();
+
+    // internal open
+    await click('button.hds-rich-tooltip__toggle');
+    assert.strictEqual(context.forceState, 'open');
+    assert.dom('#test-rich-tooltip .hds-rich-tooltip__bubble').isVisible();
+    assert.dom('#test-rich-tooltip #test-rich-tooltip-content').exists();
+
+    // external close
+    context.forceState = 'close';
+    await settled();
+    assert.strictEqual(context.forceState, 'close');
+    assert.dom('#test-rich-tooltip .hds-rich-tooltip__bubble').isNotVisible();
+    assert.dom('#test-rich-tooltip #test-rich-tooltip-content').doesNotExist();
+  });
+
+  test('it keeps `@forceState` in sync using `@onOpen` and `@onClose` with the default soft events', async function (assert) {
+    const context = new TrackedObject<{
+      forceState: HdsPopoverPrimitiveForceStates;
+    }>({ forceState: 'close' });
+
+    const onOpen = () => {
+      context.forceState = 'open';
+    };
+    const onClose = () => {
+      context.forceState = 'close';
+    };
+
+    await render(
+      <template>
+        <HdsRichTooltip
+          id="test-rich-tooltip"
+          @forceState={{context.forceState}}
+          @onOpen={{onOpen}}
+          @onClose={{onClose}}
+          as |RT|
+        >
+          <RT.Toggle>Toggle</RT.Toggle>
+          <RT.Bubble><span
+              id="test-rich-tooltip-content"
+            >Content</span></RT.Bubble>
+        </HdsRichTooltip>
+      </template>,
+    );
+
+    // starts closed
+    assert.strictEqual(context.forceState, 'close');
+    assert.dom('#test-rich-tooltip .hds-rich-tooltip__bubble').isNotVisible();
+
+    // internal open
+    await focus('button.hds-rich-tooltip__toggle');
+    await wait(500); // wait for the opacity animation to complete
+    assert.strictEqual(context.forceState, 'open');
+    assert.dom('#test-rich-tooltip .hds-rich-tooltip__bubble').isVisible();
+    assert.dom('#test-rich-tooltip #test-rich-tooltip-content').exists();
+
+    // internal close
+    await blur('button.hds-rich-tooltip__toggle');
+    assert.strictEqual(context.forceState, 'close');
+    assert.dom('#test-rich-tooltip .hds-rich-tooltip__bubble').isNotVisible();
+    assert.dom('#test-rich-tooltip #test-rich-tooltip-content').doesNotExist();
+
+    // external open
+    context.forceState = 'open';
+    await settled();
+    await wait(500); // wait for the opacity animation to complete
+    assert.strictEqual(context.forceState, 'open');
+    assert.dom('#test-rich-tooltip .hds-rich-tooltip__bubble').isVisible();
+    assert.dom('#test-rich-tooltip #test-rich-tooltip-content').exists();
+
+    // external close
+    context.forceState = 'close';
+    await settled();
+    assert.strictEqual(context.forceState, 'close');
+    assert.dom('#test-rich-tooltip .hds-rich-tooltip__bubble').isNotVisible();
+    assert.dom('#test-rich-tooltip #test-rich-tooltip-content').doesNotExist();
+  });
+
+  test('it renders closed when `@isOpen` is true and `@forceState` is close', async function (assert) {
+    await render(
+      <template>
+        <HdsRichTooltip
+          id="test-rich-tooltip"
+          @isOpen={{true}}
+          @forceState="close"
+          as |RT|
+        >
+          <RT.Toggle>Toggle</RT.Toggle>
+          <RT.Bubble><span
+              id="test-rich-tooltip-content"
+            >Content</span></RT.Bubble>
+        </HdsRichTooltip>
+      </template>,
+    );
+
+    assert
+      .dom('#test-rich-tooltip .hds-rich-tooltip__bubble')
+      .isNotVisible()
+      .hasAttribute('popover', 'auto');
+    assert.dom('#test-rich-tooltip #test-rich-tooltip-content').doesNotExist();
+  });
+
+  test('it returns focus to the element specified by `@returnFocusTo` when closed from inside', async function (assert) {
+    await render(
+      <template>
+        <button id="test-rich-tooltip-return-focus-button" type="button">Return
+          focus here</button>
+        <HdsRichTooltip
+          id="test-rich-tooltip"
+          @enableClickEvents={{true}}
+          @returnFocusTo="test-rich-tooltip-return-focus-button"
+          as |RT|
+        >
+          <RT.Toggle>Toggle</RT.Toggle>
+          <RT.Bubble>
+            <button
+              id="test-rich-tooltip-close-button"
+              type="button"
+              {{on "click" RT.close}}
+            >Close</button>
+          </RT.Bubble>
+        </HdsRichTooltip>
+      </template>,
+    );
+
+    await click('button.hds-rich-tooltip__toggle');
+    await focus('#test-rich-tooltip-close-button');
+    await click('#test-rich-tooltip-close-button');
+    assert.dom('#test-rich-tooltip .hds-rich-tooltip__bubble').isNotVisible();
+    assert.dom('#test-rich-tooltip-return-focus-button').isFocused();
+  });
 
   // A11Y
 

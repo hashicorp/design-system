@@ -6,16 +6,20 @@
 import type { TemplateOnlyComponent } from '@ember/component/template-only';
 
 import ShwTextH2 from 'showcase/components/shw/text/h2';
-import ShwFlex from 'showcase/components/shw/flex';
+import ShwGrid from 'showcase/components/shw/grid';
 
 import { HdsDropdown } from '@hashicorp/design-system-components/components';
+
+import CodeFragmentWithExternalControl from 'showcase/components/page-components/dropdown/code-fragments/with-external-control';
+import CodeFragmentWithReturnFocus from 'showcase/components/page-components/dropdown/code-fragments/with-return-focus';
+import CodeFragmentWithNestedRichTooltip from 'showcase/components/page-components/dropdown/code-fragments/with-nested-rich-tooltip';
+import CodeFragmentWithNestedReturnFocus from 'showcase/components/page-components/dropdown/code-fragments/with-nested-return-focus';
 
 const SubSectionDemo: TemplateOnlyComponent = <template>
   <ShwTextH2>Demo</ShwTextH2>
 
-  <ShwFlex as |SF|>
-    <SF.Label>Using <code>preserveContentInDom</code></SF.Label>
-    <SF.Item>
+  <ShwGrid @columns={{3}} @gap="2rem" as |SG|>
+    <SG.Item @label="With @preserveContentInDom">
       <div class="shw-component-dropdown-fixed-height-container">
         <HdsDropdown
           @listPosition="bottom-left"
@@ -37,8 +41,32 @@ const SubSectionDemo: TemplateOnlyComponent = <template>
           </D.Footer>
         </HdsDropdown>
       </div>
-    </SF.Item>
-  </ShwFlex>
+    </SG.Item>
+    <SG.Item @label="External control with @forceState">
+      <div class="shw-component-dropdown-fixed-height-container">
+        <CodeFragmentWithExternalControl />
+      </div>
+    </SG.Item>
+    <SG.Item @label="With @returnFocusTo">
+      <div class="shw-component-dropdown-fixed-height-container">
+        <CodeFragmentWithReturnFocus />
+      </div>
+    </SG.Item>
+    <SG.Item
+      @label="External control with @forceState on a nested rich tooltip"
+    >
+      <div class="shw-component-dropdown-fixed-height-container">
+        <CodeFragmentWithNestedRichTooltip />
+      </div>
+    </SG.Item>
+    <SG.Item
+      @label="With @returnFocusTo on a nested rich tooltip that gets removed by @onClose"
+    >
+      <div class="shw-component-dropdown-fixed-height-container">
+        <CodeFragmentWithNestedReturnFocus />
+      </div>
+    </SG.Item>
+  </ShwGrid>
 </template>;
 
 export default SubSectionDemo;
