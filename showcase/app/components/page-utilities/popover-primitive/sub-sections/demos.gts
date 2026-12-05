@@ -5,7 +5,7 @@
 import type { TemplateOnlyComponent } from '@ember/component/template-only';
 
 import ShwTextH2 from 'showcase/components/shw/text/h2';
-import ShwFlex from 'showcase/components/shw/flex';
+import ShwGrid from 'showcase/components/shw/grid';
 
 import CodeFragmentWithFocusOut from 'showcase/components/page-utilities/popover-primitive/code-fragments/with-focus-out';
 import CodeFragmentWithExternalControl from 'showcase/components/page-utilities/popover-primitive/code-fragments/with-external-control';
@@ -13,17 +13,21 @@ import CodeFragmentWithReturnFocus from 'showcase/components/page-utilities/popo
 
 const SubSectionBase: TemplateOnlyComponent = <template>
   <ShwTextH2>Demos</ShwTextH2>
-  <ShwFlex as |SF|>
-    <SF.Item @label="With @onFocusOut">
+
+  <ShwGrid @columns={{4}} @gap="4rem" as |SG|>
+    <SG.Item @label="With @onFocusOut">
       <CodeFragmentWithFocusOut />
-    </SF.Item>
-    <SF.Item @label="With @forceState">
+    </SG.Item>
+    <SG.Item @label="External control with @forceState">
       <CodeFragmentWithExternalControl />
-    </SF.Item>
-    <SF.Item @label="With @returnFocusTo">
+    </SG.Item>
+    <SG.Item @label="External control with @forceState + @enableSoftEvent=true">
+      <CodeFragmentWithExternalControl @enableSoftEvents={{true}} />
+    </SG.Item>
+    <SG.Item @label="With @returnFocusTo">
       <CodeFragmentWithReturnFocus />
-    </SF.Item>
-  </ShwFlex>
+    </SG.Item>
+  </ShwGrid>
 </template>;
 
 export default SubSectionBase;

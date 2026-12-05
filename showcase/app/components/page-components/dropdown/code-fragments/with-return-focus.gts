@@ -3,19 +3,18 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 import { on } from '@ember/modifier';
-import style from 'ember-style-modifier';
 
 import { HdsDropdown } from '@hashicorp/design-system-components/components';
 
 <template>
-  <button
-    type="button"
-    id="return-focus-button"
-    {{style padding=".25rem" marginBottom="1rem"}}
+  <p
+    id="dropdown-return-focus-target"
+    tabindex="-1"
+    class="shw-component-dropdown-return-focus-target"
   >
-    Return focus here
-  </button>
-  <HdsDropdown @returnFocusTo="return-focus-button" as |D|>
+    Focus will return here when the dropdown closes
+  </p>
+  <HdsDropdown @returnFocusTo="dropdown-return-focus-target" as |D|>
     <D.ToggleButton @color="secondary" @text="Menu" />
     <D.Interactive {{on "click" D.close}}>Close</D.Interactive>
   </HdsDropdown>

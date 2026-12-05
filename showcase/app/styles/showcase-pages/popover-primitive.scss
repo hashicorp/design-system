@@ -193,4 +193,43 @@ body.page-utilities-popover-primitive {
       }
     }
   }
+
+  .shw-utilities-popover-primitive-generic-main-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 200px;
+    padding: 8px;
+    outline: 2px dashed cyan;
+  }
+
+  .shw-utilities-popover-primitive-with-onfocus-fake-extra-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 200px;
+    margin-top: 12px;
+    padding: 8px;
+    outline: 2px dashed yellow;
+  }
+
+  .shw-utilities-popover-primitive-external-control-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 18px;
+  }
+
+  .shw-utilities-popover-primitive-fake-popover-highlighted {
+    padding: 8px;
+    outline: 2px dashed magenta;
+  }
+
+  .shw-utilities-popover-primitive-highlight-focused-element {
+    &:focus,
+    &:focus-visible {
+      outline: 2px solid green;
+      outline-offset: 2px;
+    }
+  }
 }

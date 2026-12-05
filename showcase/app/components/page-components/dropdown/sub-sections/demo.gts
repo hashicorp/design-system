@@ -4,24 +4,22 @@
  */
 
 import type { TemplateOnlyComponent } from '@ember/component/template-only';
-import style from 'ember-style-modifier';
 
 import ShwTextH2 from 'showcase/components/shw/text/h2';
-import ShwFlex from 'showcase/components/shw/flex';
+import ShwGrid from 'showcase/components/shw/grid';
 
 import { HdsDropdown } from '@hashicorp/design-system-components/components';
 
 import CodeFragmentWithExternalControl from 'showcase/components/page-components/dropdown/code-fragments/with-external-control';
 import CodeFragmentWithReturnFocus from 'showcase/components/page-components/dropdown/code-fragments/with-return-focus';
-import CodeFragmentOnboardingFlow from 'showcase/components/page-components/dropdown/code-fragments/onboarding-flow';
-import CodeFragmentOnboardingFlowWithBubble from 'showcase/components/page-components/dropdown/code-fragments/onboarding-flow-with-bubble';
+import CodeFragmentWithNestedRichTooltip from 'showcase/components/page-components/dropdown/code-fragments/with-nested-rich-tooltip';
+import CodeFragmentWithNestedReturnFocus from 'showcase/components/page-components/dropdown/code-fragments/with-nested-return-focus';
 
 const SubSectionDemo: TemplateOnlyComponent = <template>
   <ShwTextH2>Demo</ShwTextH2>
 
-  <ShwFlex as |SF|>
-    <SF.Item as |SFI|>
-      <SFI.Label>Using <code>preserveContentInDom</code></SFI.Label>
+  <ShwGrid @columns={{3}} @gap="2rem" as |SG|>
+    <SG.Item @label="With @preserveContentInDom">
       <div class="shw-component-dropdown-fixed-height-container">
         <HdsDropdown
           @listPosition="bottom-left"
@@ -43,40 +41,32 @@ const SubSectionDemo: TemplateOnlyComponent = <template>
           </D.Footer>
         </HdsDropdown>
       </div>
-    </SF.Item>
-    <SF.Item @label="Using @forceState to externally control dropdown">
+    </SG.Item>
+    <SG.Item @label="External control with @forceState">
       <div class="shw-component-dropdown-fixed-height-container">
         <CodeFragmentWithExternalControl />
       </div>
-    </SF.Item>
-    <SF.Item
-      @label="Using @returnFocusTo to move focus to another element on close"
-    >
+    </SG.Item>
+    <SG.Item @label="With @returnFocusTo">
       <div class="shw-component-dropdown-fixed-height-container">
         <CodeFragmentWithReturnFocus />
       </div>
-    </SF.Item>
-    <SF.Item>
-      <ShwFlex as |SF2|>
-        <SF2.Item
-          @label="Using @forceState and @returnFocusTo to simulate onboarding flow with dropdown and nested rich tooltip"
-          {{style flex="1"}}
-        >
-          <div class="shw-component-dropdown-fixed-height-container">
-            <CodeFragmentOnboardingFlow />
-          </div>
-        </SF2.Item>
-        <SF2.Item
-          @label="Using @forceState and @returnFocusTo to simulate onboarding flow with dropdown and nested rich tooltip bubble"
-          {{style flex="1"}}
-        >
-          <div class="shw-component-dropdown-fixed-height-container">
-            <CodeFragmentOnboardingFlowWithBubble />
-          </div>
-        </SF2.Item>
-      </ShwFlex>
-    </SF.Item>
-  </ShwFlex>
+    </SG.Item>
+    <SG.Item
+      @label="External control with @forceState on a nested rich tooltip"
+    >
+      <div class="shw-component-dropdown-fixed-height-container">
+        <CodeFragmentWithNestedRichTooltip />
+      </div>
+    </SG.Item>
+    <SG.Item
+      @label="With @returnFocusTo on a nested rich tooltip that gets removed by @onClose"
+    >
+      <div class="shw-component-dropdown-fixed-height-container">
+        <CodeFragmentWithNestedReturnFocus />
+      </div>
+    </SG.Item>
+  </ShwGrid>
 </template>;
 
 export default SubSectionDemo;

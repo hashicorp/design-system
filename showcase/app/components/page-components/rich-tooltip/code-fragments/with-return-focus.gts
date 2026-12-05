@@ -8,19 +8,18 @@ import {
   HdsButton,
   HdsRichTooltip,
 } from '@hashicorp/design-system-components/components';
-import style from 'ember-style-modifier';
 
 <template>
-  <button
-    type="button"
-    id="return-focus-button"
-    {{style padding=".25rem" marginBottom="1rem"}}
+  <p
+    id="rich-tooltip-return-focus-target"
+    tabindex="-1"
+    class="shw-component-rich-tooltip-return-focus-target"
   >
-    Return focus here
-  </button>
+    Focus will return here when the rich tooltip closes
+  </p>
   <HdsRichTooltip
     @enableClickEvents={{true}}
-    @returnFocusTo="return-focus-button"
+    @returnFocusTo="rich-tooltip-return-focus-target"
     as |RT|
   >
     <RT.Toggle @text="Rich tooltip" @icon="info" />

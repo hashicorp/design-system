@@ -12,7 +12,13 @@ import ShwPlaceholder from 'showcase/components/shw/placeholder';
 import { HdsRichTooltip } from '@hashicorp/design-system-components/components';
 import type { HdsPopoverPrimitiveForceStates } from '@hashicorp/design-system-components/components/hds/popover-primitive/types';
 
-export default class CodeFragmentWithExternalControl extends Component {
+export interface CodeFragmentWithExternalControlSignature {
+  Args: {
+    enableSoftEvents?: boolean;
+  };
+}
+
+export default class CodeFragmentWithExternalControl extends Component<CodeFragmentWithExternalControlSignature> {
   @tracked state: HdsPopoverPrimitiveForceStates = 'close';
 
   get buttonLabel(): string {
@@ -40,8 +46,12 @@ export default class CodeFragmentWithExternalControl extends Component {
     >
       {{this.buttonLabel}}
     </button>
+    <p>
+      Rich tooltip state:
+      {{this.state}}
+    </p>
     <HdsRichTooltip
-      @enableClickEvents={{true}}
+      @enableClickEvents={{if @enableSoftEvents false true}}
       @forceState={{this.state}}
       @onOpen={{this.onOpen}}
       @onClose={{this.onClose}}

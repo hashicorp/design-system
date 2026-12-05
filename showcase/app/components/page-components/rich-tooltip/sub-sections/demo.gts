@@ -633,16 +633,17 @@ export default class SubSectionDemo extends Component {
 
     <ShwDivider @level={{2}} />
 
-    <ShwFlex @gap="3rem" as |SF|>
-      <SF.Item @label="Using @forceState to externally control the RichTooltip">
+    <ShwGrid @columns={{3}} @gap="2rem" as |SG|>
+      <SG.Item @label="External control with @forceState">
         <CodeFragmentWithExternalControl />
-      </SF.Item>
-      <SF.Item
-        @label="Using @returnFocusTo to move focus to the toggle on close"
-      >
+      </SG.Item>
+      <SG.Item @label="External control with @forceState + @enableSoftEvents=true">
+        <CodeFragmentWithExternalControl @enableSoftEvents={{true}} />
+      </SG.Item>
+      <SG.Item @label="With @returnFocusTo">
         <CodeFragmentWithReturnFocus />
-      </SF.Item>
-    </ShwFlex>
+      </SG.Item>
+    </ShwGrid>
 
     <ShwDivider />
   </template>

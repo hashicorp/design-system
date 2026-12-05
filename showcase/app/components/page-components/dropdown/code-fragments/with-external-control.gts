@@ -38,6 +38,10 @@ export default class CodeFragmentWithExternalControl extends Component {
     >
       {{this.buttonLabel}}
     </button>
+    <p>
+      Dropdown state:
+      {{this.state}}
+    </p>
     <HdsDropdown
       @forceState={{this.state}}
       @onOpen={{this.onOpen}}
