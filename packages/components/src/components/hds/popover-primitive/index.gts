@@ -83,6 +83,7 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
   private _currentForceState = this.args.forceState;
   private _isReturningFocus = false;
   private _isSwitchingMode = false;
+  private _previousIsOpen?: boolean;
 
   constructor(owner: Owner, args: HdsPopoverPrimitiveSignature['Args']) {
     super(owner, args);
@@ -160,7 +161,6 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
       this._isSwitchingMode = false;
     }
 
-    // use :popover-open to get live popover state in browser
     if (
       this._currentForceState === 'open' &&
       !this._popoverElement.matches(':popover-open')
@@ -212,6 +212,12 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
       element.addEventListener('beforetoggle', this.onBeforeTogglePopover);
       element.addEventListener('toggle', this.onTogglePopover);
 
+      const isOpen = this.args.isOpen;
+      // to make sure popover mode is only set to manual on new element setup or isOpen value changing to true
+      // used when forceState isn't defined and isOpen = true
+      const isOpenChanged = isNew || isOpen !== this._previousIsOpen;
+      this._previousIsOpen = isOpen;
+
       // any defined forceState value should take precedence over isOpen
       // use currentForceState which caches value of forceState, so we can avoid having modifier rerun every time forceState changes
       if (this._currentForceState !== undefined) {
@@ -224,18 +230,40 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
             element.hidePopover();
           }
         }
-      } else if (this.args.isOpen) {
         // this should be an extremely edge case, but in the case the popover needs to be initially forced to be open
         // we need to use the "manual" state to support the case of multiple "menus" opened at the same time
         // IMPORTANT! if a "popover" is set to "open" with a "manual" state, then it can't be closed via `esc` and `click outside`
-        // skip if already open, since changing the mode of an open popover closes it
-        if (!element.matches(':popover-open')) {
-          element.popover = 'manual';
+      } else if (isOpen) {
+        if (isOpenChanged) {
+          if (element.popover !== 'manual') {
+            // switching the mode of an open popover closes it, use isSwitchingMode flag to suppress beforetoggle it while this happens
+            this._isSwitchingMode = true;
+            element.popover = 'manual';
+            this._isSwitchingMode = false;
+          }
+
           element.showPopover();
         }
+        // for new element where no forceState is set and/or isOpen is set to false
+        // also handles @isOpen changing from true to false, since changing the mode will make the browser close the popover for us
       } else if (element.popover !== 'auto') {
-        // switching an open "manual" popover to "auto" closes it, so a later `@isOpen` false still closes it
         element.popover = 'auto';
+      }
+
+      // if prev element had isOpen = true, a newly swapped in element that starts closed fires no toggle event
+      // so reconcile the isOpen state to reflect new element
+      if (isNew && !element.matches(':popover-open')) {
+        // need to defer to next runloop because this._isOpen already read in this render
+        // eslint-disable-next-line ember/no-runloop
+        next((): void => {
+          if (this.isDestroying || this.isDestroyed) {
+            return;
+          }
+
+          if (this._isOpen && !this._popoverElement?.matches(':popover-open')) {
+            this._isOpen = false;
+          }
+        });
       }
 
       // we need to spread the argument because if it's set via `{{ hash … }}` Ember complains when we overwrite one of its values
@@ -389,8 +417,11 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
 
   // fired just _after_ the "popover" is shown or hidden
   onTogglePopover = (event: ToggleEvent): void => {
-    // the browser coalesces a close and reopen in the same task into a single open -> open event
+    // the browser combines toggle events in the same task, so if open + close or close + open are called,
+    // just return bc there's no effective state change
     if (event.oldState === event.newState) {
+      // beforetoggle may have flagged a close, so reset it
+      this._isClosing = false;
       return;
     }
 
