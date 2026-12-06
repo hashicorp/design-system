@@ -245,6 +245,50 @@ module('Unit | Service | hds-icon-registry', function (hooks) {
     }
   });
 
+  test('it marks an icon as loaded when its symbol was injected before the flush', async function (assert) {
+    const root = ensureRoot();
+    const definition = makeDefinition({ name: 'award' as IconName });
+    const symbolId = makeSymbolIdFromDefinition(definition);
+
+    const rafCallbacks: FrameRequestCallback[] = [];
+    sinon
+      .stub(window, 'requestAnimationFrame')
+      .callsFake((callback: FrameRequestCallback) => {
+        rafCallbacks.push(callback);
+        return 1;
+      });
+
+    stubResolveLoader(service, () => {
+      return () =>
+        Promise.resolve({ default: `<symbol id="${symbolId}"></symbol>` });
+    });
+
+    service.requestLoad(definition);
+
+    await waitUntil(() => rafCallbacks.length === 1);
+
+    // another copy of the registry (eg. an engine's) injects the same symbol first
+    const symbol = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'symbol',
+    );
+    symbol.id = symbolId;
+    root.appendChild(symbol);
+
+    rafCallbacks[0]?.(0);
+
+    assert.strictEqual(
+      service.getSymbolId(definition),
+      symbolId,
+      'resolves to the symbol that is already in the document',
+    );
+    assert.strictEqual(
+      document.querySelectorAll(`#${symbolId}`).length,
+      1,
+      'does not inject the symbol a second time',
+    );
+  });
+
   test('it enforces max concurrent loads and drains queued work', async function (assert) {
     const total = 40;
     const definitions = Array.from({ length: total }, (_, index) => {

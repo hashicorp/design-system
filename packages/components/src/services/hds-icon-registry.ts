@@ -296,7 +296,14 @@ export default class HdsIconRegistryService extends Service {
       const keysToUpdate: string[] = [];
 
       for (const [key, { symbolId, markup }] of this._pendingByKey) {
-        if (!this._symbolExists(symbolId)) {
+        if (this._symbolExists(symbolId)) {
+          // another copy of the registry (eg. an engine's) injected it while this one was loading
+          this._setEntryStatus(
+            key,
+            symbolId,
+            HdsIconRegistryLoadStatusValues.Loaded
+          );
+        } else {
           combined += markup;
 
           keysToUpdate.push(key);
