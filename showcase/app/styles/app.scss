@@ -10,6 +10,10 @@
 @use "./typography";
 @use "./globals";
 
+// third-party declarations
+@use "ember-basic-dropdown";
+@use "ember-power-select";
+
 // local components
 
 @use "./showcase-components/autoscrollable";
@@ -69,7 +73,6 @@
 @use "./showcase-pages/page-header" as showcase-page-header;
 @use "./showcase-pages/pagination" as showcase-pagination;
 @use "./showcase-pages/popover-primitive" as showcase-popover-primitive;
-@use "./showcase-pages/power-select" as showcase-power-select;
 @use "./showcase-pages/reveal" as showcase-reveal;
 @use "./showcase-pages/rich-tooltip" as showcase-rich-tooltip;
 @use "./showcase-pages/separator" as showcase-separator;
