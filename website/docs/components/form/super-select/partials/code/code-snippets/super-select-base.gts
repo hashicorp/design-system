@@ -12,11 +12,7 @@ export default class LocalComponent extends Component {
     'Frankfurt (eu-central-1)',
   ];
 
-  SELECTED_OPTIONS = [
-    'Oregon (us-west-2)',
-    'N. Virginia (us-east-1)',
-    'Ireland (eu-west-1)',
-  ];
+  SELECTED_OPTIONS = this.OPTIONS.slice(0, 3);
 
   <template>
     <HdsFormSuperSelectMultipleBase
