@@ -377,10 +377,8 @@ export default class HdsAdvancedTableColumnManagerWidth extends Component<HdsAdv
       (entry) => entry.isFlexible && entry.isMeasured
     );
     const weightScale = this._getWeightScale(
-      this._sumOriginalWeights(
-        flexibleEntries.map((entry) => entry.column.key)
-      ),
-      flexibleEntries.reduce((sum, entry) => sum + entry.pixelWidth, 0)
+      flexibleEntries.reduce((sum, entry) => sum + entry.pixelWidth, 0),
+      this._measureFreeTrackSpace()
     );
 
     for (const {
@@ -469,25 +467,39 @@ export default class HdsAdvancedTableColumnManagerWidth extends Component<HdsAdv
     }
 
     const trackWidths = this._measureTrackWidths();
-    const flexiblePx = flexibleKeys.reduce(
-      (sum, key) => sum + (trackWidths.get(key) ?? this._getPxWidth(key)),
-      0
-    );
+    const currentWidthOf = (key: string): number =>
+      trackWidths.get(key) ?? this._getPxWidth(key);
+    const sumWidths = (widths: Iterable<number>): number =>
+      [...widths].reduce((sum, width) => sum + width, 0);
+    const freeSpace = this._measureFreeTrackSpace();
+    const flexibleSpace =
+      sumWidths(flexibleKeys.map(currentWidthOf)) + freeSpace;
     const originalSum = this._sumOriginalWeights(flexibleKeys);
 
-    if (flexiblePx <= 0 || originalSum <= 0) {
+    if (flexibleSpace <= 0 || originalSum <= 0) {
       this._columnWidths.set(columnKey, originalWidth);
       return;
     }
 
-    // the column gets back its original share of the flexible space, and the
-    // other flexible columns share the rest
-    const targetPx = (flexiblePx * originalWeight) / originalSum;
-    const otherWidths = this._distributeFlexibleSpace(
-      flexibleKeys.filter((key) => key !== columnKey),
-      flexiblePx - targetPx
+    // the column gets back its original share of the flexible space; in a
+    // partially filled table the other columns keep their widths, otherwise
+    // they share the rest
+    const targetPx =
+      (flexibleSpace * originalWeight) / Math.max(1, originalSum);
+    const otherKeys = flexibleKeys.filter((key) => key !== columnKey);
+    const otherCurrentWidths = new Map(
+      otherKeys.map((key) => [key, currentWidthOf(key)])
     );
-    const weightScale = this._getWeightScale(originalSum, flexiblePx);
+    const otherWidths =
+      freeSpace > 0 &&
+      targetPx + sumWidths(otherCurrentWidths.values()) <= flexibleSpace
+        ? otherCurrentWidths
+        : this._distributeFlexibleSpace(otherKeys, flexibleSpace - targetPx);
+    const usedSpace = targetPx + sumWidths(otherWidths.values());
+    const weightScale = this._getWeightScale(
+      usedSpace,
+      flexibleSpace - usedSpace
+    );
 
     this._columnWidths.set(columnKey, `${targetPx * weightScale}fr`);
 
@@ -508,10 +520,30 @@ export default class HdsAdvancedTableColumnManagerWidth extends Component<HdsAdv
     );
   }
 
-  // `fr` weights that sum below 1 only fill that fraction of the free space,
-  // so pixel-scale weights are scaled down to keep the original sum
-  private _getWeightScale(originalSum: number, flexiblePx: number): number {
-    return originalSum < 1 && flexiblePx > 0 ? originalSum / flexiblePx : 1;
+  // space the grid leaves unused, which happens when its `fr` weights sum
+  // below 1
+  private _measureFreeTrackSpace(): number {
+    const grid = this._getGridElement();
+
+    if (grid === undefined) {
+      return 0;
+    }
+
+    const tracksPx = window
+      .getComputedStyle(grid)
+      .gridTemplateColumns.split(' ')
+      .reduce((sum, track) => sum + (parsePixel(track) ?? 0), 0);
+    const freeSpace = grid.clientWidth - tracksPx;
+
+    return freeSpace > MEASUREMENT_TOLERANCE ? freeSpace : 0;
+  }
+
+  // a partially filled table gives each `fr` track its weight times the space
+  // left for flexible columns, so weights there are fractions of that space
+  private _getWeightScale(flexiblePx: number, freeSpace: number): number {
+    return freeSpace > MEASUREMENT_TOLERANCE && flexiblePx > 0
+      ? 1 / (flexiblePx + freeSpace)
+      : 1;
   }
 
   // sizes tracks the way the grid sizes `fr` tracks: a track whose share falls

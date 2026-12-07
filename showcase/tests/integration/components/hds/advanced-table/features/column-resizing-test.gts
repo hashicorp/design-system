@@ -869,6 +869,84 @@ module('Integration | Component | hds/advanced-table/index', function (hooks) {
       );
     });
 
+    test('a fixed column resized against a partially filled flexible column keeps every width on release', async function (assert) {
+      await render(
+        <template>
+          <div {{style width="1000px"}}>
+            <HdsAdvancedTable
+              id="partial-fr-fixed-table"
+              @columns={{array
+                (hash key="a" label="A" width="200px")
+                (hash key="b" label="B" width="0.25fr")
+                (hash key="c" label="C" width="0.25fr")
+              }}
+              @model={{array
+                (hash a="a1" b="b1" c="c1")
+                (hash a="a2" b="b2" c="c2")
+              }}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "a"}}</B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                  <B.Td>{{get B.data "c"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForInitialTableLayout('#partial-fr-fixed-table');
+
+      assertWidthsKeptOnRelease(
+        assert,
+        await measureDragAndRelease('#partial-fr-fixed-table', 0, 20),
+      );
+    });
+
+    test('a partially filled flexible column held at its content width keeps its dragged width on release', async function (assert) {
+      await render(
+        <template>
+          <div {{style width="1400px"}}>
+            <HdsAdvancedTable
+              id="partial-fr-content-table"
+              @columns={{array
+                (hash key="a" label="A" width="0.25fr")
+                (hash key="b" label="B" width="0.25fr")
+              }}
+              @model={{array (hash a="a1" b="b1") (hash a="a2" b="b2")}}
+              @hasResizableColumns={{true}}
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>
+                    <div {{style width="420px"}}>{{get B.data "a"}}</div>
+                  </B.Td>
+                  <B.Td>{{get B.data "b"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable>
+          </div>
+        </template>,
+      );
+
+      await waitForInitialTableLayout('#partial-fr-content-table');
+
+      const originalA = columnWidth('#partial-fr-content-table', 0);
+
+      assert.ok(
+        originalA > 350,
+        `the first column is held at its content width, wider than its 350px share (actual ${originalA})`,
+      );
+
+      assertWidthsKeptOnRelease(
+        assert,
+        await measureDragAndRelease('#partial-fr-content-table', 0, 20),
+      );
+    });
+
     test('it should focus the resize handle when the "resize column" context menu option is clicked', async function (assert) {
       await createResizableTable({});
 
