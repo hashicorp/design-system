@@ -489,10 +489,18 @@ module('Integration | Component | hds/advanced-table/index', function (hooks) {
   });
 
   test('it should render the model rows in original order when @model and @columns are used without @sortBy', async function (assert) {
+    const model = DEFAULT_BASIC_MODEL.map((row) =>
+      Object.defineProperty({ ...row }, 'undefined', {
+        get() {
+          throw new Error('Unexpected sorting without @sortBy');
+        },
+      }),
+    );
+
     await render(
       <template>
         <HdsAdvancedTable
-          @model={{DEFAULT_BASIC_MODEL}}
+          @model={{model}}
           @columns={{DEFAULT_BASIC_COLUMNS}}
           id="data-test-advanced-table"
         >
