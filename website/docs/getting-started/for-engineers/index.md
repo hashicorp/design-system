@@ -36,6 +36,8 @@ Import one or more of the following lines to the `ember-cli-build.js` configurat
 
 Note: the `design-system-plex-fonts.css` file assumes that the application serves fonts from `/assets`; if that's not the case you will need to follow the [Sass-based approach](#sass).
 
+##### SuperSelect
+
 If your application uses [`SuperSelect`](/components/form/super-select), make sure `ember-basic-dropdown` is installed and both the `ember-basic-dropdown` and `ember-power-select` styles are imported, in this order:
 
 [[code-snippets/css-import-ember-power-select-in-cli-build]]
@@ -71,6 +73,8 @@ Our internal Sass files for mixins, component styles, etc. are not considered a 
 If your application serves fonts from a path other than `/assets` (e.g. `/app/assets`) configure the `$hds-ibm-plex-fonts-assets-path` Sass variable.
 
 [[code-snippets/use-plex-fonts-custom-assets-path]]
+
+##### SuperSelect
 
 If your application uses [`SuperSelect`](/components/form/super-select), make sure `ember-basic-dropdown` is installed and add both packages to the `includePaths` in `ember-cli-build.js`, so Sass can find their styles:
 
