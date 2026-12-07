@@ -170,6 +170,17 @@ module.exports = function ({ source, path: filePath }, { parse, visit, backing, 
             );
             return;
           }
+          if (
+            node.attributes.some((attribute) =>
+              ['oninput', 'onchange'].includes(attribute.name.toLowerCase())
+            )
+          ) {
+            report(
+              node,
+              'Existing input or change handler attribute found; verify it explicitly updates state; no handlers were added.'
+            );
+            return;
+          }
           if (hasOnHandler(node, 'input')) {
             report(
               node,
