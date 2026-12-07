@@ -58,9 +58,11 @@ function isGeneratedHandler(modifier, value) {
   );
 }
 
-function hasOnHandler(node, eventName) {
+function hasOnHandler(node, eventName, onAliases = []) {
   return node.modifiers.some(
-    (modifier) => modifier.path.original === 'on' && modifier.params[0]?.value === eventName
+    (modifier) =>
+      (modifier.path.original === 'on' || onAliases.includes(modifier.path.original)) &&
+      modifier.params[0]?.value === eventName
   );
 }
 
@@ -146,12 +148,11 @@ module.exports = function ({ source, path: filePath }, { parse, visit, backing, 
             return;
           }
 
-          // Users can't edit read-only or disabled textareas, so no value write-back is needed.
-          if (isReadOnlyOrDisabled(node)) return;
-
           const hasForwardedAttributes = node.attributes.some(
             (attribute) => attribute.name === '...attributes'
           );
+          // Forwarded attributes can override static readonly and disabled attributes.
+          if (!hasForwardedAttributes && isReadOnlyOrDisabled(node)) return;
           // Skip textareas that already have the single `input` handler this codemod generates.
           if (
             node.modifiers.length === 1 &&
@@ -181,14 +182,14 @@ module.exports = function ({ source, path: filePath }, { parse, visit, backing, 
             );
             return;
           }
-          if (hasOnHandler(node, 'input')) {
+          if (hasOnHandler(node, 'input', backing?.onAliases)) {
             report(
               node,
               'Existing input handler found; verify it explicitly updates state; no handlers were added.'
             );
             return;
           }
-          if (hasOnHandler(node, 'change')) {
+          if (hasOnHandler(node, 'change', backing?.onAliases)) {
             report(
               node,
               'Only a change handler was found; state will update on blur rather than keystroke. Add an input handler if immediate state updates are required; no handlers were added.'

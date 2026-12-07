@@ -10,6 +10,7 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const vm = require('node:vm');
 const { parse } = require('@babel/parser');
 const { Preprocessor } = require('content-tag');
+const recast = require('ember-template-recast');
 const { migrate } = require('../migrate');
 
 const root = '/textarea-migration-fixture/app';
@@ -154,6 +155,29 @@ describe('paired Textarea migration', () => {
     expect(warn.mock.calls.flat().join('\n')).toMatch(/Cannot infer/);
   });
 
+  it('reviews statically readonly fields when forwarded attributes can override them', () => {
+    expect(
+      check({
+        [`${root}/components/example.hbs`]:
+          '<Hds::Form::Textarea::Base @value={{this.description}} disabled ...attributes />',
+        [`${root}/components/example.js`]: `${component}\nexport default class Example extends Component {}`,
+      })
+    ).toEqual({});
+    expect(warn.mock.calls.flat().join('\n')).toMatch(/Review forwarded attributes/);
+  });
+
+  it('reviews existing oninput and onchange attributes', () => {
+    expect(
+      check({
+        [`${root}/components/example.hbs`]: `<Hds::Form::Textarea::Base @value={{this.description}} oninput={{action this.update}} />
+<Hds::Form::Textarea::Base @value={{this.notes}} onchange={{action this.update}} />`,
+        [`${root}/components/example.js`]: `${component}\nexport default class Example extends Component {}`,
+      })
+    ).toEqual({});
+    expect(warn.mock.calls[0][0]).toContain('Existing input or change handler attribute found');
+    expect(warn.mock.calls[1][0]).toContain('Existing input or change handler attribute found');
+  });
+
   it('reports shadowed global helpers without modifying either file', () => {
     expect(
       check({
@@ -258,6 +282,108 @@ export default class Second extends Component { <template><Area @value={{this.se
     expect(changes[filename]).toContain('this.hdsTextareaValueChange2');
     expect(changes[filename].match(/assign\(object, key, target.value\)/g)).toHaveLength(2);
     expect(changes[filename].match(/import/g)).toHaveLength(5);
+  });
+
+  it.each(['input', 'change'])('recognizes aliased existing %s modifiers', (eventName) => {
+    const filename = `${root}/components/example.gjs`;
+    expect(
+      check({
+        [filename]: `${directImport}
+import { on as listen } from '@ember/modifier';
+export default <template><Textarea @value={{@model.description}} {{listen "${eventName}" this.validate}} /></template>;`,
+      })
+    ).toEqual({});
+    expect(warn.mock.calls[0][0]).toContain(
+      eventName === 'input' ? 'Existing input handler found' : 'Only a change handler was found'
+    );
+  });
+
+  it('reserves local names for module-level handlers and quoted keys for class members', () => {
+    const filename = `${root}/components/example.gjs`;
+    const changes = check({
+      [filename]: `${directImport}
+function unrelated() { const hdsTextareaValueChange = 'local'; }
+export default <template><Textarea @value={{@model.description}} /></template>;`,
+    });
+    expect(changes[filename]).toContain('hdsTextareaValueChange2');
+
+    for (const script of [
+      `${component}\nexport default class Example extends Component { 'hdsTextareaValueChange'() {} }`,
+      `${component}\nexport default Component.extend({ 'hdsTextareaValueChange': function() {} });`,
+    ]) {
+      const paired = check({
+        [`${root}/components/example.hbs`]:
+          '<Hds::Form::Textarea::Field @value={{this.description}} />',
+        [`${root}/components/example.js`]: script,
+      });
+      expect(paired[`${root}/components/example.js`]).toContain('hdsTextareaValueChange2');
+    }
+  });
+
+  it('does not reuse a set alias that conflicts with generated handler locals', () => {
+    const filename = `${root}/components/example.gjs`;
+    const changes = check({
+      [filename]: `${directImport}
+import { set as target } from '@ember/object';
+export default class Example extends Component {
+  <template><Textarea @value={{this.description}} /></template>
+}`,
+    });
+    expect(changes[filename]).toContain('set(object, key, target.value)');
+    expect(changes[filename]).not.toContain('target(object, key, target.value)');
+  });
+
+  it('matches direct imports with JavaScript extensions and key-value-inputs index paths', () => {
+    const filename = `${root}/components/example.gjs`;
+    const changes = check({
+      [filename]: `import Textarea from '@hashicorp/design-system-components/components/hds/form/textarea/field.js';
+import KeyValueInputs from '@hashicorp/design-system-components/components/hds/form/key-value-inputs/index';
+export default class Example extends Component {
+  <template>
+    <Textarea @value={{this.description}} />
+    <KeyValueInputs @data={{this.rows}}>
+      <:row as |R|><R.Field as |F|><F.Textarea @value={{R.rowData.value}} /></R.Field></:row>
+    </KeyValueInputs>
+  </template>
+}`,
+    });
+    expect(changes[filename].match(/\{\{on "input"/g)).toHaveLength(2);
+    expect(changes[filename]).toContain('R.rowData "value"');
+  });
+
+  it('resolves default-exported identifiers from module-level declarations only', () => {
+    const template = `${root}/components/example.hbs`;
+    const script = `${root}/components/example.js`;
+    const changes = check({
+      [template]: '<Hds::Form::Textarea::Field @value={{this.description}} />',
+      [script]: `${component}
+const Page = class extends Component {};
+export default Page;
+function unrelated() {
+  const Page = class extends Component {};
+  return Page;
+}`,
+    });
+    expect(changes[script]).toContain(
+      'const Page = class extends Component {\n  hdsTextareaValueChange'
+    );
+    expect(changes[script].slice(changes[script].indexOf('function unrelated()'))).not.toContain(
+      'hdsTextareaValueChange'
+    );
+  });
+
+  it('recognizes quoted getter keys as readonly properties', () => {
+    expect(
+      check({
+        [`${root}/components/example.hbs`]:
+          '<Hds::Form::Textarea::Field @value={{this.description}} />',
+        [`${root}/components/example.js`]: `${component}
+export default class Example extends Component {
+  get 'description'() { return 'fixed'; }
+}`,
+      })
+    ).toEqual({});
+    expect(warn.mock.calls.flat().join('\n')).toMatch(/Getter-only property "description"/);
   });
 
   it('supports template-only expressions and UTF-8 before the template', () => {
@@ -376,6 +502,31 @@ export default <template><Textarea @value={{@model.description}} /></template>;`
       [filename]: `${directImport}\n\nexport default <template>\n  <Textarea @value={{@value}} />\n</template>;`,
     });
     expect(warn.mock.calls[0][0]).toContain(`${filename}:4:3:`);
+  });
+
+  it('skips malformed embedded templates and includes the template start column', () => {
+    const filename = `${root}/components/example.gjs`;
+    const source = `${directImport}\nexport default <template>   <div><Textarea></div></template>;`;
+    const processor = new Preprocessor();
+    let template;
+    try {
+      template = processor.parse(source, { filename })[0];
+    } finally {
+      processor.free();
+    }
+    let templateLine;
+    let templateColumn;
+    try {
+      recast.parse(source.slice(template.contentRange.start, template.contentRange.end));
+    } catch (error) {
+      templateLine = error.hash?.loc?.first_line ?? error.loc?.line ?? 1;
+      templateColumn = error.hash?.loc?.first_column ?? error.loc?.column ?? 0;
+    }
+    const prefix = source.slice(0, template.contentRange.start).split('\n');
+    expect(check({ [filename]: source })).toEqual({});
+    expect(warn.mock.calls[0][0]).toContain(
+      `${filename}:${templateLine + prefix.length - 1}:${templateColumn + 1 + (templateLine === 1 ? prefix.at(-1).length : 0)}:`
+    );
   });
 });
 

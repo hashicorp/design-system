@@ -38,6 +38,12 @@ function formatSpecifier({ imported, local }) {
   return local === imported ? imported : `${imported} as ${local}`;
 }
 
+function staticMemberKey(member) {
+  if (member.key?.type === 'Identifier' && !member.computed) return member.key.name;
+  if (member.key?.type === 'StringLiteral') return member.key.value;
+  return undefined;
+}
+
 function templatesIn(source, filename) {
   if (!/\.(gts|gjs)$/.test(filename)) return [];
   const processor = new Preprocessor();
@@ -91,6 +97,20 @@ function scriptState(source, filename) {
     });
   }
   const imports = ast.program.body.filter((node) => node.type === 'ImportDeclaration');
+  const onAliases = new Set(
+    imports
+      .filter((entry) => entry.source.value === '@ember/modifier' && entry.importKind !== 'type')
+      .flatMap((entry) =>
+        entry.specifiers
+          .filter(
+            (specifier) =>
+              specifier.type === 'ImportSpecifier' &&
+              specifier.imported.name === 'on' &&
+              specifier.importKind !== 'type'
+          )
+          .map((specifier) => specifier.local.name)
+      )
+  );
   const additions = [];
   const edits = [];
   const owners = new Map();
@@ -131,7 +151,8 @@ function scriptState(source, filename) {
     for (
       let suffix = 2;
       topLevelBindings.has(candidate) ||
-      members.some((m) => m.key?.name === candidate || m.id?.name === candidate);
+      (owner.type === 'Program' && localBindings.has(candidate)) ||
+      members.some((m) => staticMemberKey(m) === candidate || m.id?.name === candidate);
       suffix++
     ) {
       candidate = `${name}${suffix}`;
@@ -140,7 +161,7 @@ function scriptState(source, filename) {
     return candidate;
   };
 
-  const importName = (module, imported) => {
+  const importName = (module, imported, reserved = new Set()) => {
     for (const entry of imports) {
       if (entry.source.value !== module || entry.importKind === 'type') continue;
       const specifier = entry.specifiers.find(
@@ -148,6 +169,7 @@ function scriptState(source, filename) {
           item.type === 'ImportSpecifier' &&
           item.imported.name === imported &&
           item.importKind !== 'type' &&
+          !reserved.has(item.local.name) &&
           !localBindings.has(item.local.name)
       );
       if (specifier) return specifier.local.name;
@@ -155,7 +177,11 @@ function scriptState(source, filename) {
     const existing = additions.find((item) => item.module === module && item.imported === imported);
     if (existing) return existing.local;
     let local = imported;
-    for (let suffix = 2; topLevelBindings.has(local) || localBindings.has(local); suffix++) {
+    for (
+      let suffix = 2;
+      topLevelBindings.has(local) || localBindings.has(local) || reserved.has(local);
+      suffix++
+    ) {
       local = `${imported}${suffix}`;
     }
     topLevelBindings.add(local);
@@ -167,7 +193,7 @@ function scriptState(source, filename) {
     for (const specifier of entry.specifiers) {
       if (specifier.importKind === 'type') continue;
       const direct = entry.source.value.match(
-        /^@hashicorp\/design-system-components\/components\/hds\/form\/(textarea\/(?:base|field)|key-value-inputs(?:\/field)?)$/
+        /^@hashicorp\/design-system-components\/components\/hds\/form\/(textarea\/(?:base|field)|key-value-inputs(?:\/(?:field|index))?)(?:\.js)?$/
       );
       const names = {
         HdsFormTextareaBase: 'textarea',
@@ -207,13 +233,23 @@ function scriptState(source, filename) {
     )?.declaration;
     if (declaration?.type === 'Identifier') {
       const name = declaration.name;
-      declaration = ast.program.body.find(
-        (node) => node.type === 'ClassDeclaration' && node.id?.name === name
-      );
-      if (!declaration) {
-        walk(ast, (node) => {
-          if (node.type === 'VariableDeclarator' && node.id.name === name) declaration = node.init;
-        });
+      declaration = undefined;
+      for (const statement of ast.program.body) {
+        const moduleDeclaration =
+          statement.type === 'ExportNamedDeclaration' ? statement.declaration : statement;
+        if (moduleDeclaration?.type === 'ClassDeclaration' && moduleDeclaration.id?.name === name) {
+          declaration = moduleDeclaration;
+          break;
+        }
+        if (moduleDeclaration?.type === 'VariableDeclaration') {
+          const binding = moduleDeclaration.declarations.find(
+            (item) => item.id.type === 'Identifier' && item.id.name === name
+          );
+          if (binding) {
+            declaration = binding.init;
+            break;
+          }
+        }
       }
     }
     if (['ClassDeclaration', 'ClassExpression'].includes(declaration?.type)) {
@@ -256,6 +292,7 @@ function scriptState(source, filename) {
     const result = {
       strict,
       components,
+      onAliases: [...onAliases],
       on,
       fn,
       handler: reference,
@@ -297,8 +334,8 @@ function scriptState(source, filename) {
         }
         if (
           object === 'this' &&
-          members.some((member) => member.key?.name === property && member.kind === 'get') &&
-          !members.some((member) => member.key?.name === property && member.kind === 'set')
+          members.some((member) => staticMemberKey(member) === property && member.kind === 'get') &&
+          !members.some((member) => staticMemberKey(member) === property && member.kind === 'set')
         ) {
           report(
             node,
@@ -308,7 +345,7 @@ function scriptState(source, filename) {
         }
         if (
           object === 'this' &&
-          members.some((member) => member.key?.name === property && member.readonly)
+          members.some((member) => staticMemberKey(member) === property && member.readonly)
         ) {
           report(
             node,
@@ -321,7 +358,11 @@ function scriptState(source, filename) {
       },
       finish() {
         if (!used) return;
-        const set = importName('@ember/object', 'set');
+        const set = importName(
+          '@ember/object',
+          'set',
+          new Set(['object', 'key', 'event', 'target'])
+        );
         const typed = filename.endsWith('ts');
         const args = typed ? 'object: object, key: string, event: Event' : 'object, key, event';
         const body = `{
@@ -465,28 +506,29 @@ function migrate(files, { helpers = false } = {}) {
     return states.get(filename);
   };
   const migrateTemplate = (source, filename, backing, location) => {
+    let ast;
     try {
-      return transform(
-        { source, path: filename },
-        {
-          parse: recast.parse,
-          visit: (ast, plugin) => recast.transform(ast, plugin).code,
-          backing,
-          location,
-        }
-      );
+      ast = recast.parse(source);
     } catch (error) {
-      // Only template syntax errors carry `hash.loc`. Rethrow anything else (e.g. an unreadable
-      // package.json or a codemod bug) rather than misreporting it as a template parse error.
-      if (!error.hash?.loc) throw error;
-      const line = error.hash.loc.first_line + (location?.line || 0);
-      const col = error.hash.loc.first_column + 1 + (line === 1 ? location?.column || 0 : 0);
+      const templateLine = error.hash?.loc?.first_line ?? error.loc?.line ?? 1;
+      const templateColumn = error.hash?.loc?.first_column ?? error.loc?.column ?? 0;
+      const line = templateLine + (location?.line || 0);
+      const col = templateColumn + 1 + (templateLine === 1 ? location?.column || 0 : 0);
       const msg = error.message.split('\n')[0];
       console.warn(
         `[v8/textarea] ${filename}:${line}:${col}: Could not parse template (${msg}); manual migration is required.`
       );
       return source;
     }
+    return transform(
+      { source, path: filename },
+      {
+        parse: () => ast,
+        visit: (parsed, plugin) => recast.transform(parsed, plugin).code,
+        backing,
+        location,
+      }
+    );
   };
   const previous = process.env.CODEMOD_CLI_ARGS;
   process.env.CODEMOD_CLI_ARGS = JSON.stringify({ helpers });
