@@ -16,7 +16,7 @@ To migrate:
 - The options list and the "after options" content are now wrapped in a `div.ember-power-select-options-wrapper` element. Update custom CSS or test selectors that rely on them being direct children of the dropdown content.
 
 The signatures of the `Base` and `Field` components are now generic over the option type (`T`) and the `@extra` type (`TExtra`), which are inferred from `@options` and `@extra`. As a result:
-- The yielded option, `@selected`, `@onChange`, `@search` and the other callbacks are typed with the option type, so `{{! @glint-expect-error }}` comments around yielded options can be removed.
+- The yielded option, `@selected`, `@onChange`, `@search` and the other callbacks are typed with the option type, so `{{! @glint-expect-error }}` comments around yielded options must be removed, because Glint reports unused ones as errors.
 - `@selected` must be an option, `undefined` or (in `SuperSelect::Multiple`) an array of options. `null` is no longer accepted.
 - `@onChange` in `SuperSelect::Single` receives `T | undefined`.
 - Custom components passed to `@selectedItemComponent` and similar arguments must match the signatures from `ember-power-select/types` (for example `PowerSelectSelectedItemSignature<T>`), using the same option type as `@options`. For `SuperSelect::Multiple`, set the third type parameter to `true` (for example `PowerSelectSelectedItemSignature<T, TExtra, true>`).
@@ -25,9 +25,9 @@ The signatures of the `Base` and `Field` components are now generic over the opt
 <!-- END -->
 
 <!-- START components/form/key-value-inputs -->
-`KeyValueInputs` - The yielded `SuperSelectSingle` and `SuperSelectMultiple` components keep the generic types of the `SuperSelect` `Base` components, so their options are typed from `@options`.
+`KeyValueInputs` - The yielded `SuperSelectSingle` and `SuperSelectMultiple` components keep the generic types of the `SuperSelect` `Base` components, so their options are typed from `@options`. The `SuperSelect` migration steps also apply to these components, including the stricter `@selected` and `@onChange` types and removing `{{! @glint-expect-error }}` comments around yielded options.
 <!-- END -->
 
 <!-- START components/segmented-group -->
-`SegmentedGroup` - The yielded `SuperSelectSingle` and `SuperSelectMultiple` components keep the generic types of the `SuperSelect` `Base` components, so their options are typed from `@options`.
+`SegmentedGroup` - The yielded `SuperSelectSingle` and `SuperSelectMultiple` components keep the generic types of the `SuperSelect` `Base` components, so their options are typed from `@options`. The `SuperSelect` migration steps also apply to these components, including the stricter `@selected` and `@onChange` types and removing `{{! @glint-expect-error }}` comments around yielded options.
 <!-- END -->
