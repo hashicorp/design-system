@@ -42,7 +42,7 @@ The default values of some [ember-power-select](https://ember-power-select.com/d
 #### SuperSelect::Single only options and options with custom values
 
 <Doc::ComponentApi as |C|>
-  <C.Property @name="afterOptionsComponent" @type="string/contextual-component" @default="component hds/form/super-select/after-options">
+  <C.Property @name="afterOptionsComponent" @type="component" @default="component hds/form/super-select/after-options">
     The component rendered after the list of options. `SuperSelect::Single` displays a custom afterOptions component containing a results count by default.
     <br><br>
     **Customization options:**<br>
@@ -164,7 +164,7 @@ The default values of some [ember-power-select](https://ember-power-select.com/d
 #### SuperSelect::Multiple only options and options with custom values
 
 <Doc::ComponentApi as |C|>
-  <C.Property @name="afterOptionsComponent" @type="string/contextual-component" @default="component hds/form/super-select/after-options">
+  <C.Property @name="afterOptionsComponent" @type="component" @default="component hds/form/super-select/after-options">
     The component rendered after the list of options. `SuperSelect::Multiple` displays a custom afterOptions component containing “Show selected” button, “Clear selected” button, and a selected total count by default.
     <br><br>
     **Customization options:**<br>
