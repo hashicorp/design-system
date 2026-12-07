@@ -272,6 +272,13 @@ $hds-advanced-table-densities: ("short", "medium", "tall");
         background-color: var(--hds-advanced-table-resize-handle-surface-color-hover);
       }
 
+      // the pointer can pass over other handles while dragging one
+      .hds-advanced-table:has(.hds-advanced-table__th-resize-handle--resizing)
+        &:not(.hds-advanced-table__th-resize-handle--resizing, :focus):hover::after {
+        width: 0;
+        background-color: transparent;
+      }
+
       &:active::after,
       &.mock-active::after {
         background-color: var(--hds-advanced-table-resize-handle-surface-color-active);
