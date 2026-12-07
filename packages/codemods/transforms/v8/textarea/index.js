@@ -42,6 +42,16 @@ function isReadOnlyOrDisabled(node) {
   );
 }
 
+function canRenderMultiline(node) {
+  const attribute = node.attributes.find((attr) => attr.name === '@isMultiline');
+  if (!attribute) return false;
+  return !(
+    attribute.value?.type === 'MustacheStatement' &&
+    attribute.value.path.type === 'BooleanLiteral' &&
+    attribute.value.path.value === false
+  );
+}
+
 function isGeneratedHandler(modifier, value) {
   const [eventName, callback] = modifier.params;
   return (
@@ -107,6 +117,7 @@ module.exports = function ({ source, path: filePath }, { parse, visit, backing, 
           const type = scopes[index].get(name);
           if (type === 'row' && member === 'Field') return 'field';
           if (type === 'field' && member === 'Textarea') return 'textarea';
+          if (type === 'field' && member === 'MaskedInput') return 'masked-input';
           return null;
         }
       }
@@ -135,8 +146,20 @@ module.exports = function ({ source, path: filePath }, { parse, visit, backing, 
           const isTextarea =
             ['Hds::Form::Textarea::Base', 'Hds::Form::Textarea::Field'].includes(node.tag) ||
             type === 'textarea';
+          const isMaskedInput =
+            ['Hds::Form::MaskedInput::Base', 'Hds::Form::MaskedInput::Field'].includes(node.tag) ||
+            type === 'masked-input';
           pushScope(node.blockParams, type);
           elements.push(type);
+          if (isMaskedInput) {
+            if (canRenderMultiline(node)) {
+              report(
+                node,
+                'Multiline MaskedInput renders a textarea. Add an explicit input handler to update @value, and review selectors for removed textarea classes; no handlers were added.'
+              );
+            }
+            return;
+          }
           if (!isTextarea) return;
 
           const value = node.attributes.find((attribute) => attribute.name === '@value')?.value;

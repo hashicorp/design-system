@@ -74,6 +74,7 @@ When no backing class can be identified for a `.hbs` template, the previous temp
 The codemod emits file/line diagnostics and leaves the invocation unchanged when:
 
 - Forwarded attributes could affect value updates.
+- Multiline `Form::MaskedInput::Base`, `Form::MaskedInput::Field`, and contextual `KeyValueInputs` `MaskedInput` invocations (`@isMultiline={{true}}` or a dynamic `@isMultiline` value). These wrappers forward `@value` to a textarea but are not automatically migrated; add an explicit `input` handler to write the value back. Update selectors for removed built-in classes to use `hds-form-textarea`, `hds-form-masked-input__control`, or an application class.
 - The textarea already has an `{{on "input" ...}}` or `{{on "change" ...}}` handler. Check that it updates `@value`; a `change` handler alone updates state on blur rather than on each keystroke.
 - `@value` is a helper result, a standalone argument such as `@value`, or another expression without a statically identifiable object/property.
 - A directly bound `this` property is declared readonly or has a getter without a setter in the backing class.
@@ -83,7 +84,7 @@ The codemod emits file/line diagnostics and leaves the invocation unchanged when
 
 The codemod can't determine writability of inherited or nested properties. Review generated handlers for immutable models and delegate updates to the owning component instead.
 
-Wrapper components, re-exports, namespace imports, dynamic component invocations, inline `hbs` strings, and nonstandard backing-file layouts require manual migration. Search for `HdsFormTextarea`, imports of `components/hds/form/textarea/`, and contextual `.Textarea` invocations to review coverage.
+Wrapper components, re-exports, namespace imports, dynamic component invocations, inline `hbs` strings, and nonstandard backing-file layouts require manual migration. Search for `HdsFormTextarea`, imports of `components/hds/form/textarea/`, and contextual `.Textarea` invocations to review coverage. Also search for multiline `MaskedInput` invocations and selectors using removed built-in classes; these are reported where the transform can identify them.
 
 In a class, retain the existing `@value` binding and add a handler:
 

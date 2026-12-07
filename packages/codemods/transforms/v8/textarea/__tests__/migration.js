@@ -178,6 +178,26 @@ describe('paired Textarea migration', () => {
     expect(warn.mock.calls[1][0]).toContain('Existing input or change handler attribute found');
   });
 
+  it('reports multiline MaskedInput invocations for manual write-back review', () => {
+    const template = `${root}/components/example.hbs`;
+    expect(
+      check({
+        [template]: `<Hds::Form::MaskedInput::Base @value={{this.secret}} @isMultiline={{true}} />
+<Hds::Form::MaskedInput::Field @value={{this.notes}} @isMultiline={{this.useTextarea}} />
+<Hds::Form::MaskedInput::Base @value={{this.shortSecret}} @isMultiline={{false}} />
+<Hds::Form::KeyValueInputs @data={{this.rows}}>
+  <:row as |R|><R.Field as |F|><F.MaskedInput @value={{R.rowData.value}} @isMultiline={{true}} /></R.Field></:row>
+</Hds::Form::KeyValueInputs>`,
+      })
+    ).toEqual({});
+
+    const warnings = [...new Set(warn.mock.calls.flat())];
+    const messages = warnings.join('\n');
+    expect(messages).toContain('Multiline MaskedInput renders a textarea');
+    expect(messages).toContain('explicit input handler to update @value');
+    expect(messages.match(/Multiline MaskedInput renders a textarea/g)).toHaveLength(3);
+  });
+
   it('reports shadowed global helpers without modifying either file', () => {
     expect(
       check({
@@ -349,6 +369,21 @@ export default class Example extends Component {
     });
     expect(changes[filename].match(/\{\{on "input"/g)).toHaveLength(2);
     expect(changes[filename]).toContain('R.rowData "value"');
+  });
+
+  it('reports multiline MaskedInput aliases from direct and barrel imports', () => {
+    const filename = `${root}/components/example.gjs`;
+    expect(
+      check({
+        [filename]: `import Base from '@hashicorp/design-system-components/components/hds/form/masked-input/base.js';
+import { HdsFormMaskedInputField as MaskedField } from '@hashicorp/design-system-components/components';
+export default <template>
+  <Base @value={{@secret}} @isMultiline={{@isMultiline}} />
+  <MaskedField @value={{@notes}} @isMultiline={{true}} />
+</template>;`,
+      })
+    ).toEqual({});
+    expect(warn.mock.calls.flat().join('\n')).toContain('Multiline MaskedInput renders a textarea');
   });
 
   it('resolves default-exported identifiers from module-level declarations only', () => {

@@ -13,7 +13,7 @@ const transform = require('./index');
 
 const HANDLER_NAME = 'hdsTextareaValueChange';
 const GENERATED_HANDLER_PATTERN = new RegExp(`^(this\\.)?${HANDLER_NAME}\\d*$`);
-const TEXTAREA_USAGE_PATTERN = /(?:textarea|key-value-inputs)/i;
+const TEXTAREA_USAGE_PATTERN = /(?:textarea|key-value-inputs|masked-input|maskedinput)/i;
 
 function walk(node, callback) {
   if (!node || typeof node !== 'object') return;
@@ -193,23 +193,22 @@ function scriptState(source, filename) {
     for (const specifier of entry.specifiers) {
       if (specifier.importKind === 'type') continue;
       const direct = entry.source.value.match(
-        /^@hashicorp\/design-system-components\/components\/hds\/form\/(textarea\/(?:base|field)|key-value-inputs(?:\/(?:field|index))?)(?:\.js)?$/
+        /^@hashicorp\/design-system-components\/components\/hds\/form\/(textarea\/(?:base|field)|masked-input\/(?:base|field)|key-value-inputs(?:\/(?:field|index))?)(?:\.js)?$/
       );
       const names = {
         HdsFormTextareaBase: 'textarea',
         HdsFormTextareaField: 'textarea',
+        HdsFormMaskedInputBase: 'masked-input',
+        HdsFormMaskedInputField: 'masked-input',
         HdsFormKeyValueInputs: 'collection',
         HdsFormKeyValueInputsField: 'field',
       };
       if (direct && specifier.type === 'ImportDefaultSpecifier') {
-        components.set(
-          specifier.local.name,
-          direct[1].startsWith('textarea')
-            ? 'textarea'
-            : direct[1].endsWith('/field')
-              ? 'field'
-              : 'collection'
-        );
+        let componentType = 'collection';
+        if (direct[1].startsWith('textarea/')) componentType = 'textarea';
+        else if (direct[1].startsWith('masked-input/')) componentType = 'masked-input';
+        else if (direct[1].endsWith('/field')) componentType = 'field';
+        components.set(specifier.local.name, componentType);
       } else if (
         entry.source.value === '@hashicorp/design-system-components/components' &&
         specifier.type === 'ImportSpecifier' &&
