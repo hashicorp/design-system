@@ -325,10 +325,18 @@ module('Integration | Component | hds/table/index', function (hooks) {
   });
 
   test('it should render the model rows in original order when @model and @columns are used without @sortBy', async function (assert) {
+    const model = DEFAULT_SORTABLE_MODEL.map((row) =>
+      Object.defineProperty({ ...row }, 'undefined', {
+        get() {
+          throw new Error('Unexpected sorting without @sortBy');
+        },
+      }),
+    );
+
     await render(
       <template>
         <HdsTable
-          @model={{DEFAULT_SORTABLE_MODEL}}
+          @model={{model}}
           @columns={{DEFAULT_SORTABLE_COLUMNS}}
           id="data-test-table"
         >
