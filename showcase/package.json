@@ -56,7 +56,7 @@
     "@embroider/test-setup": "^4.0.0",
     "@eslint/js": "^9.27.0",
     "@floating-ui/dom": "^1.6.12",
-    "@glimmer/component": "^2.1.1",
+    "@glimmer/component": "^2.2.1",
     "@glimmer/tracking": "^1.1.2",
     "@glint/ember-tsc": "^1.5.0",
     "@glint/template": "^1.7.7",
