@@ -205,6 +205,24 @@ module.exports = function ({ source, path: filePath }, { parse, visit, backing, 
             );
             return;
           }
+          const mayHandleInputOrChange = node.modifiers.some((modifier) => {
+            const name = modifier.path.original;
+            if (name === 'on' || backing?.onAliases.includes(name)) {
+              return modifier.params[0]?.type !== 'StringLiteral';
+            }
+            if (name !== 'action' || backing?.strict) return false;
+
+            const event = modifier.hash.pairs.find(({ key }) => key === 'on')?.value;
+            if (!event) return false;
+            return event.type !== 'StringLiteral' || ['input', 'change'].includes(event.value);
+          });
+          if (mayHandleInputOrChange) {
+            report(
+              node,
+              'An existing modifier may handle input or change. Verify it explicitly updates state; no handlers were added.'
+            );
+            return;
+          }
           if (hasOnHandler(node, 'input', backing?.onAliases)) {
             report(
               node,
@@ -260,6 +278,13 @@ module.exports = function ({ source, path: filePath }, { parse, visit, backing, 
                 b.string('input'),
                 b.sexpr(backing.fn, [b.path(backing.handler), b.path(object), b.string(property)]),
               ])
+            );
+            return;
+          }
+          if (object === 'this.args') {
+            report(
+              node,
+              `Component argument "this.args.${property}" is read-only. Pass an update action from the parent component instead.`
             );
             return;
           }

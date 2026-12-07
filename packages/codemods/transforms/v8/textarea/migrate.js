@@ -142,7 +142,9 @@ function scriptState(source, filename) {
       if (node.id) recordBindings(node.id, localBindings);
       recordBindings(node.params, localBindings);
     }
-    if (node.type === 'ClassDeclaration' && node.id) recordBindings(node.id, localBindings);
+    if ((node.type === 'ClassDeclaration' || node.type === 'ClassExpression') && node.id) {
+      recordBindings(node.id, localBindings);
+    }
   });
 
   const freshMember = (owner, name) => {
@@ -323,7 +325,7 @@ function scriptState(source, filename) {
         });
       },
       register(object, property, node, report) {
-        const members = owner.body || owner.properties;
+        const members = (owner.body || owner.properties).filter((member) => !member.static);
         if (object === 'this.args') {
           report(
             node,
