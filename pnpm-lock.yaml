@@ -11,7 +11,7 @@ settings:
 
 overrides:
   '@babel/plugin-transform-modules-systemjs': 7.29.4
-  '@glimmer/component': ^2.1.1
+  '@glimmer/component': ^2.2.1
   '@xmldom/xmldom': 0.9.10
   ajv@6: 6.14.0
   brace-expansion@1: 1.1.21
@@ -232,7 +232,7 @@ importers:
         specifier: ^9.23.0
         version: 9.32.0
       '@glimmer/component':
-        specifier: ^2.1.1
+        specifier: ^2.2.1
         version: 2.2.1
       '@glimmer/syntax':
         specifier: 0.95.0
@@ -641,7 +641,7 @@ importers:
         specifier: ^1.6.12
         version: 1.7.3
       '@glimmer/component':
-        specifier: ^2.1.1
+        specifier: ^2.2.1
         version: 2.2.1
       '@glimmer/tracking':
         specifier: ^1.1.2
@@ -911,7 +911,7 @@ importers:
         specifier: ^9.27.0
         version: 9.32.0
       '@glimmer/component':
-        specifier: ^2.1.1
+        specifier: ^2.2.1
         version: 2.2.1
       '@glimmer/tracking':
         specifier: ^1.1.2
@@ -2942,7 +2942,6 @@ packages:
     engines: {node: '>= 18'}
     peerDependencies:
       '@ember/string': ^3.1.1 || ^4.0.0
-      '@glimmer/component': ^2.1.1
       ember-basic-dropdown: ^9.0.1
       ember-intl: ^8.0.0 || ^7.3.0
     peerDependenciesMeta:
@@ -6634,7 +6633,7 @@ packages:
     peerDependencies:
       '@ember/test-helpers': ^5.7.0
       '@embroider/macros': ^1.21.3
-      '@glimmer/component': ^2.1.1
+      '@glimmer/component': ^2.2.1
 
   ember-body-class@3.0.0:
     resolution: {integrity: sha512-kgXT1Yti4PCZ1ASYpyQxaciR35P44stL0/E6nafKPi+c3BwzQbOj5xK+kr9ca/rccUA/TbQOCEGwxLnZnHE7BA==}
@@ -6897,7 +6896,7 @@ packages:
     resolution: {integrity: sha512-75hXszFw27Tou40gFKa0bqmvUIrbVzud3bZPD2SMOrtti0gENsCQbufgcTv4x1rSOC4hUX2AylMgZ9DIR+qKOA==}
     peerDependencies:
       '@ember/test-helpers': ^5.7.0
-      '@glimmer/component': ^2.1.1
+      '@glimmer/component': ^2.2.1
       ember-basic-dropdown: ^9.0.1
       ember-concurrency: ^5.3.0
 
@@ -6914,7 +6913,7 @@ packages:
   ember-resources@7.0.7:
     resolution: {integrity: sha512-0tEfLTi9hHNwZaBsTjLf+by+YXHL4Zj2VITLfFkcqJiwHIIsBnOddxtTSrjRmYLJd6L3JXfaMcVdUwT+B050Ww==}
     peerDependencies:
-      '@glimmer/component': ^2.1.1
+      '@glimmer/component': ^2.2.1
       '@glint/template': '>= 1.0.0'
     peerDependenciesMeta:
       '@glimmer/component':
@@ -6949,18 +6948,18 @@ packages:
     resolution: {integrity: sha512-lUzSbCsOQa3vRTv1HL7dj3gLApXXrq91QeAlnOLmwETQFoa6aX8+Z+78vNHIgg0jXCpzX1pWWL/NKpe4KDuCuw==}
     engines: {node: '>= 18.*'}
     peerDependencies:
-      '@glimmer/component': ^2.1.1
+      '@glimmer/component': ^2.2.1
 
   ember-source@6.5.0:
     resolution: {integrity: sha512-se8UFNu9n017VmKry124jc+Mh1ybZ8sAf9IthYYGpdPYH4PRLxBbxa+YEUdtu1vWoKZG2lVthtOUbCmIAjNrpQ==}
     engines: {node: '>= 18.*'}
     peerDependencies:
-      '@glimmer/component': ^2.1.1
+      '@glimmer/component': ^2.2.1
 
   ember-stargate@1.0.2:
     resolution: {integrity: sha512-tZkctWX0QySv5sTzpajT19OlK0RivQvXxtq+XGXhQJvVdGzKy/7W9MK4RbhpxDbvDrzXOXJSYKZnKrdwJFyrdg==}
     peerDependencies:
-      '@glimmer/component': ^2.1.1
+      '@glimmer/component': ^2.2.1
 
   ember-style-modifier@4.6.0:
     resolution: {integrity: sha512-ZM1pztpyEdZDfQEgOkWREiiUrsfnYGJGJzEw5QO60Sd2GAZIXLhCHxOTaT3ox5pUGb+ldG4I9Fk3srQreMJlQw==}
@@ -15000,7 +14999,6 @@ snapshots:
       '@embroider/addon-shim': 1.11.0
       '@embroider/macros': 1.21.4(@glint/template@1.7.7)(supports-color@8.1.1)
       '@floating-ui/dom': 1.7.3
-      '@glimmer/component': 2.2.1
       '@hashicorp/design-system-tokens': file:packages/tokens
       '@hashicorp/flight-icons': file:packages/flight-icons
       '@ibm/plex-mono': 1.1.0
@@ -15030,6 +15028,7 @@ snapshots:
     transitivePeerDependencies:
       - '@babel/core'
       - '@ember/test-helpers'
+      - '@glimmer/component'
       - '@glint/template'
       - ember-source
       - supports-color
@@ -15055,7 +15054,6 @@ snapshots:
       '@embroider/addon-shim': 1.11.0
       '@embroider/macros': 1.21.4(@glint/template@1.7.7)(supports-color@8.1.1)
       '@floating-ui/dom': 1.7.3
-      '@glimmer/component': 2.2.1
       '@hashicorp/design-system-tokens': file:packages/tokens
       '@hashicorp/flight-icons': file:packages/flight-icons
       '@ibm/plex-mono': 1.1.0
@@ -15085,6 +15083,7 @@ snapshots:
     transitivePeerDependencies:
       - '@babel/core'
       - '@ember/test-helpers'
+      - '@glimmer/component'
       - '@glint/template'
       - ember-source
       - supports-color
