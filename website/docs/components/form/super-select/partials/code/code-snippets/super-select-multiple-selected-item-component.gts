@@ -6,7 +6,7 @@ import {
   HdsTextBody,
 } from '@hashicorp/design-system-components/components';
 
-import PowerSelectSelectedOptionMultiple from 'website/components/power-select/selected-option-multiple';
+import SuperSelectSelectedOptionMultiple from 'website/components/super-select/selected-option-multiple';
 
 export default class LocalComponent extends Component {
   OPTIONS = [
@@ -33,7 +33,7 @@ export default class LocalComponent extends Component {
     <HdsFormSuperSelectMultipleField
       @onChange={{fn (mut this.SELECTED_OPTIONS)}}
       @selected={{this.SELECTED_OPTIONS}}
-      @selectedItemComponent={{PowerSelectSelectedOptionMultiple}}
+      @selectedItemComponent={{SuperSelectSelectedOptionMultiple}}
       @options={{this.OPTIONS}}
       as |F|
     >

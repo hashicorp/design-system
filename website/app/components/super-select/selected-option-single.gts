@@ -16,10 +16,10 @@ interface ClusterSizeOption {
 }
 
 // This is not an HDS component, but a supporting file for the SuperSelect docs, which pass it as `@selectedItemComponent`
-const PowerSelectSelectedOptionSingle: TemplateOnlyComponent<
+const SuperSelectSelectedOptionSingle: TemplateOnlyComponent<
   PowerSelectSelectedItemSignature<ClusterSizeOption>
 > = <template>
   <HdsTextBody>{{@selected.size}}</HdsTextBody>
 </template>;
 
-export default PowerSelectSelectedOptionSingle;
+export default SuperSelectSelectedOptionSingle;
