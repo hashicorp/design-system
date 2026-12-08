@@ -55,13 +55,14 @@
     }
 
     .hds-button__text {
-      flex: 0 0 auto;
+      flex: 0 1 fit-content;
     }
   }
 }
 
 .hds-button__icon {
   display: block;
+  flex-shrink: 0;
 }
 
 .hds-button__text {

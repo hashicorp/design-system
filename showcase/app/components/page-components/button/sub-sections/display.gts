@@ -6,6 +6,7 @@ import type { TemplateOnlyComponent } from '@ember/component/template-only';
 
 import ShwFlex from 'showcase/components/shw/flex';
 import ShwTextH2 from 'showcase/components/shw/text/h2';
+import ShwDivider from 'showcase/components/shw/divider';
 
 import { HdsButton } from '@hashicorp/design-system-components/components';
 
@@ -26,6 +27,8 @@ const SubSectionDisplay: TemplateOnlyComponent = <template>
       </div>
     </SF.Item>
   </ShwFlex>
+
+  <ShwDivider @level={{2}} />
 </template>;
 
 export default SubSectionDisplay;

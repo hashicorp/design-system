@@ -7,6 +7,7 @@ import style from 'ember-style-modifier';
 
 import ShwFlex from 'showcase/components/shw/flex';
 import ShwTextH2 from 'showcase/components/shw/text/h2';
+import ShwDivider from 'showcase/components/shw/divider';
 
 import { HdsButton } from '@hashicorp/design-system-components/components';
 
@@ -42,6 +43,8 @@ const ButtonIndex: TemplateOnlyComponent = <template>
       <CodeFragmentWithLoadingState />
     </SF.Item>
   </ShwFlex>
+
+  <ShwDivider @level={{2}} />
 </template>;
 
 export default ButtonIndex;
