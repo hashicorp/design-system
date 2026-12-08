@@ -3,5 +3,5 @@
 ---
 
 <!-- START components/icon -->
-`Icon` - Fixed icons staying blank when another copy of the icon registry, such as an engine's, had already added their symbol to the page.
+`Icon` - Fixed icons sometimes not rendering in apps with Ember engines when the app and an engine load the same icon.
 <!-- END -->

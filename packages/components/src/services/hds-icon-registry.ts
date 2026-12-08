@@ -297,7 +297,7 @@ export default class HdsIconRegistryService extends Service {
 
       for (const [key, { symbolId, markup }] of this._pendingByKey) {
         if (this._symbolExists(symbolId)) {
-          // another copy of the registry (eg. an engine's) injected it while this one was loading
+          // the symbol is already in the document (eg. injected by another registry instance)
           this._setEntryStatus(
             key,
             symbolId,
