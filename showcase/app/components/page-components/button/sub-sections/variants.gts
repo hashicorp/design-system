@@ -76,12 +76,6 @@ const SubSectionVariants: TemplateOnlyComponent = <template>
         <HdsButton @text="This is a very long text that should go on multiple lines" />
         <br />
         <HdsButton @icon="plus" @text="This is a very long text that should go on multiple lines" />
-        <br />
-        <HdsButton
-          @icon="plus"
-          @text="Lorem ipsum"
-          @isIconOnly={{true}}
-        />
       </ShwOutliner>
     </SG.Item>
     <SG.Item @label="isFullWidth=true + long text">
@@ -89,13 +83,6 @@ const SubSectionVariants: TemplateOnlyComponent = <template>
         <HdsButton @text="This is a very long text that should go on multiple lines" @isFullWidth={{true}} />
         <br />
         <HdsButton @icon="plus" @text="This is a very long text that should go on multiple lines" @isFullWidth={{true}} />
-        <br />
-        <HdsButton
-          @icon="plus"
-          @text="Lorem ipsum"
-          @isIconOnly={{true}}
-          @isFullWidth={{true}}
-        />
       </ShwOutliner>
     </SG.Item>
   </ShwGrid>
