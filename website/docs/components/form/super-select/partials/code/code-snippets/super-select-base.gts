@@ -12,7 +12,7 @@ export default class LocalComponent extends Component {
     'Frankfurt (eu-central-1)',
   ];
 
-  SELECTED_OPTIONS = [this.OPTIONS[0], this.OPTIONS[1], this.OPTIONS[2]];
+  SELECTED_OPTIONS = this.OPTIONS.slice(0, 3);
 
   <template>
     <HdsFormSuperSelectMultipleBase

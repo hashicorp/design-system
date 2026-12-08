@@ -6,7 +6,7 @@ import {
   HdsTextBody,
 } from '@hashicorp/design-system-components/components';
 
-import PowerSelectSelectedOptionSingle from 'website/components/power-select/selected-option-single';
+import SuperSelectSelectedOptionSingle from 'website/components/super-select/selected-option-single';
 
 export default class LocalComponent extends Component {
   OPTIONS = [
@@ -31,7 +31,7 @@ export default class LocalComponent extends Component {
     <HdsFormSuperSelectSingleField
       @onChange={{fn (mut this.SELECTED_OPTIONS)}}
       @selected={{this.SELECTED_OPTIONS}}
-      @selectedItemComponent={{PowerSelectSelectedOptionSingle}}
+      @selectedItemComponent={{SuperSelectSelectedOptionSingle}}
       @options={{this.OPTIONS}}
       as |F|
     >
@@ -40,12 +40,9 @@ export default class LocalComponent extends Component {
         {{#let F.options as |option|}}
           <HdsTextBody @size="200">
             <div class="doc-super-select-option-rich-header">
-              {{! @glint-expect-error }}
               <strong>{{option.size}}</strong>
-              {{! @glint-expect-error }}
               <strong>{{option.price}}</strong>
             </div>
-            {{! @glint-expect-error }}
             <div>{{option.description}}</div>
           </HdsTextBody>
         {{/let}}

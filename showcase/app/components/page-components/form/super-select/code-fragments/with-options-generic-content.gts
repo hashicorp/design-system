@@ -6,12 +6,19 @@ import type { TemplateOnlyComponent } from '@ember/component/template-only';
 
 import ShwPlaceholder from 'showcase/components/shw/placeholder';
 
-const CodeFragmentWithOptionsGenericContent: TemplateOnlyComponent = <template>
-  <ShwPlaceholder
-    @text="placeholder w/transparent bg"
-    @background="transparent"
-    @height="40px"
-  />
-</template>;
+// matches the signatures ember-power-select expects from `beforeOptionsComponent` and `afterOptionsComponent`
+interface CodeFragmentWithOptionsGenericContentSignature {
+  Blocks: { default: [] };
+  Element: HTMLDivElement;
+}
+
+const CodeFragmentWithOptionsGenericContent: TemplateOnlyComponent<CodeFragmentWithOptionsGenericContentSignature> =
+  <template>
+    <ShwPlaceholder
+      @text="placeholder w/transparent bg"
+      @background="transparent"
+      @height="40px"
+    />
+  </template>;
 
 export default CodeFragmentWithOptionsGenericContent;
