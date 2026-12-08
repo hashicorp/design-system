@@ -18,10 +18,6 @@
 `FilterBar` - Replaced internal usage of `@ember/runloop` with a shared deferral utility built on `renderSettled` and `@ember/test-waiters`.
 <!-- END -->
 
-<!-- START components/code-block -->
-`CodeBlock` - Replaced internal usage of `@ember/runloop` with a shared deferral utility built on `renderSettled` and `@ember/test-waiters`.
-<!-- END -->
-
 <!-- START components/form/key-value-inputs -->
 `KeyValueInputs` - Replaced internal usage of `@ember/runloop` with a shared deferral utility built on `renderSettled` and `@ember/test-waiters`.
 <!-- END -->
