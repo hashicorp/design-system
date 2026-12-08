@@ -497,6 +497,81 @@ module('Unit | Service | hds-icon-registry', function (hooks) {
     );
   });
 
+  test('it marks a failed load as loaded when its symbol is already in the document', async function (assert) {
+    const root = ensureRoot();
+    const definition = makeDefinition({ name: 'award' as IconName });
+    const symbolId = makeSymbolIdFromDefinition(definition);
+
+    let rejectLoad: ((reason: Error) => void) | undefined;
+    const loader = sinon.stub().returns(
+      new Promise<{ default: string }>((_, reject) => {
+        rejectLoad = reject;
+      }),
+    );
+
+    stubResolveLoader(service, () => loader as HdsIconLoader);
+
+    service.requestLoad(definition);
+
+    await waitUntil(() => loader.calledOnce);
+
+    // another registry instance injects the symbol while this load is in flight
+    const symbol = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'symbol',
+    );
+    symbol.id = symbolId;
+    root.appendChild(symbol);
+
+    rejectLoad?.(new Error('load failed'));
+
+    await waitUntil(() => service.getSymbolId(definition) !== null);
+
+    assert.strictEqual(
+      service.getSymbolId(definition),
+      symbolId,
+      'resolves to the symbol that is already in the document',
+    );
+  });
+
+  test('it resolves a failed icon once another registry injects its symbol', async function (this: TestContext, assert) {
+    this.owner.register(
+      'service:hds-icon-registry-engine',
+      HdsIconRegistryService,
+    );
+    const otherService = this.owner.lookup(
+      'service:hds-icon-registry-engine',
+    ) as HdsIconRegistryService;
+    const definition = makeDefinition({ name: 'award' as IconName });
+    const symbolId = makeSymbolIdFromDefinition(definition);
+    const failingLoader = sinon.stub().rejects(new Error('load failed'));
+
+    stubResolveLoader(service, () => failingLoader as HdsIconLoader);
+    stubResolveLoader(otherService, () => {
+      return () =>
+        Promise.resolve({ default: `<symbol id="${symbolId}"></symbol>` });
+    });
+
+    service.requestLoad(definition);
+
+    await waitUntil(() => failingLoader.calledOnce);
+
+    otherService.requestLoad(definition);
+
+    await waitUntil(() => otherService.getSymbolId(definition) === symbolId);
+
+    assert.strictEqual(
+      service.getSymbolId(definition),
+      symbolId,
+      'resolves once the other registry injects the symbol',
+    );
+    assert.strictEqual(
+      document.querySelectorAll(`#${symbolId}`).length,
+      1,
+      'injects the symbol once',
+    );
+  });
+
   test('it adds the sprite root when it is missing', async function (assert) {
     removeRoot();
 

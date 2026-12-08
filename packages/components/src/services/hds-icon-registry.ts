@@ -5,6 +5,7 @@
 
 import Service from '@ember/service';
 import { assert } from '@ember/debug';
+import { registerDestructor } from '@ember/destroyable';
 import { TrackedMap } from 'tracked-built-ins';
 import {
   ROOT_ID,
@@ -13,6 +14,7 @@ import {
 import { HdsIconLibraryValues } from '../components.ts';
 import { IconRegistry } from '@hashicorp/flight-icons/symbol-js/registry';
 
+import type Owner from '@ember/owner';
 import type { IconName } from '@hashicorp/flight-icons/svg/index';
 import type {
   HdsIconLoader,
@@ -70,6 +72,9 @@ const MAX_CONCURRENT_LOADS = Math.min(
 
 const PARSER = HAS_DOM ? new DOMParser() : null;
 
+// the live registry instances from this copy of the module (eg. the app's and one per engine), as they share the sprite
+const REGISTRIES = new Set<HdsIconRegistryService>();
+
 export default class HdsIconRegistryService extends Service {
   private _entries = new TrackedMap<string, HdsIconRegistryEntry>();
 
@@ -86,6 +91,16 @@ export default class HdsIconRegistryService extends Service {
   private _flushScheduled = false;
 
   private _spriteRoot: SVGSVGElement | null = null;
+
+  constructor(owner: Owner) {
+    super(owner);
+
+    REGISTRIES.add(this);
+
+    registerDestructor(this, () => {
+      REGISTRIES.delete(this);
+    });
+  }
 
   private _setEntryStatus(
     key: string,
@@ -258,15 +273,41 @@ export default class HdsIconRegistryService extends Service {
       this._pendingByKey.set(key, { symbolId, markup });
       this._scheduleFlush();
     } catch (error) {
-      this._setEntryStatus(
-        key,
-        symbolId,
-        HdsIconRegistryLoadStatusValues.Error,
-        error
-      );
+      if (this._symbolExists(symbolId)) {
+        // another registry instance injected the symbol while this load was in flight
+        this._setEntryStatus(
+          key,
+          symbolId,
+          HdsIconRegistryLoadStatusValues.Loaded
+        );
+      } else {
+        this._setEntryStatus(
+          key,
+          symbolId,
+          HdsIconRegistryLoadStatusValues.Error,
+          error
+        );
+      }
     } finally {
       this._activeCount--;
       this._drainQueue();
+    }
+  }
+
+  // a failed load is never retried, so when this instance injects a symbol it marks it as loaded in the instances where it failed
+  private _resolveFailedLoadsElsewhere(key: string, symbolId: string): void {
+    for (const registry of REGISTRIES) {
+      if (
+        registry !== this &&
+        registry._entries.get(key)?.status ===
+          HdsIconRegistryLoadStatusValues.Error
+      ) {
+        registry._setEntryStatus(
+          key,
+          symbolId,
+          HdsIconRegistryLoadStatusValues.Loaded
+        );
+      }
     }
   }
 
@@ -334,6 +375,9 @@ export default class HdsIconRegistryService extends Service {
                 entry.symbolId,
                 HdsIconRegistryLoadStatusValues.Loaded
               );
+              if (this._symbolExists(entry.symbolId)) {
+                this._resolveFailedLoadsElsewhere(key, entry.symbolId);
+              }
             }
           }
         } catch (error) {
