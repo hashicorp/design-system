@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2021, 2025
+ * Copyright IBM Corp. 2021, 2026
  * SPDX-License-Identifier: MPL-2.0
  */
 
@@ -270,13 +270,9 @@ module(
         </template>,
       );
       await click('.hds-form-visibility-toggle');
-      assert
-        .dom('.hds-form-visibility-toggle')
-        .hasText('Input content is visible');
+      assert.dom('.hds-form-visibility-toggle').hasText('Content is visible');
       await click('.hds-form-visibility-toggle');
-      assert
-        .dom('.hds-form-visibility-toggle')
-        .hasText('Input content is hidden');
+      assert.dom('.hds-form-visibility-toggle').hasText('Content is hidden');
     });
 
     test('it renders custom messages for both states on toggle', async function (assert) {

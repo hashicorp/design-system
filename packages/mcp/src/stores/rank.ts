@@ -22,7 +22,7 @@ export const RANK_IDENTITY = 200;
 export const RANK_BLOB = 100;
 export const RANK_NONE = 0;
 
-// `hds::form::text-input`, `token-color-foreground-action` and `arrow-right-24` all delimit
+// `hds::form::text-input`, `hds-foreground-color-action` and `arrow-right-24` all delimit
 // their parts with one of these
 const SEGMENT_DELIMITER = /[\s:./_-]+/u;
 
@@ -89,8 +89,8 @@ export const scoreIdentity = (identity: string, query: string): number => {
     return RANK_PREFIX;
   }
 
-  // a whole run of segments, so `foreground` matches `color.foreground.action` but `oregon`
-  // does not, and a two-word query stays a phrase rather than two loose terms
+  // a whole run of segments, so `color` matches `foreground.color.action` but `olor` does
+  // not, and a two-word query stays a phrase rather than two loose terms
   if (` ${canonicalIdentity} `.includes(` ${canonicalQuery} `)) {
     return RANK_SEGMENT;
   }

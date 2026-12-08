@@ -13,14 +13,21 @@ import {
   normalizeTokenLookupKey,
   toTokenRecord,
 } from "./lookup.js";
+import {
+  NO_TOKEN_MIGRATIONS,
+  getOrLoadTokenMigrations,
+  normalizeTokenName,
+} from "./migrations.js";
 import { tokenCatalogSchema } from "./schema.js";
 import { searchRanked } from "../rank.js";
 
 import type { RankableEntry } from "../rank.js";
 
 import type { CatalogSource } from "../../catalog/loader.js";
+import type { JsonValue } from "../../types.js";
 import type { CatalogSearchOutcome } from "../types.js";
 import type { TokenRecord, TokenSummary } from "./lookup.js";
+import type { TokenMigration, TokenMigrations } from "./migrations.js";
 import type { TokenCatalogRow, TokenType } from "./schema.js";
 
 type SearchTokensInput = {
@@ -38,18 +45,25 @@ export type TokenCatalogStore = {
   };
   listTokens: () => TokenSummary[];
   getTokenByKey: (key: string) => TokenRecord | null;
+  // what became of a name that is not a token in this catalog but was before a major release
+  findMigration: (name: string) => TokenMigration | null;
   searchTokens: (
     input: SearchTokensInput,
   ) => CatalogSearchOutcome<TokenSummary>;
 };
 
+const toValueText = (value: JsonValue): string => {
+  return typeof value === "string" ? value : (JSON.stringify(value) ?? "");
+};
+
 const toSearchBlob = (token: TokenSummary): string => {
   const path = token.path.join(" ");
   const category = token.category ?? "";
-  const value =
-    typeof token.value === "string"
-      ? token.value
-      : (JSON.stringify(token.value) ?? "");
+  // every theme's value, so a hex code from a Carbon theme still finds its token
+  const modeValues =
+    token.modes === undefined
+      ? []
+      : Object.values(token.modes).map(toValueText);
 
   return [
     token.key,
@@ -57,7 +71,8 @@ const toSearchBlob = (token: TokenSummary): string => {
     token.cssVar ?? "",
     path,
     category,
-    value,
+    toValueText(token.value),
+    ...modeValues,
     token.comment ?? "",
     token.alias ?? "",
   ]
@@ -86,6 +101,7 @@ export const parseTokenCatalog = (value: unknown): TokenCatalogRow[] => {
 export const createTokenCatalogStore = (
   rows: TokenCatalogRow[],
   source: CatalogSource = DEFAULT_CATALOG_SOURCE,
+  migrations: TokenMigrations = NO_TOKEN_MIGRATIONS,
 ): TokenCatalogStore => {
   const tokenRecords = rows.map((row) => toTokenRecord(row));
   const tokenLookup = new Map<string, TokenRecord>();
@@ -117,6 +133,12 @@ export const createTokenCatalogStore = (
       tokenRecords.map(({ original: _original, ...summary }) => summary),
     getTokenByKey: (key: string) => {
       return tokenLookup.get(normalizeTokenLookupKey(key)) ?? null;
+    },
+    // an app on a tokens release from before the rename still has the old name as a real token
+    findMigration: (name: string) => {
+      return tokenLookup.has(normalizeTokenName(name))
+        ? null
+        : migrations.find(name);
     },
     searchTokens: ({ query, limit, type, category }: SearchTokensInput) => {
       const normalizedCategory =
@@ -152,7 +174,11 @@ const tokenCatalogLoader = createCatalogLoader<TokenCatalogStore>({
   specifier: "@hashicorp/design-system-tokens/dist/docs/products/tokens.json",
   anchors: ["project-root", "components", "default"],
   create: (value, source) =>
-    createTokenCatalogStore(parseTokenCatalog(value), source),
+    createTokenCatalogStore(
+      parseTokenCatalog(value),
+      source,
+      getOrLoadTokenMigrations(),
+    ),
 });
 
 export const loadTokenCatalog = (): TokenCatalogStore => {

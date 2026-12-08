@@ -1,3 +1,8 @@
+/**
+ * Copyright IBM Corp. 2021, 2026
+ * SPDX-License-Identifier: MPL-2.0
+ */
+
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
@@ -368,7 +373,7 @@ export default class PageFoundationsThemingFramelessDemoApplicationWithThemeSwit
               <A.Body
                 @text="Sorry, we couldn't find any results matching your search criteria. Please try again with different search terms or refine your filters."
               />
-              <A.Footer @hasDivider={{true}} as |F|>
+              <A.Footer as |F|>
                 <F.Button @color="primary" @text="Primary action" />
                 <F.LinkStandalone
                   @icon="docs-link"
