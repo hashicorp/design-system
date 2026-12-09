@@ -850,6 +850,132 @@ module(
       assert.dom('#test-popover-primitive-content').isNotVisible();
     });
 
+    test('it closes when an external toggle controlling @forceState is clicked while focus is inside the popover', async function (assert) {
+      const context = new TrackedObject<{
+        forceState: HdsPopoverPrimitiveForceStates;
+      }>({ forceState: 'close' });
+
+      const onToggle = () => {
+        context.forceState = context.forceState === 'open' ? 'close' : 'open';
+      };
+      const onOpen = () => {
+        context.forceState = 'open';
+      };
+      const onClose = () => {
+        context.forceState = 'close';
+      };
+
+      await render(
+        <template>
+          <button
+            id="test-popover-primitive-external-toggle"
+            type="button"
+            {{on "click" onToggle}}
+          >External toggle</button>
+          <HdsPopoverPrimitive
+            @enableClickEvents={{true}}
+            @forceState={{context.forceState}}
+            @onOpen={{onOpen}}
+            @onClose={{onClose}}
+            as |PP|
+          >
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                id="test-popover-primitive-toggle"
+                type="button"
+                {{PP.setupPrimitiveToggle}}
+              >Toggle</button>
+              <div
+                id="test-popover-primitive-content"
+                {{PP.setupPrimitivePopover}}
+              >Content</div>
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      // simulate mouse click: 1. press button 2. focus moves 3. release button 4. click 5. external control handler fires
+
+      // external open
+      await triggerEvent(
+        '#test-popover-primitive-external-toggle',
+        'pointerdown',
+      );
+      await focus('#test-popover-primitive-external-toggle');
+      await triggerEvent(
+        '#test-popover-primitive-external-toggle',
+        'pointerup',
+      );
+      await triggerEvent('#test-popover-primitive-external-toggle', 'click');
+      assert.strictEqual(context.forceState, 'open');
+      assert.dom('#test-popover-primitive-content').isVisible();
+
+      // native close
+      await click('#test-popover-primitive-toggle');
+      assert.strictEqual(context.forceState, 'close');
+      assert.dom('#test-popover-primitive-content').isNotVisible();
+
+      // native open, focus is inside the container
+      await click('#test-popover-primitive-toggle');
+      assert.strictEqual(context.forceState, 'open');
+      assert.dom('#test-popover-primitive-content').isVisible();
+
+      // external close
+      // make sure hidePopover is skipped in onFocusOut at this step
+      await triggerEvent(
+        '#test-popover-primitive-external-toggle',
+        'pointerdown',
+      );
+      await focus('#test-popover-primitive-external-toggle');
+      await triggerEvent(
+        '#test-popover-primitive-external-toggle',
+        'pointerup',
+      );
+      await triggerEvent('#test-popover-primitive-external-toggle', 'click');
+      assert.strictEqual(context.forceState, 'close');
+      assert.dom('#test-popover-primitive-content').isNotVisible();
+    });
+
+    test('it still closes a manual @isOpen=true popover when focus moves outside the container via a pointer press', async function (assert) {
+      await render(
+        <template>
+          <button id="test-popover-primitive-outside" type="button">
+            Outside
+          </button>
+          <HdsPopoverPrimitive
+            @isOpen={{true}}
+            @enableClickEvents={{true}}
+            as |PP|
+          >
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                id="test-popover-primitive-toggle"
+                type="button"
+                {{PP.setupPrimitiveToggle}}
+              >Toggle</button>
+              <div
+                id="test-popover-primitive-content"
+                {{PP.setupPrimitivePopover}}
+              >Content</div>
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      await focus('#test-popover-primitive-toggle');
+      assert
+        .dom('#test-popover-primitive-content')
+        .hasAttribute('popover', 'manual');
+      assert.dom('#test-popover-primitive-content').isVisible();
+
+      // the browser doesn't light dismiss `manual` popovers, so focus out handling must still close it
+      await triggerEvent('#test-popover-primitive-outside', 'pointerdown');
+      await focus('#test-popover-primitive-outside');
+      await triggerEvent('#test-popover-primitive-outside', 'pointerup');
+
+      assert.dom('#test-popover-primitive-content').isNotVisible();
+    });
+
     test('it renders open as auto when `@forceState` is initially open', async function (assert) {
       await render(
         <template>

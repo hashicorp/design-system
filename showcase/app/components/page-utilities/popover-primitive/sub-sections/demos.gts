@@ -21,7 +21,7 @@ const SubSectionBase: TemplateOnlyComponent = <template>
     <SG.Item @label="External control with @forceState">
       <CodeFragmentWithExternalControl />
     </SG.Item>
-    <SG.Item @label="External control with @forceState + @enableSoftEvent=true">
+    <SG.Item @label="External control with @forceState + @enableSoftEvents=true">
       <CodeFragmentWithExternalControl @enableSoftEvents={{true}} />
     </SG.Item>
     <SG.Item @label="With @returnFocusTo">
