@@ -80,6 +80,17 @@ module('Integration | Component | hds/code-block/index', function (hooks) {
       .hasText("console.log('Lorem ipsum');");
   });
 
+  test('it renders an empty code block when the value is null', async function (assert) {
+    await render(
+      <template>
+        {{! @glint-expect-error - testing a null value }}
+        <HdsCodeBlock @value={{null}} @language="json" id="test-code-block" />
+      </template>,
+    );
+    assert.dom('#test-code-block pre code').hasText('');
+    assert.dom('#test-code-block .token').doesNotExist();
+  });
+
   // CONTEXTUAL COMPONENTS
 
   test('it renders the contextual components', async function (assert) {
@@ -299,6 +310,29 @@ module('Integration | Component | hds/code-block/index', function (hooks) {
 
     assert.dom('#test-code-block .token.property').hasText('"bar"');
     assert.dom('#test-code-block .token.number').hasText('2');
+  });
+
+  test('it highlights the code when the value changes from null to a string', async function (assert) {
+    const context = new TrackedObject<{ value: string | null }>({
+      value: null,
+    });
+
+    await render(
+      <template>
+        <HdsCodeBlock
+          {{! @glint-expect-error - testing a null value }}
+          @value={{context.value}}
+          @language="json"
+          id="test-code-block"
+        />
+      </template>,
+    );
+    assert.dom('#test-code-block pre code').hasText('');
+
+    context.value = '{ "foo": 1 }';
+    await settled();
+
+    assert.dom('#test-code-block .token.property').hasText('"foo"');
   });
 
   test('it renders the unhighlighted code before the code is highlighted', async function (assert) {
