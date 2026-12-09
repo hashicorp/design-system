@@ -42,7 +42,7 @@ const SubSectionVariants: TemplateOnlyComponent = <template>
 
   <ShwTextH2>Full width</ShwTextH2>
 
-   <ShwGrid @columns={{2}} as |SG|>
+  <ShwGrid @columns={{2}} as |SG|>
     <SG.Item @label="isFullWidth=false">
       <ShwOutliner {{style width="300px"}}>
         <HdsButton @text="Lorem ipsum" />
