@@ -73,15 +73,23 @@ const plugins = [
     [
       'components/**/!(*types).js',
       'helpers/**/*.js',
-      'modifiers/*.js',
+      'modifiers/**/*.js',
       'services/**/!(*types).js',
       'instance-initializers/**/*.js',
     ],
     {
-      // helper modules that live next to components, not components
+      // internal modules that live next to a component or modifier but aren't
+      // one, so they must not be resolvable from the app
       exclude: [
         'components/hds/advanced-table/utils.js',
         'components/hds/composite/navigation.js',
+        'modifiers/hds-advanced-table-cell/dom-management.js',
+        'modifiers/hds-code-editor/highlight-styles/hds-highlight-style.js',
+        'modifiers/hds-code-editor/languages/rego.js',
+        'modifiers/hds-code-editor/languages/sentinel.js',
+        'modifiers/hds-code-editor/linters/json-linter.js',
+        'modifiers/hds-code-editor/themes/hds-theme.js',
+        'modifiers/hds-code-editor/types.js',
       ],
       mapFilename: (filename) => {
         if (filename.endsWith('/index.js')) {
