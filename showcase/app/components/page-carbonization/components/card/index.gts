@@ -19,6 +19,7 @@ import ShwPlaceholder from 'showcase/components/shw/placeholder';
 import {
   HdsCardContainer,
   HdsTextBody,
+  HdsFormTextInputField,
 } from '@hashicorp/design-system-components/components';
 import {
   BACKGROUNDS,
@@ -218,6 +219,108 @@ const CardCarbonizationIndex: TemplateOnlyComponent = <template>
               </HdsCardContainer>
             </SF.Item>
           {{/each}}
+        </ShwFlex>
+      </:theming>
+      <:reference as |R|>
+        <R.NoEquivalent @isCompact={{true}} />
+      </:reference>
+    </ShwCarbonizationComparisonGrid>
+
+    <ShwTextH3>Nested Cards</ShwTextH3>
+
+    <ShwCarbonizationComparisonGrid>
+      <:theming>
+        <ShwFlex @direction="column" as |SF|>
+          <SF.Item>
+            <HdsCardContainer
+              @level="mid"
+              @hasBorder={{true}}
+              @background="neutral-primary"
+            >
+              <ShwPlaceholder
+                @text="neutral-primary"
+                @height="100"
+                @background="transparent"
+              />
+              <div {{style padding="1rem"}}>
+                <HdsCardContainer
+                  @level="mid"
+                  @hasBorder={{true}}
+                  @background="neutral-secondary"
+                >
+                  <ShwPlaceholder
+                    @text="neutral-secondary (nested)"
+                    @height="80"
+                    @background="transparent"
+                  />
+                </HdsCardContainer>
+              </div>
+            </HdsCardContainer>
+          </SF.Item>
+          <SF.Item>
+            <HdsCardContainer
+              @level="mid"
+              @hasBorder={{true}}
+              @background="neutral-secondary"
+            >
+              <ShwPlaceholder
+                @text="neutral-secondary"
+                @height="100"
+                @background="transparent"
+              />
+              <div {{style padding="1rem"}}>
+                <HdsCardContainer
+                  @level="mid"
+                  @hasBorder={{true}}
+                  @background="neutral-primary"
+                >
+                  <ShwPlaceholder
+                    @text="neutral-primary (nested)"
+                    @height="80"
+                    @background="transparent"
+                  />
+                </HdsCardContainer>
+              </div>
+            </HdsCardContainer>
+          </SF.Item>
+        </ShwFlex>
+      </:theming>
+      <:reference as |R|>
+        <R.NoEquivalent @isCompact={{true}} />
+      </:reference>
+    </ShwCarbonizationComparisonGrid>
+
+    <ShwTextH3>Cards with Form Elements</ShwTextH3>
+
+    <ShwCarbonizationComparisonGrid>
+      <:theming>
+        <ShwFlex @direction="column" as |SF|>
+          <SF.Item>
+            <HdsCardContainer
+              @level="mid"
+              @hasBorder={{true}}
+              @background="neutral-primary"
+            >
+              <div {{style padding="1rem"}}>
+                <HdsFormTextInputField @type="email" @value="" as |F|>
+                  <F.Label>Email</F.Label>
+                </HdsFormTextInputField>
+              </div>
+            </HdsCardContainer>
+          </SF.Item>
+          <SF.Item>
+            <HdsCardContainer
+              @level="mid"
+              @hasBorder={{true}}
+              @background="neutral-secondary"
+            >
+              <div {{style padding="1rem"}}>
+                <HdsFormTextInputField @type="text" @value="" as |F|>
+                  <F.Label>Message</F.Label>
+                </HdsFormTextInputField>
+              </div>
+            </HdsCardContainer>
+          </SF.Item>
         </ShwFlex>
       </:theming>
       <:reference as |R|>
