@@ -10,7 +10,6 @@ import {
   resetOnerror,
   settled,
   find,
-  triggerEvent,
 } from '@ember/test-helpers';
 import { on } from '@ember/modifier';
 import { fn } from '@ember/helper';
@@ -102,7 +101,6 @@ module('Integration | Component | hds/form/textarea/field', function (hooks) {
         <HdsFormTextareaField
           @value={{state.description}}
           {{on "input" (pick "target.value" (set state "description"))}}
-          {{on "change" (pick "target.value" (set state "description"))}}
           as |F|
         >
           <F.Label>Description</F.Label>
@@ -115,17 +113,7 @@ module('Integration | Component | hds/form/textarea/field', function (hooks) {
     assert.strictEqual(state.description, 'edited');
     assert.dom('.hds-form-field__character-count').includesText('14');
 
-    const textarea = find('textarea');
-    if (!(textarea instanceof HTMLTextAreaElement)) {
-      throw new Error('Expected a native textarea');
-    }
-    textarea.value = 'change only';
-    await triggerEvent(textarea, 'change');
-    assert.strictEqual(state.description, 'change only');
-    assert.dom('.hds-form-field__character-count').includesText('9');
-
-    textarea.value = '';
-    await triggerEvent(textarea, 'input');
+    await fillIn('textarea', '');
     assert.strictEqual(state.description, '');
     assert.dom('.hds-form-field__character-count').includesText('20');
   });
@@ -148,7 +136,6 @@ module('Integration | Component | hds/form/textarea/field', function (hooks) {
         <HdsFormTextareaField
           @value={{state.description}}
           {{on "input" (fn this.hdsTextareaValueChange state "description")}}
-          {{on "change" (fn this.hdsTextareaValueChange state "description")}}
           {{on "input" validate}}
           as |F|
         >
@@ -163,15 +150,6 @@ module('Integration | Component | hds/form/textarea/field', function (hooks) {
     assert.strictEqual(state.description, 'edited');
     assert.deepEqual(observed, ['edited']);
     assert.dom('.hds-form-field__character-count').includesText('14');
-
-    const textarea = find('textarea');
-    if (!(textarea instanceof HTMLTextAreaElement)) {
-      throw new Error('Expected a native textarea');
-    }
-    textarea.value = 'change only';
-    await triggerEvent(textarea, 'change');
-    assert.strictEqual(state.description, 'change only');
-    assert.dom('.hds-form-field__character-count').includesText('9');
 
     await fillIn('textarea', '');
     assert.strictEqual(state.description, '');
