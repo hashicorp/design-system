@@ -36,3 +36,22 @@ In Carbon themes, cards do not contain borders so the `@hasBorder` argument has 
     </CG.Item>
   {{/each}}
 </Doc::Carbonization::ComparisonGroup>
+
+## Background
+
+In Carbon themes, all cards have the same background color regardless of their `@background`. This means the `neutral-primary` and `neutral-secondary` variants, which looked distinct for the HDS theme, will look identical in Carbon themes.
+
+<Doc::Carbonization::ComparisonGroup @display="grid" as |CG|>
+  {{#each (array "default" "light" "dark") as |context|}}
+    <CG.Item @context={{context}}>
+      <Hds::Layout::Flex @gap="16" class="doc-card-list-demo" @direction="column">
+        <Hds::Card::Container @background="neutral-primary" class="doc-card-list-demo__item">
+          Neutral primary
+        </Hds::Card::Container>
+        <Hds::Card::Container @background="neutral-secondary" class="doc-card-list-demo__item">
+          Neutral secondary
+        </Hds::Card::Container>
+      </Hds::Layout::Flex>
+    </CG.Item>
+  {{/each}}
+</Doc::Carbonization::ComparisonGroup>
