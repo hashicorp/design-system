@@ -4090,7 +4090,7 @@ a.hds-button:hover, a.hds-button:focus, a.hds-button:active, a.hds-button.mock-h
 }
 
 .hds-button.hds-button--width-full .hds-button__text {
-  flex: 0 1 fit-content;
+  flex: 0 1 auto;
 }
 
 .hds-button__icon {
