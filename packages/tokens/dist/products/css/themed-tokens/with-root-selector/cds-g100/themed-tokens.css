@@ -270,7 +270,7 @@
   --hds-button-typography-line-height-medium: 1.2858; /** 18px/14px ~ 1.2858 */
   --hds-button-typography-line-height-small: 1.2858; /** 18px/14px ~ 1.2858 */
   --hds-card-surface-color-primary: #262626;
-  --hds-card-surface-color-secondary: #393939;
+  --hds-card-surface-color-secondary: #262626;
   --hds-code-block-border-color-primary: #525252;
   --hds-code-block-border-color-strong: rgba(0, 0, 0, 0);
   --hds-code-block-button-surface-color-active: var(--hds-button-surface-color-secondary-muted-active);
