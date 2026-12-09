@@ -383,10 +383,12 @@ function scriptState(source, filename) {
         } else if (owner.type === 'ObjectExpression') {
           const last = owner.properties.at(-1);
           const trailing = owner.extra?.trailingComma !== undefined;
+          // Add the comma right after the last property so it doesn't land on its own line.
+          if (last && !trailing) edits.push({ start: last.end, end: last.end, text: ',' });
           edits.push({
             start: owner.end - 1,
             end: owner.end - 1,
-            text: `${last && !trailing ? ',' : ''}\n  ${handler}: ${importName('@ember/object', 'action')}(function (${args}) ${body}),\n`,
+            text: `\n  ${handler}: ${importName('@ember/object', 'action')}(function (${args}) ${body}),\n`,
           });
         } else {
           edits.push({
