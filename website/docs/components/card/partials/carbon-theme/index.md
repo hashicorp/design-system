@@ -39,7 +39,7 @@ In Carbon themes, cards do not contain borders so the `@hasBorder` argument has 
 
 ## Background
 
-In Carbon themes, all cards have the same background color regardless of their `@background`. This means the `neutral-primary` and `neutral-secondary` variants, which looked distinct for the HDS theme, will look identical in Carbon themes.
+In Carbon themes, all cards have the same background color regardless of their `@background` value. This means the `neutral-primary` and `neutral-secondary` variants, which are visually distinct in the HDS theme, will look identical in Carbon themes.
 
 <Doc::Carbonization::ComparisonGroup @display="grid" as |CG|>
   {{#each (array "default" "light" "dark") as |context|}}
