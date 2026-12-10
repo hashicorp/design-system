@@ -51,25 +51,26 @@ const main = () => {
 
   const manifest = readJson(DOC_VERSIONS_PATH);
 
-  const versions = [
-    version,
-    ...manifest.versions
-      .map((entry) => entry.version)
-      .filter((existing) => existing !== version),
-  ];
+  if (manifest.versions.some((entry) => entry.version === version)) {
+    console.log(
+      `Skipping: version ${version} is already listed in doc-versions.json.`,
+    );
+    return;
+  }
 
-  // Only the `latest` version points to the canonical website, all the others to their archived deployment.
-  // Rebuilding every URL makes the script idempotent and demotes the previous "latest" when a new release is added.
-  const updated = {
-    ...manifest,
-    latest: version,
-    versions: versions.map((entry) => ({
-      version: entry,
-      url: entry === version ? CANONICAL_URL : getArchivedUrl(entry),
-    })),
-  };
+  // The previous "latest" (the entry pointing to the canonical website) now moves to its archived deployment
+  const versions = manifest.versions.map((entry) =>
+    entry.url === CANONICAL_URL
+      ? { ...entry, url: getArchivedUrl(entry.version) }
+      : entry,
+  );
 
-  fs.writeFileSync(DOC_VERSIONS_PATH, serialize(updated));
+  versions.unshift({ version, url: CANONICAL_URL });
+
+  fs.writeFileSync(
+    DOC_VERSIONS_PATH,
+    serialize({ ...manifest, latest: version, versions }),
+  );
 
   console.log(`doc-versions.json updated: latest is now ${version}`);
 };
