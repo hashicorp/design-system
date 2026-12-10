@@ -4,6 +4,7 @@
  */
 import type { TemplateOnlyComponent } from '@ember/component/template-only';
 import { capitalize } from '@ember/string';
+import { array } from '@ember/helper';
 import style from 'ember-style-modifier';
 
 import ShwFlex from 'showcase/components/shw/flex';
@@ -43,48 +44,45 @@ const SubSectionVariants: TemplateOnlyComponent = <template>
   <ShwTextH2>Full width</ShwTextH2>
 
   <ShwGrid @columns={{2}} as |SG|>
-    <SG.Item @label="isFullWidth=false">
-      <ShwOutliner {{style width="300px"}}>
-        <HdsButton @text="Lorem ipsum" />
-        <br />
-        <HdsButton @icon="plus" @text="Lorem ipsum" />
-        <br />
-        <HdsButton
-          @icon="plus"
-          @text="Lorem ipsum"
-          @isIconOnly={{true}}
-        />
-      </ShwOutliner>
-    </SG.Item>
-    <SG.Item @label="isFullWidth=true">
-      <ShwOutliner {{style width="300px"}}>
-        <HdsButton @text="Lorem ipsum" @isFullWidth={{true}} />
-        <br />
-        <HdsButton @icon="plus" @text="Lorem ipsum" @isFullWidth={{true}} />
-        <br />
-        <HdsButton
-          @icon="plus"
-          @text="Lorem ipsum"
-          @isIconOnly={{true}}
-          @isFullWidth={{true}}
-        />
-      </ShwOutliner>
-    </SG.Item>
+    {{#let (array false true) as |booleans|}}
+      {{#each booleans as |isFullWidth|}}
+        <SG.Item @label="isFullWidth={{isFullWidth}}">
+          <ShwOutliner {{style width="300px"}}>
+            <HdsButton @text="Lorem ipsum" @isFullWidth={{isFullWidth}} />
+            <br />
+            <HdsButton
+              @icon="plus"
+              @text="Lorem ipsum"
+              @isFullWidth={{isFullWidth}}
+            />
+            <br />
+            <HdsButton
+              @icon="plus"
+              @text="Lorem ipsum"
+              @isIconOnly={{true}}
+              @isFullWidth={{isFullWidth}}
+            />
+          </ShwOutliner>
+        </SG.Item>
+      {{/each}}
 
-    <SG.Item @label="isFullWidth=false + long text">
-      <ShwOutliner {{style width="300px"}}>
-        <HdsButton @text="This is a very long text that should go on multiple lines" />
-        <br />
-        <HdsButton @icon="plus" @text="This is a very long text that should go on multiple lines" />
-      </ShwOutliner>
-    </SG.Item>
-    <SG.Item @label="isFullWidth=true + long text">
-      <ShwOutliner {{style width="300px"}}>
-        <HdsButton @text="This is a very long text that should go on multiple lines" @isFullWidth={{true}} />
-        <br />
-        <HdsButton @icon="plus" @text="This is a very long text that should go on multiple lines" @isFullWidth={{true}} />
-      </ShwOutliner>
-    </SG.Item>
+      {{#each booleans as |isFullWidth|}}
+        <SG.Item @label="isFullWidth={{isFullWidth}} + long text">
+          <ShwOutliner {{style width="300px"}}>
+            <HdsButton
+              @text="This is a very long text that should go on multiple lines"
+              @isFullWidth={{isFullWidth}}
+            />
+            <br />
+            <HdsButton
+              @icon="plus"
+              @text="This is a very long text that should go on multiple lines"
+              @isFullWidth={{isFullWidth}}
+            />
+          </ShwOutliner>
+        </SG.Item>
+      {{/each}}
+    {{/let}}
   </ShwGrid>
 
   <ShwDivider @level={{2}} />
