@@ -5,7 +5,7 @@ description: "Update release notes prior to a release of the @hashicorp/design-s
 
 ## Context
 
-This skill provides instructions on how to update changelogs and website docs with release notes prior to a release of the `@hashicorp/design-system-components` package from `packages/components`. It is to be run on the `changeset-release/main` branch prior to the PR for that branch being merged to trigger a release.
+This skill provides instructions on how to update changelogs and website docs with release notes, and update the website version switcher prior to a release of the `@hashicorp/design-system-components` package from `packages/components`. It is to be run on the `changeset-release/main` branch prior to the PR for that branch being merged to trigger a release.
 
 ## Non-negotiables
 
@@ -43,3 +43,8 @@ This skill provides instructions on how to update changelogs and website docs wi
           </section>
         ```
     - If a component is new for this release, change `status.updated` to `status.added` in `index.md` frontmatter.
+
+4. Update the website version switcher
+  - Check if the new release version of the `@hashicorp/design-system-components` package is listed in `public/doc-versions.json`
+    - If it is not listed, run `pnpm update-doc-versions` from the `website` directory to update `public/doc-versions.json` with the new release version.
+  - Verify that the new release version now appears in `public/doc-versions.json`.

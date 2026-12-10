@@ -2,6 +2,7 @@
   "extends": "@tsconfig/ember",
   "compilerOptions": {
     "allowJs": true,
+    "resolveJsonModule": true,
     "paths": {
       "website/tests/*": ["./tests/*"],
       "website/*": ["./app/*"],

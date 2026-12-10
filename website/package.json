@@ -17,6 +17,7 @@
   "scripts": {
     "generate-changelog-markdown-files": "node lib/changelog/generate-changelog-markdown-files.mjs",
     "generate-component-changelog-entries": "node lib/changelog/generate-component-changelog-entries.mjs",
+    "update-doc-versions": "node lib/version-switcher/update-doc-versions.mjs",
     "build": "pnpm build:packages && ember build --environment=production",
     "build:packages": "pnpm -F @hashicorp/design-system-components build",
     "format": "prettier . --cache --write",
