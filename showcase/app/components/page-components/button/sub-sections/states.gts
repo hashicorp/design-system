@@ -9,6 +9,7 @@ import { eq, notEq } from 'ember-truth-helpers';
 import ShwGrid from 'showcase/components/shw/grid';
 import ShwTextH2 from 'showcase/components/shw/text/h2';
 import ShwTextH3 from 'showcase/components/shw/text/h3';
+import ShwDivider from 'showcase/components/shw/divider';
 
 import { HdsButton } from '@hashicorp/design-system-components/components';
 import {
@@ -73,6 +74,8 @@ const SubSectionStates: TemplateOnlyComponent = <template>
       {{/if}}
     </ShwGrid>
   {{/each}}
+
+  <ShwDivider @level={{2}} />
 </template>;
 
 export default SubSectionStates;

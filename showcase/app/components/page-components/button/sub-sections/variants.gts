@@ -4,11 +4,14 @@
  */
 import type { TemplateOnlyComponent } from '@ember/component/template-only';
 import { capitalize } from '@ember/string';
+import { array } from '@ember/helper';
 import style from 'ember-style-modifier';
 
 import ShwFlex from 'showcase/components/shw/flex';
+import ShwGrid from 'showcase/components/shw/grid';
 import ShwOutliner from 'showcase/components/shw/outliner';
 import ShwTextH2 from 'showcase/components/shw/text/h2';
+import ShwDivider from 'showcase/components/shw/divider';
 
 import { HdsButton } from '@hashicorp/design-system-components/components';
 import {
@@ -22,6 +25,8 @@ const SubSectionVariants: TemplateOnlyComponent = <template>
   <ShwFlex as |SF|>
     {{#each SIZES as |size|}}
       <SF.Item @label={{capitalize size}}>
+        <HdsButton @text="Lorem ipsum" @size={{size}} @isFullWidth={{true}} />
+        <br />
         <HdsButton @icon="plus" @text="Lorem ipsum" @size={{size}} />
         <br />
         <HdsButton
@@ -32,12 +37,55 @@ const SubSectionVariants: TemplateOnlyComponent = <template>
         />
       </SF.Item>
     {{/each}}
-    <SF.Item @label="Full width">
-      <ShwOutliner {{style width="300px"}}>
-        <HdsButton @icon="plus" @text="Lorem ipsum" @isFullWidth={{true}} />
-      </ShwOutliner>
-    </SF.Item>
   </ShwFlex>
+
+  <ShwDivider @level={{2}} />
+
+  <ShwTextH2>Full width</ShwTextH2>
+
+  <ShwGrid @columns={{2}} as |SG|>
+    {{#let (array false true) as |booleans|}}
+      {{#each booleans as |isFullWidth|}}
+        <SG.Item @label="isFullWidth={{isFullWidth}}">
+          <ShwOutliner {{style width="300px"}}>
+            <HdsButton @text="Lorem ipsum" @isFullWidth={{isFullWidth}} />
+            <br />
+            <HdsButton
+              @icon="plus"
+              @text="Lorem ipsum"
+              @isFullWidth={{isFullWidth}}
+            />
+            <br />
+            <HdsButton
+              @icon="plus"
+              @text="Lorem ipsum"
+              @isIconOnly={{true}}
+              @isFullWidth={{isFullWidth}}
+            />
+          </ShwOutliner>
+        </SG.Item>
+      {{/each}}
+
+      {{#each booleans as |isFullWidth|}}
+        <SG.Item @label="isFullWidth={{isFullWidth}} + long text">
+          <ShwOutliner {{style width="300px"}}>
+            <HdsButton
+              @text="This is a very long text that should go on multiple lines"
+              @isFullWidth={{isFullWidth}}
+            />
+            <br />
+            <HdsButton
+              @icon="plus"
+              @text="This is a very long text that should go on multiple lines"
+              @isFullWidth={{isFullWidth}}
+            />
+          </ShwOutliner>
+        </SG.Item>
+      {{/each}}
+    {{/let}}
+  </ShwGrid>
+
+  <ShwDivider @level={{2}} />
 
   <ShwTextH2>Colors</ShwTextH2>
 
@@ -48,6 +96,8 @@ const SubSectionVariants: TemplateOnlyComponent = <template>
       </SF.Item>
     {{/each}}
   </ShwFlex>
+
+  <ShwDivider @level={{2}} />
 </template>;
 
 export default SubSectionVariants;
