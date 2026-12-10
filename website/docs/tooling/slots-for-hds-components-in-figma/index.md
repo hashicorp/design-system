@@ -4,10 +4,7 @@ description: >-
   Implementation of Figma slots across HDS components, allowing designers to customize content without detaching instances. Read more about Figma slots here. 
 caption: Implementation of Figma slots across HDS components, enabling designers to customize content without detaching instances.
 previewImage: <!-- insert image pathway here -->
-links:
-  figma: >-
-    <!-- insert HDS Components link here -->
-    https://help.figma.com/hc/en-us/articles/38231200344599-Create-and-use-slots-to-build-flexible-components-in-Figma-Design
+
 navigation:
   hidden: false
   order: 2

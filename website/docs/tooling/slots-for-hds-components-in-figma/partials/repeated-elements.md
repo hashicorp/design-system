@@ -1,16 +1,11 @@
 ## Repeated elements
 
-Slots make components with repeating elements, such as lists, more flexible by grouping repeated content within a slot. This allows designers to add, remove, reorder, or replace items without detaching the component.
+Slots designate space within a component for repeating elements, such as lists, making it easier to add, remove, or reorder content without detaching the instance. 
 
-<!-- 
-IMAGE WILL BE INSERTED USING THE TWO LINES BELOW, CAPTION ALREADY UPDATED. 
-----
+![](/assets/tooling/slots-for-hds-components/repeated-elements-wrapped-slot-example.png)
 
-![](/assets/tooling/design-tooling-figma-plugin/overview-figma-plugin-menu.png)
 
 <Doc::ImageCaption @text="Properties panel showcasing a list of repeated elements" />
-
--->
 
 Components that use repeated slots: 
 * Accordion 

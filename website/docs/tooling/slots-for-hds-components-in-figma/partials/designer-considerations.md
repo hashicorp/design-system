@@ -4,7 +4,7 @@ A new Boolean property, ***hasSlot***, would be introduced alongside the existin
 
 ### Preferred instance lists
 
-Certain slots within components require users to use only component instances from the **preferred instance list**. Approved instances are selected to ensure alignment with the intended component behavior and maintain design consistency. 
+Slots within certain components soft-block users toward using instances from a **preferred instance list**. These approved instances are selected to align with intended component behavior and maintain consistency across the component library. This consideration is noted in the component description within Figma. 
 
 If an instance outside of the approved list is used, it will be flagged and the following message will appear: 
 
@@ -13,6 +13,15 @@ If an instance outside of the approved list is used, it will be flagged and the 
 To remove non-preferred instances, either: 
 * Delete them directly from the **Layers** panel, or 
 * Select the component, click the **Limit** badge, select **View Layers**, and then delete the instance or press **Backspace/Delete** on your keyboard. 
+
+The following components include slots with preferred instance soft blocks: 
+* Accordion 
+* App Side Nav 
+* Filter Bar Dropdown 
+* Checkbox 
+* Radio 
+* Stepper / Stepper List 
+* Tabs 
 
 ### Fix layout configurations
 
@@ -26,12 +35,7 @@ Some inserted instances may default to a different variant than expected (for ex
 As mentioned, slots enable users to add, remove, rearrange, and resize content within a component without detaching it. In the past, components such as lists relied on hidden layers to accommodate varying amounts of content. With slots, users can simply add or remove instances as needed, eliminating the need for this workaround. 
 
 To help keep layers organized, we recommend deleting any hidden or unused items that are no longer needed. This helps reduce clutter in the Layers panel and makes component management easier. 
-<!-- 
-IMAGE WILL BE INSERTED USING THE TWO LINES BELOW, CAPTION ALREADY UPDATED. 
-----
 
-![](/assets/tooling/design-tooling-figma-plugin/overview-figma-plugin-menu.png)
+![](/assets/tooling/slots-for-hds-components/hidden-list-items-example.png)
 
-<Doc::ImageCaption @text="Example of a dropdown components's hidden list items" />
-
--->
+<Doc::ImageCaption @text=" Properties panel showcasing hidden list items in a Dropdown component" />

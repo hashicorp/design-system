@@ -1,23 +1,14 @@
 ## Boolean freeform-content
 
-Slots support customizable freeform content, acting as an alternative for the ***genericInstance*** in Helios Figma components. Enable the ***hasSlot*** property to expose a customizable content area with pre-defined structure; enabling designers to add, remove, or reorder content in the slot without detaching the instance. 
+Slots support freeform content, acting as an alternative for the ***genericInstance*** in Helios Figma components. Use the ***hasSlot*** Boolean property to enable this freeform content area where designers can add, remove, or reorder content without detaching the instance. 
 
-!!! Info 
-
-Rather than replacing the ***genericInstance*** in Helios Figma components, the boolean ***hasSlot*** property is supported in parallel to ensure the component is backwards compatible and custom content using the ***genericInstance*** is not overwritten. 
-
-!!! 
-
-
-<!-- 
-IMAGE WILL BE INSERTED USING THE TWO LINES BELOW, CAPTION ALREADY UPDATED. 
-----
-
-![](/assets/tooling/design-tooling-figma-plugin/overview-figma-plugin-menu.png)
+![](/assets/tooling/slots-for-hds-components/boolean-freeform-slot-example.png)
 
 <Doc::ImageCaption @text=" Properties panel showcasing a Boolean slot property" />
 
--->
+!!! Info 
+To prevent breaking changes, ***hasSlot*** and ***genericInstance*** Booleans coexist within the listed components. This allows users to continue working with existing ***genericInstance*** content, opt into using slots, or use both approaches. 
+!!!
 
 Components that use repeated slots: 
 * Alert 
