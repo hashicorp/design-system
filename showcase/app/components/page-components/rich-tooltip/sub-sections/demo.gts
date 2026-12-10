@@ -33,6 +33,9 @@ import {
 import type { HdsBadgeColors } from '@hashicorp/design-system-components/components/hds/badge/types';
 import type { HdsIconSignature } from '@hashicorp/design-system-components/components/hds/icon/index';
 
+import CodeFragmentWithExternalControl from 'showcase/components/page-components/rich-tooltip/code-fragments/with-external-control';
+import CodeFragmentWithReturnFocus from 'showcase/components/page-components/rich-tooltip/code-fragments/with-return-focus';
+
 interface DEMO_TABLE_DATA_ITEM {
   id: number;
   'peer-name': string;
@@ -627,6 +630,22 @@ export default class SubSectionDemo extends Component {
         </HdsRichTooltip>
       </SF.Item>
     </ShwFlex>
+
+    <ShwDivider @level={{2}} />
+
+    <ShwGrid @columns={{3}} @gap="2rem" as |SG|>
+      <SG.Item @label="External control with @forceState">
+        <CodeFragmentWithExternalControl />
+      </SG.Item>
+      <SG.Item
+        @label="External control with @forceState + @enableSoftEvents=true"
+      >
+        <CodeFragmentWithExternalControl @enableSoftEvents={{true}} />
+      </SG.Item>
+      <SG.Item @label="With @returnFocusTo">
+        <CodeFragmentWithReturnFocus />
+      </SG.Item>
+    </ShwGrid>
 
     <ShwDivider />
   </template>

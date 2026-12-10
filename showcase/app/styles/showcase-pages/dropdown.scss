@@ -26,6 +26,11 @@ body.page-components-dropdown {
     outline: 1px dotted var(--shw-color-gray-400);
   }
 
+  .shw-component-dropdown-return-focus-target:focus {
+    outline: 2px solid green;
+    outline-offset: 2px;
+  }
+
   .shw-component-dropdown-inheritance-container {
     min-width: 240px;
     min-height: 400px;

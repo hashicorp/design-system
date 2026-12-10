@@ -71,6 +71,11 @@ body.page-components-rich-tooltip {
     height: 480px;
   }
 
+  .shw-component-rich-tooltip-return-focus-target:focus {
+    outline: 2px solid green;
+    outline-offset: 2px;
+  }
+
   .shw-component-rich-tooltip-demo-tabs-panel {
     padding: 12px 0;
   }
