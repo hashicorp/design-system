@@ -894,7 +894,10 @@ module(
         </template>,
       );
 
-      // simulate mouse click: 1. press button 2. focus moves 3. release button 4. click 5. external control handler fires
+      // simulate mouse interaction:
+      // 1. press button 2. focus moves 3. release button + click events 4. button click handler 5. toggle event + onOpen/onClose
+
+      const externalToggle = find('#test-popover-primitive-external-toggle');
 
       // external open
       await triggerEvent(
@@ -902,11 +905,11 @@ module(
         'pointerdown',
       );
       await focus('#test-popover-primitive-external-toggle');
-      await triggerEvent(
-        '#test-popover-primitive-external-toggle',
-        'pointerup',
+      externalToggle?.dispatchEvent(
+        new PointerEvent('pointerup', { bubbles: true }),
       );
-      await triggerEvent('#test-popover-primitive-external-toggle', 'click');
+      externalToggle?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await settled();
       assert.strictEqual(context.forceState, 'open');
       assert.dom('#test-popover-primitive-content').isVisible();
 
@@ -921,17 +924,16 @@ module(
       assert.dom('#test-popover-primitive-content').isVisible();
 
       // external close
-      // make sure hidePopover is skipped in onFocusOut at this step
       await triggerEvent(
         '#test-popover-primitive-external-toggle',
         'pointerdown',
       );
       await focus('#test-popover-primitive-external-toggle');
-      await triggerEvent(
-        '#test-popover-primitive-external-toggle',
-        'pointerup',
+      externalToggle?.dispatchEvent(
+        new PointerEvent('pointerup', { bubbles: true }),
       );
-      await triggerEvent('#test-popover-primitive-external-toggle', 'click');
+      externalToggle?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await settled();
       assert.strictEqual(context.forceState, 'close');
       assert.dom('#test-popover-primitive-content').isNotVisible();
     });
@@ -976,6 +978,105 @@ module(
       assert.dom('#test-popover-primitive-content').isNotVisible();
     });
 
+    test('it closes when focus moves outside on a pointer press that is released inside the popover', async function (assert) {
+      await render(
+        <template>
+          <button id="test-popover-primitive-outside" type="button">
+            Outside
+          </button>
+          <HdsPopoverPrimitive @enableClickEvents={{true}} as |PP|>
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                id="test-popover-primitive-toggle"
+                type="button"
+                {{PP.setupPrimitiveToggle}}
+              >Toggle</button>
+              <div
+                id="test-popover-primitive-content"
+                {{PP.setupPrimitivePopover}}
+              >Content</div>
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      await click('#test-popover-primitive-toggle');
+      assert.dom('#test-popover-primitive-content').isVisible();
+
+      // press outside, then release inside the popover
+      await triggerEvent('#test-popover-primitive-outside', 'pointerdown');
+      await focus('#test-popover-primitive-outside');
+      await triggerEvent('#test-popover-primitive-content', 'pointerup');
+
+      assert.dom('#test-popover-primitive-content').isNotVisible();
+    });
+
+    test('it closes when focus moves outside on a pointer press that is cancelled', async function (assert) {
+      await render(
+        <template>
+          <button id="test-popover-primitive-outside" type="button">
+            Outside
+          </button>
+          <HdsPopoverPrimitive @enableClickEvents={{true}} as |PP|>
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                id="test-popover-primitive-toggle"
+                type="button"
+                {{PP.setupPrimitiveToggle}}
+              >Toggle</button>
+              <div
+                id="test-popover-primitive-content"
+                {{PP.setupPrimitivePopover}}
+              >Content</div>
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      await click('#test-popover-primitive-toggle');
+      assert.dom('#test-popover-primitive-content').isVisible();
+
+      // e.g. a native drag: the browser fires `pointercancel` instead of `pointerup`
+      await triggerEvent('#test-popover-primitive-outside', 'pointerdown');
+      await focus('#test-popover-primitive-outside');
+      await triggerEvent('#test-popover-primitive-outside', 'pointercancel');
+
+      assert.dom('#test-popover-primitive-content').isNotVisible();
+    });
+
+    test('it stays open when focus moves back inside before a pointer press ends', async function (assert) {
+      await render(
+        <template>
+          <button id="test-popover-primitive-outside" type="button">
+            Outside
+          </button>
+          <HdsPopoverPrimitive @enableClickEvents={{true}} as |PP|>
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                id="test-popover-primitive-toggle"
+                type="button"
+                {{PP.setupPrimitiveToggle}}
+              >Toggle</button>
+              <div
+                id="test-popover-primitive-content"
+                {{PP.setupPrimitivePopover}}
+              >Content</div>
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      await click('#test-popover-primitive-toggle');
+      assert.dom('#test-popover-primitive-content').isVisible();
+
+      await triggerEvent('#test-popover-primitive-outside', 'pointerdown');
+      await focus('#test-popover-primitive-outside');
+      await focus('#test-popover-primitive-toggle');
+      await triggerEvent('#test-popover-primitive-outside', 'pointerup');
+
+      assert.dom('#test-popover-primitive-content').isVisible();
+    });
+
     test('it renders open as auto when `@forceState` is initially open', async function (assert) {
       await render(
         <template>
@@ -1001,7 +1102,55 @@ module(
         .hasAttribute('popover', 'auto');
     });
 
-    test('it keeps the current state when `@forceState` changes to undefined', async function (assert) {
+    test('it updates the internal `isOpen` state when another auto popover with `@forceState` open hides it on render', async function (assert) {
+      await render(
+        <template>
+          <HdsPopoverPrimitive @forceState="open" as |PP|>
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                id="test-popover-primitive-toggle-1"
+                type="button"
+                {{PP.setupPrimitiveToggle}}
+              >Toggle 1</button>
+              <div
+                id="test-popover-primitive-content-1"
+                {{PP.setupPrimitivePopover}}
+              >Content 1</div>
+              <span id="test-popover-primitive-is-open-1">{{if
+                  PP.isOpen
+                  "open"
+                  "closed"
+                }}</span>
+            </div>
+          </HdsPopoverPrimitive>
+          <HdsPopoverPrimitive @forceState="open" as |PP|>
+            <div {{PP.setupPrimitiveContainer}}>
+              <button
+                id="test-popover-primitive-toggle-2"
+                type="button"
+                {{PP.setupPrimitiveToggle}}
+              >Toggle 2</button>
+              <div
+                id="test-popover-primitive-content-2"
+                {{PP.setupPrimitivePopover}}
+              >Content 2</div>
+              <span id="test-popover-primitive-is-open-2">{{if
+                  PP.isOpen
+                  "open"
+                  "closed"
+                }}</span>
+            </div>
+          </HdsPopoverPrimitive>
+        </template>,
+      );
+
+      assert.dom('#test-popover-primitive-content-1').isNotVisible();
+      assert.dom('#test-popover-primitive-is-open-1').hasText('closed');
+      assert.dom('#test-popover-primitive-content-2').isVisible();
+      assert.dom('#test-popover-primitive-is-open-2').hasText('open');
+    });
+
+    test('it keeps the current state when @forceState changes to undefined', async function (assert) {
       const context = new TrackedObject<{
         forceState: HdsPopoverPrimitiveForceStates | undefined;
       }>({ forceState: 'open' });

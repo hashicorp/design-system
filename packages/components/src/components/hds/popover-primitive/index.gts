@@ -84,8 +84,10 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
   private _isReturningFocus = false;
   private _isSwitchingMode = false;
   private _previousIsOpen?: boolean;
-  // target of the pointer currently pressed (if any), used to tell mouse/touch focus loss apart from keyboard focus loss
-  private _pointerDownTarget: EventTarget | null = null;
+  // true while a mouse/touch press is in progress, used to tell pointer focus loss apart from keyboard focus loss
+  private _isPointerDown = false;
+  // set when focus leaves container during pointer press, so close waits until the press ends
+  private _isCloseDeferred = false;
 
   constructor(owner: Owner, args: HdsPopoverPrimitiveSignature['Args']) {
     super(owner, args);
@@ -128,15 +130,16 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
       registerEvent(this._containerElement, ['focusout', this.onFocusOut]);
 
       // track pointer presses anywhere in the page, listener runs before focus moves
+      // listens for capture phase, so presses are counted even if the element stops propagation
       document.addEventListener(
         'pointerdown',
         this.onDocumentPointerDown,
         true
       );
-      document.addEventListener('pointerup', this.onDocumentPointerUp, true);
+      document.addEventListener('pointerup', this.onDocumentPointerEnd, true);
       document.addEventListener(
         'pointercancel',
-        this.onDocumentPointerUp,
+        this.onDocumentPointerEnd,
         true
       );
 
@@ -151,12 +154,12 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
         );
         document.removeEventListener(
           'pointerup',
-          this.onDocumentPointerUp,
+          this.onDocumentPointerEnd,
           true
         );
         document.removeEventListener(
           'pointercancel',
-          this.onDocumentPointerUp,
+          this.onDocumentPointerEnd,
           true
         );
       };
@@ -435,16 +438,16 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
       // set focus to another element before popover closes, so focus isnt lost
       const { returnFocusTo } = this.args;
       if (returnFocusTo && this._popoverElement) {
-        const initiator = document.getElementById(returnFocusTo);
+        const returnFocusTarget = document.getElementById(returnFocusTo);
 
         if (
-          initiator &&
+          returnFocusTarget &&
           this._popoverElement.contains(document.activeElement)
         ) {
           // browser will synchronously fire `focusout` when the focus moves to the new element
           // use isReturningFocus flag to suppress onFocusOut while this happens
           this._isReturningFocus = true;
-          initiator.focus();
+          returnFocusTarget.focus();
           this._isReturningFocus = false;
         }
       }
@@ -454,8 +457,10 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
   // fired just _after_ the "popover" is shown or hidden
   onTogglePopover = (event: ToggleEvent): void => {
     // the browser combines toggle events in the same task, so if open + close or close + open are called,
-    // just return bc there's no effective state change
+    // return bc there's no effective state change, but make sure _isOpen is in sync
     if (event.oldState === event.newState) {
+      this._isOpen = event.newState === 'open';
+
       // beforetoggle may have flagged a close, so reset it
       this._isClosing = false;
       return;
@@ -537,33 +542,47 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
         const { onFocusOut } = this.args;
         if (!event.relatedTarget && typeof onFocusOut === 'function') {
           onFocusOut();
-        } else if (!this._useLightDismiss()) {
-          this.hidePopover();
+          return;
         }
+
+        // when focus leaves container bc of a pointer press, wait until the press ends to close popover
+        // without this, onFocusOut runs during pointerdown, so hidePopover + onClose run BEFORE the external pressed element's click handler
+        // (e.g. onClose updates @forceState first, so an external toggle bound to @forceState sees closed and mistakenly reopens the popover)
+        if (this._isPointerDown) {
+          this._isCloseDeferred = true;
+          return;
+        }
+
+        this.hidePopover();
       }
     }
   };
 
-  onDocumentPointerDown = (event: PointerEvent): void => {
-    this._pointerDownTarget = event.target;
+  onDocumentPointerDown = (): void => {
+    this._isPointerDown = true;
   };
 
-  onDocumentPointerUp = (): void => {
-    this._pointerDownTarget = null;
-  };
+  // fired on pointerup or pointercancel
+  onDocumentPointerEnd = (): void => {
+    this._isPointerDown = false;
 
-  // if user closes a focused open popover by clicking an external control, onFocusOut runs first calling
-  // hidePopover + onClose before the external control's click handler runs, so the click handler sees
-  // the already closed state and ends up opening the popover
-  // checks when browser's "light dismiss" will close the popover, so we skip the hidePopover in onFocusOut
-  private _useLightDismiss(): boolean {
-    const target = this._pointerDownTarget;
-    return (
-      target instanceof Node &&
-      this._popoverElement?.popover === 'auto' &&
-      !this._containerElement?.contains(target)
-    );
-  }
+    if (!this._isCloseDeferred) {
+      return;
+    }
+    this._isCloseDeferred = false;
+
+    if (this._containerElement?.contains(document.activeElement)) {
+      return;
+    }
+
+    // if browser's light dismiss has already closed the auto popover, skip hidePopover
+    if (!this._popoverElement?.matches(':popover-open')) {
+      return;
+    }
+
+    // queue toggle event for next task, where onClose is called
+    this.hidePopover();
+  };
 
   <template>
     {{yield
