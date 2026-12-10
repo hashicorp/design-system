@@ -10,6 +10,7 @@ import { HdsPopoverPrimitive } from '@hashicorp/design-system-components/compone
 import type FastbootService from 'ember-cli-fastboot/services/fastboot';
 import type Owner from '@ember/owner';
 import { hash } from '@ember/helper';
+import { version as HDS_COMPONENTS_VERSION } from '@hashicorp/design-system-components/package.json';
 
 interface DocVersionSwitcherSignature {
   Args: Record<string, never>;
@@ -29,8 +30,7 @@ interface DocVersionsManifest {
 const POPOVER_ID = 'doc-version-switcher-popover';
 const POPOVER_TITLE_ID = 'doc-version-switcher-title';
 
-// Note: for now we use a static version, later we can understand if/how we can read the value directly from the `@hashicorp/design-system-components` package (dependency)
-const CURRENT_VERSION = '7.1.0';
+const CURRENT_VERSION = HDS_COMPONENTS_VERSION;
 
 // This format is defined in `.github/workflows/create-vercel-alias.yml`
 const ARCHIVED_HOSTNAME_REGEX = /^hds-website-\d+-\d+-\d+\.vercel\.app$/;
