@@ -12,6 +12,26 @@
   </a>
 </p>
 
+## 6.1.0
+
+**Minor changes**
+
+Added `migrations/6.0.0.json`, which lists the tokens renamed, added and removed in `6.0.0` and the renamed CSS helper classes. `MIGRATION-6.0.0.md` is now generated from it, so tools can read the same data the migration guide shows.
+
+
+<small class="doc-whats-new-changelog-metadata">[#4303](https://github.com/hashicorp/design-system/pull/4303)</small>
+
+<div class="doc-whats-new-changelog-separator"></div>
+
+**Patch changes**
+
+`Alert` - Fixed border color tokens to use correct Carbon theme values for g10, g90, and g100 themes
+
+
+<small class="doc-whats-new-changelog-metadata">[#4339](https://github.com/hashicorp/design-system/pull/4339)</small>
+
+<div class="doc-whats-new-changelog-separator"></div>
+
 ## 6.0.1
 
 **Patch changes**
@@ -248,14 +268,6 @@ Added color tokens for “Vault Secrets” product
 Added JSON output format for `marketing` target (and in the process refactored internal logic for tokens generation)
 
 <small class="doc-whats-new-changelog-metadata">[#1513](https://github.com/hashicorp/design-system/pull/1513) - Thanks [@dstaley](https://github.com/dstaley) for the contribution! 🙏 </small>
-
-## 1.6.0
-
-**Minor changes**
-
-Added design token for loading state icon on search input
-
-<small class="doc-whats-new-changelog-metadata">[#1452](https://github.com/hashicorp/design-system/pull/1452)</small>
 
 
 ---
