@@ -90,10 +90,11 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
   constructor(owner: Owner, args: HdsPopoverPrimitiveSignature['Args']) {
     super(owner, args);
     // prioritize forceState over isOpen
-    this._isOpen =
-      this._currentForceState !== undefined
-        ? this._currentForceState === 'open'
-        : (this.args.isOpen ?? false);
+    if (this._currentForceState !== undefined) {
+      this._isOpen = this._currentForceState === 'open';
+    } else {
+      this._isOpen = this.args.isOpen ?? false;
+    }
   }
 
   willDestroy(): void {
@@ -139,7 +140,7 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
         true
       );
 
-      // rerun whenever @forceState changes
+      // note: reading `@forceState` here (via `_syncForceState`) makes this modifier track it, so the modifier re-runs and re-syncs the popover state whenever `@forceState` changes
       this._syncForceState();
 
       return () => {
@@ -440,6 +441,8 @@ export default class HdsPopoverPrimitive extends Component<HdsPopoverPrimitiveSi
           initiator &&
           this._popoverElement.contains(document.activeElement)
         ) {
+          // browser will synchronously fire `focusout` when the focus moves to the new element
+          // use isReturningFocus flag to suppress onFocusOut while this happens
           this._isReturningFocus = true;
           initiator.focus();
           this._isReturningFocus = false;
