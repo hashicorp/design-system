@@ -6,12 +6,9 @@
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
 import { on } from '@ember/modifier';
-// eslint-disable-next-line ember/no-at-ember-render-modifiers
-import didInsert from '@ember/render-modifiers/modifiers/did-insert';
-// eslint-disable-next-line ember/no-at-ember-render-modifiers
-import didUpdate from '@ember/render-modifiers/modifiers/did-update';
-// eslint-disable-next-line ember/no-at-ember-render-modifiers
-import willDestroy from '@ember/render-modifiers/modifiers/will-destroy';
+import { modifier } from 'ember-modifier';
+
+import { deferAfterRender } from '../../../utils/hds-defer.ts';
 
 import HdsIcon from '../icon/index.gts';
 import type { HdsIconSignature } from '../icon/index.gts';
@@ -43,6 +40,7 @@ export interface HdsTabsTabSignature {
 
 export default class HdsTabsTab extends Component<HdsTabsTabSignature> {
   private _tabId = 'tab-' + guidFor(this);
+  private _hasSetUpSelectionSync = false;
 
   get nodeIndex(): number | undefined {
     return this.args.tabIds?.indexOf(this._tabId);
@@ -61,34 +59,51 @@ export default class HdsTabsTab extends Component<HdsTabsTabSignature> {
       : undefined;
   }
 
-  didInsertNode = (
-    element: HTMLButtonElement,
-    positional: [boolean?]
-  ): void => {
-    const { didInsertNode } = this.args;
+  private _registerTab = modifier((element: HTMLButtonElement) => {
+    // deferred so the parent updates its tracked state (and `@isSelected` is read) outside of rendering
+    deferAfterRender((): void => {
+      const { didInsertNode } = this.args;
 
-    const isSelected = positional[0];
+      if (typeof didInsertNode === 'function') {
+        didInsertNode(element, this.args.isSelected);
+      }
+    }, this);
 
-    if (typeof didInsertNode === 'function') {
-      didInsertNode(element, isSelected);
+    return () => {
+      const { willDestroyNode } = this.args;
+
+      if (typeof willDestroyNode === 'function') {
+        willDestroyNode(element);
+      }
+    };
+  });
+
+  private _syncSelection = modifier(
+    (
+      _element: HTMLButtonElement,
+      positional: [count: string | undefined, isSelected: boolean | undefined]
+    ) => {
+      // the arguments are only read so that the modifier runs again when they change
+      positional.forEach(() => {});
+
+      // the initial selection is reported when the tab is registered
+      if (!this._hasSetUpSelectionSync) {
+        this._hasSetUpSelectionSync = true;
+        return;
+      }
+
+      deferAfterRender((): void => {
+        const { didUpdateNode } = this.args;
+
+        if (
+          typeof didUpdateNode === 'function' &&
+          this.nodeIndex !== undefined
+        ) {
+          didUpdateNode(this.nodeIndex, this.args.isSelected);
+        }
+      }, this);
     }
-  };
-
-  didUpdateNode = (): void => {
-    const { didUpdateNode } = this.args;
-
-    if (typeof didUpdateNode === 'function' && this.nodeIndex !== undefined) {
-      didUpdateNode(this.nodeIndex, this.args.isSelected);
-    }
-  };
-
-  willDestroyNode = (element: HTMLButtonElement): void => {
-    const { willDestroyNode } = this.args;
-
-    if (typeof willDestroyNode === 'function') {
-      willDestroyNode(element);
-    }
-  };
+  );
 
   onClick = (event: MouseEvent): false | undefined => {
     const { onClick } = this.args;
@@ -129,9 +144,8 @@ export default class HdsTabsTab extends Component<HdsTabsTabSignature> {
         aria-controls={{this.coupledPanelId}}
         aria-selected={{if this.isSelected "true" "false"}}
         tabindex={{unless this.isSelected "-1"}}
-        {{didInsert this.didInsertNode @isSelected}}
-        {{didUpdate this.didUpdateNode @count @isSelected}}
-        {{willDestroy this.willDestroyNode}}
+        {{this._registerTab}}
+        {{this._syncSelection @count @isSelected}}
         {{on "click" this.onClick}}
         {{on "keyup" this.onKeyUp}}
       >
