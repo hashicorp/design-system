@@ -5,7 +5,7 @@
 
 import { module, test } from 'qunit';
 import { setupTest } from 'ember-qunit';
-import { waitUntil } from '@ember/test-helpers';
+import { waitUntil, type TestContext } from '@ember/test-helpers';
 import sinon from 'sinon';
 import { ROOT_ID } from '@hashicorp/design-system-components/services/hds-icon-registry';
 
@@ -245,6 +245,165 @@ module('Unit | Service | hds-icon-registry', function (hooks) {
     }
   });
 
+  test('it marks an icon as loaded when its symbol was injected before the flush', async function (assert) {
+    const root = ensureRoot();
+    const definition = makeDefinition({ name: 'award' as IconName });
+    const symbolId = makeSymbolIdFromDefinition(definition);
+
+    const rafCallbacks: FrameRequestCallback[] = [];
+    sinon
+      .stub(window, 'requestAnimationFrame')
+      .callsFake((callback: FrameRequestCallback) => {
+        rafCallbacks.push(callback);
+        return 1;
+      });
+
+    stubResolveLoader(service, () => {
+      return () =>
+        Promise.resolve({ default: `<symbol id="${symbolId}"></symbol>` });
+    });
+
+    service.requestLoad(definition);
+
+    await waitUntil(() => rafCallbacks.length === 1);
+
+    // another copy of the registry (eg. an engine's) injects the same symbol first
+    const symbol = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'symbol',
+    );
+    symbol.id = symbolId;
+    root.appendChild(symbol);
+
+    rafCallbacks[0]?.(0);
+
+    assert.strictEqual(
+      service.getSymbolId(definition),
+      symbolId,
+      'resolves to the symbol that is already in the document',
+    );
+    assert.strictEqual(
+      document.querySelectorAll(`#${symbolId}`).length,
+      1,
+      'does not inject the symbol a second time',
+    );
+  });
+
+  test('it injects only the missing symbols when a flush mixes existing and new ones', async function (assert) {
+    const root = ensureRoot();
+    const existingDefinition = makeDefinition({ name: 'award' as IconName });
+    const existingSymbolId = makeSymbolIdFromDefinition(existingDefinition);
+    const newDefinition = makeDefinition({ name: 'bank-vault' as IconName });
+    const newSymbolId = makeSymbolIdFromDefinition(newDefinition);
+
+    const rafCallbacks: FrameRequestCallback[] = [];
+    sinon
+      .stub(window, 'requestAnimationFrame')
+      .callsFake((callback: FrameRequestCallback) => {
+        rafCallbacks.push(callback);
+        return 1;
+      });
+
+    stubResolveLoader(service, (definition: HdsIconDefinition) => {
+      return () =>
+        Promise.resolve({
+          default: `<symbol id="${makeSymbolIdFromDefinition(definition)}"></symbol>`,
+        });
+    });
+
+    service.requestLoad(existingDefinition);
+    service.requestLoad(newDefinition);
+
+    await waitUntil(() => rafCallbacks.length === 1);
+
+    const existingSymbol = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'symbol',
+    );
+    existingSymbol.id = existingSymbolId;
+    root.appendChild(existingSymbol);
+
+    rafCallbacks[0]?.(0);
+
+    assert.strictEqual(
+      service.getSymbolId(existingDefinition),
+      existingSymbolId,
+      'resolves the icon whose symbol already exists',
+    );
+    assert.strictEqual(
+      service.getSymbolId(newDefinition),
+      newSymbolId,
+      'resolves the icon injected by the flush',
+    );
+    assert.strictEqual(
+      root.querySelector(`#${existingSymbolId}`),
+      existingSymbol,
+      'keeps the existing symbol instead of replacing it',
+    );
+    assert.strictEqual(
+      root.children.length,
+      2,
+      'injects only the missing symbol',
+    );
+  });
+
+  test.each(
+    'it resolves an icon in two registries that flush the same symbol',
+    {
+      'this registry flushes first': [0, 1],
+      'the other registry flushes first': [1, 0],
+    },
+    async function (this: TestContext, assert, flushOrder: number[]) {
+      this.owner.register(
+        'service:hds-icon-registry-engine',
+        HdsIconRegistryService,
+      );
+      const otherService = this.owner.lookup(
+        'service:hds-icon-registry-engine',
+      ) as HdsIconRegistryService;
+      const definition = makeDefinition({ name: 'award' as IconName });
+      const symbolId = makeSymbolIdFromDefinition(definition);
+
+      const rafCallbacks: FrameRequestCallback[] = [];
+      sinon
+        .stub(window, 'requestAnimationFrame')
+        .callsFake((callback: FrameRequestCallback) => {
+          rafCallbacks.push(callback);
+          return 1;
+        });
+
+      const getLoader = () => () =>
+        Promise.resolve({ default: `<symbol id="${symbolId}"></symbol>` });
+      stubResolveLoader(service, getLoader);
+      stubResolveLoader(otherService, getLoader);
+
+      service.requestLoad(definition);
+      otherService.requestLoad(definition);
+
+      await waitUntil(() => rafCallbacks.length === 2);
+
+      for (const index of flushOrder) {
+        rafCallbacks[index]?.(0);
+      }
+
+      assert.strictEqual(
+        service.getSymbolId(definition),
+        symbolId,
+        'resolves in this registry',
+      );
+      assert.strictEqual(
+        otherService.getSymbolId(definition),
+        symbolId,
+        'resolves in the other registry',
+      );
+      assert.strictEqual(
+        document.querySelectorAll(`#${symbolId}`).length,
+        1,
+        'injects the symbol once',
+      );
+    },
+  );
+
   test('it enforces max concurrent loads and drains queued work', async function (assert) {
     const total = 40;
     const definitions = Array.from({ length: total }, (_, index) => {
@@ -335,6 +494,81 @@ module('Unit | Service | hds-icon-registry', function (hooks) {
     assert.ok(
       loader.calledOnce,
       'failed key is not re-queued once entry exists in the registry',
+    );
+  });
+
+  test('it marks a failed load as loaded when its symbol is already in the document', async function (assert) {
+    const root = ensureRoot();
+    const definition = makeDefinition({ name: 'award' as IconName });
+    const symbolId = makeSymbolIdFromDefinition(definition);
+
+    let rejectLoad: ((reason: Error) => void) | undefined;
+    const loader = sinon.stub().returns(
+      new Promise<{ default: string }>((_, reject) => {
+        rejectLoad = reject;
+      }),
+    );
+
+    stubResolveLoader(service, () => loader as HdsIconLoader);
+
+    service.requestLoad(definition);
+
+    await waitUntil(() => loader.calledOnce);
+
+    // another registry instance injects the symbol while this load is in flight
+    const symbol = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'symbol',
+    );
+    symbol.id = symbolId;
+    root.appendChild(symbol);
+
+    rejectLoad?.(new Error('load failed'));
+
+    await waitUntil(() => service.getSymbolId(definition) !== null);
+
+    assert.strictEqual(
+      service.getSymbolId(definition),
+      symbolId,
+      'resolves to the symbol that is already in the document',
+    );
+  });
+
+  test('it resolves a failed icon once another registry injects its symbol', async function (this: TestContext, assert) {
+    this.owner.register(
+      'service:hds-icon-registry-engine',
+      HdsIconRegistryService,
+    );
+    const otherService = this.owner.lookup(
+      'service:hds-icon-registry-engine',
+    ) as HdsIconRegistryService;
+    const definition = makeDefinition({ name: 'award' as IconName });
+    const symbolId = makeSymbolIdFromDefinition(definition);
+    const failingLoader = sinon.stub().rejects(new Error('load failed'));
+
+    stubResolveLoader(service, () => failingLoader as HdsIconLoader);
+    stubResolveLoader(otherService, () => {
+      return () =>
+        Promise.resolve({ default: `<symbol id="${symbolId}"></symbol>` });
+    });
+
+    service.requestLoad(definition);
+
+    await waitUntil(() => failingLoader.calledOnce);
+
+    otherService.requestLoad(definition);
+
+    await waitUntil(() => otherService.getSymbolId(definition) === symbolId);
+
+    assert.strictEqual(
+      service.getSymbolId(definition),
+      symbolId,
+      'resolves once the other registry injects the symbol',
+    );
+    assert.strictEqual(
+      document.querySelectorAll(`#${symbolId}`).length,
+      1,
+      'injects the symbol once',
     );
   });
 
