@@ -7,6 +7,12 @@ import { buildWaiter } from '@ember/test-waiters';
 
 export const BORDER_WIDTH = 1;
 
+export const TABLE_HEIGHT_PROPERTY = '--hds-var-advanced-table-height';
+
+export function setTableHeightProperty(element: HTMLElement) {
+  element.style.setProperty(TABLE_HEIGHT_PROPERTY, `${element.offsetHeight}px`);
+}
+
 const waiter = buildWaiter('raf-waiter');
 
 // a utility that wraps requestAnimationFrame and integrates with Ember's test waiters
