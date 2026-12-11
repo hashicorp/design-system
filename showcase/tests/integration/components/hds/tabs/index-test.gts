@@ -271,6 +271,52 @@ module('Integration | Component | hds/tabs/index', function (hooks) {
     assert.dom('[data-test="panel-3"]').hasAttribute('aria-labelledby', tabId);
   });
 
+  test('it should unregister a tab and its panel when they are removed', async function (assert) {
+    const rightArrowKey = 39;
+    const context = new TrackedObject({ hasThirdTab: true });
+
+    await render(
+      <template>
+        <HdsTabs id="test-tabs" as |T|>
+          <T.Tab data-test="tab-1">One</T.Tab>
+          <T.Tab data-test="tab-2">Two</T.Tab>
+          {{#if context.hasThirdTab}}
+            <T.Tab data-test="tab-3">Three</T.Tab>
+          {{/if}}
+          <T.Panel data-test="panel-1">Content 1</T.Panel>
+          <T.Panel data-test="panel-2">Content 2</T.Panel>
+          {{#if context.hasThirdTab}}
+            <T.Panel data-test="panel-3">Content 3</T.Panel>
+          {{/if}}
+        </HdsTabs>
+      </template>,
+    );
+
+    assert.dom('.hds-tabs__tab').exists({ count: 3 });
+
+    context.hasThirdTab = false;
+    await settled();
+
+    assert.dom('.hds-tabs__tab').exists({ count: 2 });
+    assert.dom('.hds-tabs__panel').exists({ count: 2 });
+
+    const panelId = find('[data-test="panel-2"]')?.id ?? '';
+    const tabId = find('[data-test="tab-2"] .hds-tabs__tab-button')?.id ?? '';
+    assert
+      .dom('[data-test="tab-2"] .hds-tabs__tab-button')
+      .hasAttribute('aria-controls', panelId);
+    assert.dom('[data-test="panel-2"]').hasAttribute('aria-labelledby', tabId);
+
+    // the keyboard navigation wraps around the remaining tabs only
+    await focus('[data-test="tab-2"] .hds-tabs__tab-button');
+    await triggerKeyEvent(
+      '[data-test="tab-2"] .hds-tabs__tab-button',
+      'keyup',
+      rightArrowKey,
+    );
+    assert.dom('[data-test="tab-1"] .hds-tabs__tab-button').isFocused();
+  });
+
   test('it should dynamically select the specified tab when @selectedIndex changes', async function (assert) {
     const context = new TrackedObject({
       selectedTabIndex: 1,
@@ -579,6 +625,37 @@ module('Integration | Component | hds/tabs/index', function (hooks) {
     await settled();
     tablistStyle = tablist.style;
     assertCssVarsCloseTo(assert, tablistStyle, [0, 112]); // --indicator-left-pos: 0px; --indicator-width: 112px;
+  });
+
+  test('tab indicator should be positioned when @isParentVisible changes', async function (assert) {
+    const context = new TrackedObject({ isParentVisible: false });
+
+    await render(
+      <template>
+        <div hidden={{if context.isParentVisible false true}}>
+          <HdsTabs
+            id="test-tabs"
+            @isParentVisible={{context.isParentVisible}}
+            as |T|
+          >
+            <T.Tab data-test="tab-1">One</T.Tab>
+            <T.Tab data-test="tab-2">Two</T.Tab>
+            <T.Panel data-test="panel-1">Content 1</T.Panel>
+            <T.Panel data-test="panel-2">Content 2</T.Panel>
+          </HdsTabs>
+        </div>
+      </template>,
+    );
+
+    const tablist = find('.hds-tabs__tablist') as HTMLElement;
+
+    // the indicator can't be measured while the parent is hidden
+    assert.strictEqual(tablist.style.getPropertyValue('--indicator-width'), '');
+
+    context.isParentVisible = true;
+    await settled();
+
+    assertCssVarsCloseTo(assert, tablist.style, [0, 51]); // --indicator-left-pos: 0px; --indicator-width: 51px;
   });
 
   test('tab indicator should not move when focus is shifted to another tab', async function (assert) {
