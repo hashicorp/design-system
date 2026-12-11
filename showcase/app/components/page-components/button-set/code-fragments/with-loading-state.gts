@@ -11,9 +11,19 @@ import {
   HdsButton,
 } from '@hashicorp/design-system-components/components';
 
-export default class CodeFragmentWithLoadingState extends Component {
+interface CodeFragmentWithLoadingStateSignature {
+  Args: {
+    hasFullWidthButtons?: boolean;
+  };
+}
+
+export default class CodeFragmentWithLoadingState extends Component<CodeFragmentWithLoadingStateSignature> {
   @tracked isLoading = false;
   timer: ReturnType<typeof setTimeout> | undefined;
+
+  get hasFullWidthButtons() {
+    return this.args.hasFullWidthButtons ?? true;
+  }
 
   toggleIsLoading = () => {
     this.isLoading = !this.isLoading;
@@ -32,12 +42,12 @@ export default class CodeFragmentWithLoadingState extends Component {
       <HdsButton
         @text={{if this.isLoading "Loading" "Save"}}
         @icon={{if this.isLoading "loading"}}
-        @isFullWidth={{true}}
+        @isFullWidth={{this.hasFullWidthButtons}}
         {{on "click" this.toggleIsLoading}}
       />
       <HdsButton
         @text="Cancel"
-        @isFullWidth={{true}}
+        @isFullWidth={{this.hasFullWidthButtons}}
         @color="secondary"
         @href="#"
       />
