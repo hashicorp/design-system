@@ -84,6 +84,30 @@ module('Integration | Component | hds/code-editor/index', function (hooks) {
       .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
       .hasAttribute('aria-labelledby', 'test-title');
   });
+  test('it removes the title ID from aria-labelledby when the title is removed', async function (assert) {
+    const context = new TrackedObject({ showTitle: true });
+
+    await render(
+      <template>
+        <HdsCodeEditor as |CE|>
+          {{#if context.showTitle}}
+            <CE.Title id="test-title">Test Title</CE.Title>
+          {{/if}}
+        </HdsCodeEditor>
+      </template>,
+    );
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .hasAttribute('aria-labelledby', 'test-title');
+
+    context.showTitle = false;
+    await settled();
+
+    assert.dom('#test-title').doesNotExist();
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .doesNotHaveAttribute('aria-labelledby');
+  });
 
   // description
   test('it should render the component with a description', async function (assert) {
@@ -115,6 +139,32 @@ module('Integration | Component | hds/code-editor/index', function (hooks) {
     assert
       .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
       .hasAttribute('aria-describedby', 'test-description');
+  });
+  test('it removes the description ID from aria-describedby when the description is removed', async function (assert) {
+    const context = new TrackedObject({ showDescription: true });
+
+    await render(
+      <template>
+        <HdsCodeEditor @ariaLabel="code editor" as |CE|>
+          {{#if context.showDescription}}
+            <CE.Description id="test-description">
+              Test Description
+            </CE.Description>
+          {{/if}}
+        </HdsCodeEditor>
+      </template>,
+    );
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .hasAttribute('aria-describedby', 'test-description');
+
+    context.showDescription = false;
+    await settled();
+
+    assert.dom('#test-description').doesNotExist();
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .doesNotHaveAttribute('aria-describedby');
   });
 
   // yielded block content
