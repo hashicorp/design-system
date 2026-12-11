@@ -69,7 +69,7 @@ export default class HdsDisclosurePrimitive extends Component<HdsDisclosurePrimi
     }
   };
 
-  // a change of `@isOpen` gives the control back to the argument, even if the state was changed internally since
+  // a change of `@isOpen` gives the control back to the argument, even after an internal toggle
   private _syncStateWithArgs = modifier(
     (_element: HTMLDivElement, [isOpen]: [boolean | undefined]) => {
       // only changes are synchronized, the initial state is set when the component is created
