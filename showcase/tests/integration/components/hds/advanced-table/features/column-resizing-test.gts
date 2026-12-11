@@ -11,6 +11,7 @@ import {
   findAll,
   focus,
   render,
+  rerender,
   settled,
   triggerEvent,
   triggerKeyEvent,
@@ -979,6 +980,92 @@ module('Integration | Component | hds/advanced-table/index', function (hooks) {
         columnWidth('#kbd-table', 1) > startFirst,
         'the resized column actually grew',
       );
+    });
+
+    test('the resize handles fit the table as soon as a resize makes it shorter', async function (assert) {
+      const columns: HdsAdvancedTableColumn[] = [
+        {
+          key: 'col1',
+          label: 'Col 1',
+          width: '80px',
+          minWidth: '60px',
+          maxWidth: '600px',
+        },
+        { key: 'col2', label: 'Col 2' },
+        { key: 'col3', label: 'Col 3' },
+      ];
+      const model = [
+        {
+          id: '1',
+          col1: 'A long description that wraps over several lines',
+          col2: 'B',
+          col3: 'C',
+        },
+      ];
+
+      await render(
+        <template>
+          <div {{style width="1000px"}}>
+            <HdsAdvancedTable
+              @model={{model}}
+              @columns={{columns}}
+              @hasResizableColumns={{true}}
+              id="shrinking-table"
+            >
+              <:body as |B|>
+                <B.Tr>
+                  <B.Td>{{get B.data "col1"}}</B.Td>
+                  <B.Td>{{get B.data "col2"}}</B.Td>
+                  <B.Td>{{get B.data "col3"}}</B.Td>
+                </B.Tr>
+              </:body>
+            </HdsAdvancedTable></div>
+        </template>,
+      );
+
+      await waitForInitialTableLayout('#shrinking-table');
+
+      const table = findOrThrow('#shrinking-table .hds-advanced-table');
+      const handle = findOrThrow(
+        '#shrinking-table .hds-advanced-table__th-resize-handle',
+      );
+      const initialHeight = table.offsetHeight;
+
+      // dispatched directly so the check runs after render but before the next animation frame
+      handle.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          clientX: POINTER_DRAG_START_X,
+          button: 0,
+          bubbles: true,
+        }),
+      );
+      window.dispatchEvent(
+        new PointerEvent('pointermove', {
+          clientX: POINTER_DRAG_START_X + 400,
+          buttons: 1,
+        }),
+      );
+
+      // the drag applies the new width in the next animation frame
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await rerender();
+
+      assert.ok(
+        table.offsetHeight < initialHeight,
+        `the resize made the table shorter (${initialHeight}px to ${table.offsetHeight}px)`,
+      );
+      assert.ok(
+        handle.getBoundingClientRect().bottom <=
+          table.getBoundingClientRect().bottom,
+        'the resize handle does not extend past the table',
+      );
+      assert.ok(
+        table.scrollHeight <= table.clientHeight,
+        `the table does not overflow vertically (scrollHeight ${table.scrollHeight}, clientHeight ${table.clientHeight})`,
+      );
+
+      window.dispatchEvent(new PointerEvent('pointerup', { button: 0 }));
+      await settled();
     });
 
     test('the resize handle exposes accurate aria values after a resize', async function (assert) {
