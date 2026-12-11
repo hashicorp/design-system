@@ -39,6 +39,8 @@ const dateIsValid = (date?: Date | string): date is Date =>
 export default class HdsTime extends Component<HdsTimeSignature> {
   @service declare readonly hdsTime: TimeService;
 
+  private _registeredDates = new WeakMap<HTMLTimeElement, Date>();
+
   get date(): Date | undefined {
     const { date } = this.args;
 
@@ -132,18 +134,21 @@ export default class HdsTime extends Component<HdsTimeSignature> {
     return this.args.isOpen ?? false;
   }
 
-  didInsertNode = (): void => {
+  didInsertNode = (element: HTMLTimeElement): void => {
     const date = this.date;
 
     if (dateIsValid(date)) {
+      this._registeredDates.set(element, date);
       this.hdsTime.register(date);
     }
   };
 
-  willDestroyNode = (): void => {
-    const date = this.date;
+  willDestroyNode = (element: HTMLTimeElement): void => {
+    // unregister the instance registered for this element, `this.date` can be a new instance (or a different date) by now
+    const date = this._registeredDates.get(element);
 
-    if (dateIsValid(date)) {
+    if (date !== undefined) {
+      this._registeredDates.delete(element);
       this.hdsTime.unregister(date);
     }
   };

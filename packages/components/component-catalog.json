@@ -3621,7 +3621,7 @@
         },
         {
           "name": "didInsert",
-          "type": "() => void",
+          "type": "(element: HTMLOListElement) => void",
           "required": false
         },
         {
@@ -13094,12 +13094,12 @@
         },
         {
           "name": "register",
-          "type": "() => void",
+          "type": "(element: HTMLTimeElement) => void",
           "required": true
         },
         {
           "name": "unregister",
-          "type": "() => void",
+          "type": "(element: HTMLTimeElement) => void",
           "required": true
         }
       ],
