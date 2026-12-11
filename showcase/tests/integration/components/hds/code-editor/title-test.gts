@@ -4,7 +4,7 @@
  */
 
 import { module, test } from 'qunit';
-import { render } from '@ember/test-helpers';
+import { find, render } from '@ember/test-helpers';
 import sinon from 'sinon';
 
 import { HdsCodeEditorTitle } from '@hashicorp/design-system-components/components';
@@ -61,5 +61,9 @@ module('Integration | Component | hds/code-editor/title', function (hooks) {
     );
 
     assert.true(onInsert.calledOnce);
+    assert.strictEqual(
+      onInsert.firstCall.args[0],
+      find('.hds-code-editor__title'),
+    );
   });
 });

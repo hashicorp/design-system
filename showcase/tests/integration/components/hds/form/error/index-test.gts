@@ -119,4 +119,21 @@ module('Integration | Component | hds/form/error/index', function (hooks) {
     assert.true(onRemove.calledOnce);
     assert.strictEqual(onRemove.firstCall.args[0], element);
   });
+
+  test('it does not throw when it is removed without the @onInsert and @onRemove callbacks', async function (assert) {
+    const state = new TrackedObject({ isVisible: true });
+
+    await render(
+      <template>
+        {{#if state.isVisible}}
+          <HdsFormError id="test-form-error">This is the error</HdsFormError>
+        {{/if}}
+      </template>,
+    );
+
+    state.isVisible = false;
+    await settled();
+
+    assert.dom('#test-form-error').doesNotExist();
+  });
 });
