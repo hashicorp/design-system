@@ -41,7 +41,7 @@ export default class HdsAppSideNavList extends Component<HdsAppSideNavListSignat
   }
 
   didInsertTitle = (titleId: string): void => {
-    // deferred so the title's modifier doesn't consume `_titleIds`, which it would then update and re-run in a loop
+    // deferred so the title's modifier doesn't read and update `_titleIds` in the same computation
     deferAfterRender((): void => {
       this._titleIds = [...this._titleIds, titleId];
     }, this);
