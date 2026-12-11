@@ -218,7 +218,7 @@ module('Integration | Component | hds/form/field/index', function (hooks) {
       .hasAttribute('id', `error-${controlId}`);
   });
 
-  test('it updates the `aria-describedby` relations when the error is added or removed', async function (assert) {
+  test('it updates the `aria-describedby` relations when the error is added, removed and added again', async function (assert) {
     const state = new TrackedObject({ hasError: false });
 
     await render(
@@ -257,6 +257,16 @@ module('Integration | Component | hds/form/field/index', function (hooks) {
     assert
       .dom('.hds-form-field__control pre')
       .hasAttribute('aria-describedby', 'helper-text-my-custom-id');
+
+    state.hasError = true;
+    await settled();
+
+    assert
+      .dom('.hds-form-field__control pre')
+      .hasAttribute(
+        'aria-describedby',
+        'helper-text-my-custom-id error-my-custom-id',
+      );
   });
 
   // REQUIRED AND OPTIONAL
