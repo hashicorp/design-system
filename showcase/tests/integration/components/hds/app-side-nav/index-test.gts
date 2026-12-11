@@ -102,6 +102,21 @@ module('Integration | Component | hds/app-side-nav/index', function (hooks) {
     assert.dom('#test-app-side-nav').hasClass('hds-app-side-nav--is-desktop');
   });
 
+  test('it renders the default desktop layout when matchMedia is unavailable', async function (assert) {
+    Object.defineProperty(window, 'matchMedia', {
+      value: undefined,
+      configurable: true,
+      writable: true,
+    });
+
+    await render(<template><HdsAppSideNav id="test-app-side-nav" /></template>);
+
+    assert.dom('#test-app-side-nav').hasClass('hds-app-side-nav--is-desktop');
+    assert
+      .dom('#test-app-side-nav')
+      .hasClass('hds-app-side-nav--is-not-minimized');
+  });
+
   test('it is "responsive" by default', async function (assert) {
     await render(<template><HdsAppSideNav id="test-app-side-nav" /></template>);
     assert

@@ -1,5 +1,6 @@
 import Component from '@glimmer/component';
 import { service } from '@ember/service';
+import { atobPolyfill as atob, btoaPolyfill as btoa } from 'js-base64';
 
 import USER_DATA from 'website/mocks/user-data';
 

@@ -53,7 +53,7 @@ export default class HdsAppHeader extends Component<HdsAppHeaderSignature> {
   @tracked private _isOpen = false;
   @tracked private _isDesktop = true;
   @tracked private _hasOverflowContent = false;
-  private _desktopMQ: MediaQueryList;
+  private _desktopMQ?: MediaQueryList;
   hasA11yRefocus = this.args.hasA11yRefocus ?? true;
   a11yRefocusSkipTo = '#' + (this.args.a11yRefocusSkipTo ?? 'hds-main');
 
@@ -65,6 +65,10 @@ export default class HdsAppHeader extends Component<HdsAppHeaderSignature> {
 
   constructor(owner: Owner, args: Record<string, never>) {
     super(owner, args);
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+
     this._desktopMQ = window.matchMedia(`(min-width: ${this._desktopMQVal})`);
     this.addEventListeners();
     registerDestructor(this, (): void => {
@@ -73,30 +77,30 @@ export default class HdsAppHeader extends Component<HdsAppHeaderSignature> {
   }
 
   addEventListeners(): void {
-    document.addEventListener('keydown', this.escapePress, true);
-    this._desktopMQ.addEventListener(
-      'change',
+    const desktopMQ = this._desktopMQ;
+    if (!desktopMQ) {
+      return;
+    }
 
-      this.updateDesktopVariable,
-      true
-    );
+    document.addEventListener('keydown', this.escapePress, true);
+    desktopMQ.addEventListener('change', this.updateDesktopVariable, true);
 
     // set initial state based on viewport using a "synthetic" event
     const syntheticEvent = new MediaQueryListEvent('change', {
-      matches: this._desktopMQ.matches,
-      media: this._desktopMQ.media,
+      matches: desktopMQ.matches,
+      media: desktopMQ.media,
     });
     this.updateDesktopVariable(syntheticEvent);
   }
 
   removeEventListeners(): void {
-    document.removeEventListener('keydown', this.escapePress, true);
-    this._desktopMQ.removeEventListener(
-      'change',
+    const desktopMQ = this._desktopMQ;
+    if (!desktopMQ) {
+      return;
+    }
 
-      this.updateDesktopVariable,
-      true
-    );
+    document.removeEventListener('keydown', this.escapePress, true);
+    desktopMQ.removeEventListener('change', this.updateDesktopVariable, true);
   }
 
   // In mobile view when the menu is open, trap focus within the AppHeader

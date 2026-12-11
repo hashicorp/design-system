@@ -28,6 +28,26 @@ module('Integration | Component | hds/app-side-nav/portal', function (hooks) {
       .hasClass('hds-app-side-nav__content');
   });
 
+  test('it renders when matchMedia is unavailable', async function (assert) {
+    const originalMatchMedia = window.matchMedia;
+    Object.defineProperty(window, 'matchMedia', {
+      value: undefined,
+      configurable: true,
+      writable: true,
+    });
+
+    try {
+      await render(
+        <template>
+          <HdsAppSideNavPortalTarget id="test-app-side-nav-portal-target" />
+        </template>,
+      );
+      assert.dom('#test-app-side-nav-portal-target').exists();
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
   // CONTENT
 
   test('it renders the content provided via portal', async function (assert) {
