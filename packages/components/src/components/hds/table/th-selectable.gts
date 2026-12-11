@@ -96,16 +96,10 @@ export default class HdsTableThSelectable extends Component<HdsTableThSelectable
   private _manageCheckbox = modifier(
     (checkbox: HdsFormCheckboxBaseSignature['Element']) => {
       const { didInsert, willDestroy } = this.args;
-
-      if (
-        typeof didInsert !== 'function' &&
-        typeof willDestroy !== 'function'
-      ) {
-        return;
-      }
-
+      const hasCallbacks =
+        typeof didInsert === 'function' || typeof willDestroy === 'function';
       // read only when a callback needs it, `Table::Tr` asserts when the key is missing
-      const { selectionKey } = this.args;
+      const selectionKey = hasCallbacks ? this.args.selectionKey : undefined;
 
       if (typeof didInsert === 'function') {
         didInsert(checkbox, selectionKey);

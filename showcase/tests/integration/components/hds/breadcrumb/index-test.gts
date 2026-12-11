@@ -4,7 +4,7 @@
  */
 
 import { module, test } from 'qunit';
-import { find, render } from '@ember/test-helpers';
+import { find, render, settled } from '@ember/test-helpers';
 import { TrackedObject } from 'tracked-built-ins';
 
 import { HdsBreadcrumb } from '@hashicorp/design-system-components/components';
@@ -69,6 +69,26 @@ module('Integration | Component | hds/breadcrumb/index', function (hooks) {
       elements[0],
       find('#test-breadcrumb .hds-breadcrumb__list'),
     );
+  });
+
+  test('it should not call @didInsert again when the @didInsert argument changes', async function (assert) {
+    const calls: string[] = [];
+    const firstCallback = () => calls.push('first');
+    const secondCallback = () => calls.push('second');
+    const state = new TrackedObject({ didInsert: firstCallback });
+
+    await render(
+      <template>
+        <HdsBreadcrumb id="test-breadcrumb" @didInsert={{state.didInsert}} />
+      </template>,
+    );
+
+    assert.deepEqual(calls, ['first']);
+
+    state.didInsert = secondCallback;
+    await settled();
+
+    assert.deepEqual(calls, ['first']);
   });
 
   // A11Y

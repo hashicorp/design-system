@@ -6,6 +6,7 @@
 import { module, test } from 'qunit';
 import { render, settled } from '@ember/test-helpers';
 import { TrackedObject } from 'tracked-built-ins';
+import sinon from 'sinon';
 
 import HdsTimeService, {
   HdsDisplayKeyValues,
@@ -556,5 +557,60 @@ module('Integration | Component | hds/time/index', function (hooks) {
     await settled();
 
     assert.strictEqual(hdsTime.listeners.size, 0);
+  });
+
+  test('it unregisters its date when it switches between rendering with and without a tooltip', async function (assert) {
+    const hdsTime = this.owner.lookup('service:hds-time') as HdsTimeService;
+    const state = new TrackedObject({ hasTooltip: true, isVisible: true });
+
+    await render(
+      <template>
+        {{#if state.isVisible}}
+          <HdsTime
+            @date="05 September 2018 14:48"
+            @hasTooltip={{state.hasTooltip}}
+          />
+        {{/if}}
+      </template>,
+    );
+
+    assert.strictEqual(hdsTime.listeners.size, 1);
+
+    state.hasTooltip = false;
+    await settled();
+
+    assert.strictEqual(hdsTime.listeners.size, 1);
+
+    state.isVisible = false;
+    await settled();
+
+    assert.strictEqual(hdsTime.listeners.size, 0);
+  });
+
+  test('it registers each date once and keeps the others when one is removed', async function (assert) {
+    const hdsTime = this.owner.lookup('service:hds-time') as HdsTimeService;
+    const registerSpy = sinon.spy(hdsTime, 'register');
+    const firstDate = new Date('05 September 2018 14:48');
+    const secondDate = new Date('06 September 2018 14:48');
+    const state = new TrackedObject({ isSecondVisible: true });
+
+    await render(
+      <template>
+        <HdsTime @date={{firstDate}} @hasTooltip={{false}} />
+        {{#if state.isSecondVisible}}
+          <HdsTime @date={{secondDate}} @hasTooltip={{false}} />
+        {{/if}}
+      </template>,
+    );
+
+    assert.deepEqual([...hdsTime.listeners], [firstDate, secondDate]);
+
+    state.isSecondVisible = false;
+    await settled();
+
+    assert.deepEqual([...hdsTime.listeners], [firstDate]);
+    assert.strictEqual(registerSpy.callCount, 2);
+
+    registerSpy.restore();
   });
 });
