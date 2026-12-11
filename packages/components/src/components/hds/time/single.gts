@@ -16,21 +16,24 @@ export interface HdsTimeSingleSignature {
     date?: Date;
     display: DisplayType;
     isoUtcString?: string;
-    register: () => void;
-    unregister: () => void;
+    register: (element: HTMLTimeElement) => void;
+    unregister: (element: HTMLTimeElement) => void;
   };
   Element: HTMLTimeElement;
 }
 
 const registerTime = modifier(
   (
-    _element: HTMLTimeElement,
-    [register, unregister]: [() => void, () => void]
+    element: HTMLTimeElement,
+    [register, unregister]: [
+      HdsTimeSingleSignature['Args']['register'],
+      HdsTimeSingleSignature['Args']['unregister'],
+    ]
   ) => {
-    register();
+    register(element);
 
     return () => {
-      unregister();
+      unregister(element);
     };
   }
 );
