@@ -66,8 +66,13 @@ export default class HdsDropdownToggleIcon extends Component<HdsDropdownToggleIc
   }
 
   // a new `@imageSrc` is tried again, even after a previous image failed to load
-  get hasImage(): boolean {
+  private get _hasImage(): boolean {
     return this._failedImageSrc !== this.args.imageSrc;
+  }
+
+  @action
+  onImageLoad(): void {
+    this._failedImageSrc = undefined;
   }
 
   @action
@@ -171,11 +176,12 @@ export default class HdsDropdownToggleIcon extends Component<HdsDropdownToggleIc
     >
       <div class="hds-dropdown-toggle-icon__wrapper">
         {{#if @imageSrc}}
-          {{#if this.hasImage}}
+          {{#if this._hasImage}}
             <img
               src={{@imageSrc}}
               alt=""
               role="presentation"
+              {{on "load" this.onImageLoad}}
               {{on "error" this.onImageLoadError}}
             />
           {{else}}
