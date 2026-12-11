@@ -54,10 +54,10 @@ export default class HdsTabsPanel extends Component<HdsTabsPanelSignature> {
   }
 
   private _registerPanel = modifier((element: HTMLElement) => {
-    const { didInsertNode, willDestroyNode } = this.args;
-
     // deferred so the parent updates its tracked state outside of rendering
     deferAfterRender((): void => {
+      const { didInsertNode } = this.args;
+
       if (typeof didInsertNode === 'function') {
         this._elementId = element.id;
         didInsertNode(element, this._elementId);
@@ -65,6 +65,8 @@ export default class HdsTabsPanel extends Component<HdsTabsPanelSignature> {
     }, this);
 
     return () => {
+      const { willDestroyNode } = this.args;
+
       if (typeof willDestroyNode === 'function') {
         willDestroyNode(element);
       }

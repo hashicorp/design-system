@@ -40,6 +40,7 @@ export interface HdsTabsTabSignature {
 
 export default class HdsTabsTab extends Component<HdsTabsTabSignature> {
   private _tabId = 'tab-' + guidFor(this);
+  private _hasSetUpSelectionSync = false;
 
   get nodeIndex(): number | undefined {
     return this.args.tabIds?.indexOf(this._tabId);
@@ -58,19 +59,19 @@ export default class HdsTabsTab extends Component<HdsTabsTabSignature> {
       : undefined;
   }
 
-  private _hasSetUpSelectionSync = false;
-
   private _registerTab = modifier((element: HTMLButtonElement) => {
-    const { didInsertNode, willDestroyNode } = this.args;
-
     // deferred so the parent updates its tracked state (and `@isSelected` is read) outside of rendering
     deferAfterRender((): void => {
+      const { didInsertNode } = this.args;
+
       if (typeof didInsertNode === 'function') {
         didInsertNode(element, this.args.isSelected);
       }
     }, this);
 
     return () => {
+      const { willDestroyNode } = this.args;
+
       if (typeof willDestroyNode === 'function') {
         willDestroyNode(element);
       }

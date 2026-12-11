@@ -153,7 +153,7 @@ export default class HdsTabs extends Component<HdsTabsSignature> {
   );
 
   private _selectTabById = (): void => {
-    if (this._selectedTabId) {
+    if (this._selectedTabId !== undefined) {
       this.selectedTabIndex = this._tabIds.indexOf(this._selectedTabId);
     }
   };
@@ -161,7 +161,7 @@ export default class HdsTabs extends Component<HdsTabsSignature> {
   didInsertTab = (element: HTMLButtonElement, isSelected?: boolean): void => {
     this._tabNodes = [...this._tabNodes, element];
     this._tabIds = [...this._tabIds, element.id];
-    if (isSelected) {
+    if (isSelected === true) {
       this._selectedTabId = element.id;
 
       // a selected tab rendered after the initial setup (e.g. in an `each` loop) updates the selection
