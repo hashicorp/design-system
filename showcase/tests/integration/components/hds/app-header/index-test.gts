@@ -53,6 +53,22 @@ module('Integration | Component | hds/app-header/index', function (hooks) {
     assert.dom('#test-app-header').hasClass('hds-app-header--is-desktop');
   });
 
+  test('it renders the default desktop layout when matchMedia is unavailable', async function (assert) {
+    const originalMatchMedia = window.matchMedia;
+    Object.defineProperty(window, 'matchMedia', {
+      value: undefined,
+      configurable: true,
+      writable: true,
+    });
+
+    try {
+      await render(<template><HdsAppHeader id="test-app-header" /></template>);
+      assert.dom('#test-app-header').hasClass('hds-app-header--is-desktop');
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
   test('it does not show a menu button on wide viewports', async function (assert) {
     await render(<template><HdsAppHeader /></template>);
     assert.dom('.hds-app-header__menu-button').doesNotExist();

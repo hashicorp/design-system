@@ -32,7 +32,11 @@ export function hdsFormatDate([date, options]: [
   }
 
   return DateTime.fromJSDate(date)
-    .setLocale(navigator.language)
+    .setLocale(
+      typeof navigator === 'undefined'
+        ? Intl.DateTimeFormat().resolvedOptions().locale
+        : navigator.language
+    )
     .toLocaleString(options);
 }
 

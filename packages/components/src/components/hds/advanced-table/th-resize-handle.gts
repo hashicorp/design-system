@@ -108,7 +108,7 @@ export default class HdsAdvancedTableThResizeHandle extends Component<HdsAdvance
 
     const table = this._handleElement?.closest('.hds-advanced-table');
 
-    return table instanceof HTMLElement
+    return table && table instanceof HTMLElement
       ? table.offsetWidth
       : this.minWidthInPixels;
   }

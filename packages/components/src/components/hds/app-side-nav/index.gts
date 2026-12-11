@@ -40,7 +40,7 @@ export default class HdsAppSideNav extends Component<HdsAppSideNavSignature> {
 
   private _body!: HTMLElement;
   private _bodyInitialOverflowValue = '';
-  private _desktopMQ: MediaQueryList;
+  private _desktopMQ?: MediaQueryList;
   private _navWrapperBody!: HTMLElement;
 
   // we use the `lg` breakpoint for `desktop` viewports, but consumers can override its value
@@ -49,6 +49,10 @@ export default class HdsAppSideNav extends Component<HdsAppSideNavSignature> {
   constructor(owner: Owner, args: HdsAppSideNavSignature['Args']) {
     super(owner, args);
     this._isMinimized = this.args.isMinimized ?? false; // sets the default state on 'desktop' viewports
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+
     this._desktopMQ = window.matchMedia(`(min-width:${this._desktopMQVal})`);
     this.addEventListeners();
     registerDestructor(this, (): void => {
@@ -68,32 +72,32 @@ export default class HdsAppSideNav extends Component<HdsAppSideNavSignature> {
   });
 
   addEventListeners(): void {
-    document.addEventListener('keydown', this.escapePress, true);
-    this._desktopMQ.addEventListener(
-      'change',
+    const desktopMQ = this._desktopMQ;
+    if (!desktopMQ) {
+      return;
+    }
 
-      this.updateDesktopVariable,
-      true
-    );
+    document.addEventListener('keydown', this.escapePress, true);
+    desktopMQ.addEventListener('change', this.updateDesktopVariable, true);
     // if not instantiated as minimized via arguments
     if (!this.args.isMinimized) {
       // set initial state based on viewport using a "synthetic" event
       const syntheticEvent = new MediaQueryListEvent('change', {
-        matches: this._desktopMQ.matches,
-        media: this._desktopMQ.media,
+        matches: desktopMQ.matches,
+        media: desktopMQ.media,
       });
       this.updateDesktopVariable(syntheticEvent);
     }
   }
 
   removeEventListeners(): void {
-    document.removeEventListener('keydown', this.escapePress, true);
-    this._desktopMQ.removeEventListener(
-      'change',
+    const desktopMQ = this._desktopMQ;
+    if (!desktopMQ) {
+      return;
+    }
 
-      this.updateDesktopVariable,
-      true
-    );
+    document.removeEventListener('keydown', this.escapePress, true);
+    desktopMQ.removeEventListener('change', this.updateDesktopVariable, true);
   }
 
   // controls if the component reacts to viewport changes

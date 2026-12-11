@@ -1,6 +1,7 @@
 import Component from '@glimmer/component';
 import { service } from '@ember/service';
 import { hash, array } from '@ember/helper';
+import { atobPolyfill as atob, btoaPolyfill as btoa } from 'js-base64';
 
 import type RouterService from '@ember/routing/router-service';
 

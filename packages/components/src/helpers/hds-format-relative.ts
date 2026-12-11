@@ -19,10 +19,13 @@ export function hdsFormatRelative([value, unit]: [
   value: number,
   unit?: Intl.RelativeTimeFormatUnit,
 ]): string {
+  const locale =
+    typeof navigator === 'undefined' ? undefined : navigator.language;
+
   if (unit) {
-    return new Intl.RelativeTimeFormat(navigator.language).format(value, unit);
+    return new Intl.RelativeTimeFormat(locale).format(value, unit);
   } else {
-    return new Intl.RelativeTimeFormat(navigator.language).format(value, 'day');
+    return new Intl.RelativeTimeFormat(locale).format(value, 'day');
   }
 }
 

@@ -32,14 +32,15 @@ export default class HdsAppSideNavPortalTarget extends Component<HdsAppSideNavPo
     return macroCondition(isTesting()) ? true : false;
   }
 
-  private _prefersReducedMotionMQ = window.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-  );
+  private _prefersReducedMotionMQ =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : undefined;
 
   get prefersReducedMotion(): boolean {
     return (
       HdsAppSideNavPortalTarget.prefersReducedMotionOverride ||
-      (this._prefersReducedMotionMQ && this._prefersReducedMotionMQ.matches)
+      (this._prefersReducedMotionMQ?.matches ?? false)
     );
   }
 
