@@ -4,11 +4,24 @@
  */
 
 import { module, test } from 'qunit';
-import { render, resetOnerror, setupOnerror, find } from '@ember/test-helpers';
+import {
+  render,
+  resetOnerror,
+  settled,
+  setupOnerror,
+  find,
+} from '@ember/test-helpers';
+import { TrackedObject } from 'tracked-built-ins';
 
 import { HdsFormField } from '@hashicorp/design-system-components/components';
 
 import { setupRenderingTest } from 'showcase/tests/helpers';
+
+const getSortedAriaDescribedByIds = (): string[] =>
+  (find('.hds-form-field__control pre')?.getAttribute('aria-describedby') ?? '')
+    .split(' ')
+    .filter((id) => id !== '')
+    .sort();
 
 module('Integration | Component | hds/form/field/index', function (hooks) {
   setupRenderingTest(hooks);
@@ -209,6 +222,74 @@ module('Integration | Component | hds/form/field/index', function (hooks) {
     assert
       .dom('.hds-form-field__error')
       .hasAttribute('id', `error-${controlId}`);
+  });
+  test('it removes the helper text ID from aria-describedby when the helper text is removed, and does not duplicate it when added again', async function (assert) {
+    const context = new TrackedObject({ showHelperText: true });
+
+    await render(
+      <template>
+        <HdsFormField @layout="vertical" @id="test-id" as |F|>
+          <F.Label>This is the label</F.Label>
+          {{#if context.showHelperText}}
+            <F.HelperText>This is the helper text</F.HelperText>
+          {{/if}}
+          <F.Control><pre
+              id={{F.id}}
+              aria-describedby={{F.ariaDescribedBy}}
+            >This is a mock control</pre></F.Control>
+          <F.Error>This is the error</F.Error>
+        </HdsFormField>
+      </template>,
+    );
+    assert.deepEqual(getSortedAriaDescribedByIds(), [
+      'error-test-id',
+      'helper-text-test-id',
+    ]);
+
+    context.showHelperText = false;
+    await settled();
+    assert.deepEqual(getSortedAriaDescribedByIds(), ['error-test-id']);
+
+    context.showHelperText = true;
+    await settled();
+    assert.deepEqual(getSortedAriaDescribedByIds(), [
+      'error-test-id',
+      'helper-text-test-id',
+    ]);
+  });
+  test('it removes the character count ID from aria-describedby when the character count is removed, and does not duplicate it when added again', async function (assert) {
+    const context = new TrackedObject({ showCharacterCount: true });
+
+    await render(
+      <template>
+        <HdsFormField @layout="vertical" @id="test-id" as |F|>
+          <F.Label>This is the label</F.Label>
+          <F.Control><pre
+              id={{F.id}}
+              aria-describedby={{F.ariaDescribedBy}}
+            >This is a mock control</pre></F.Control>
+          {{#if context.showCharacterCount}}
+            <F.CharacterCount>20/40</F.CharacterCount>
+          {{/if}}
+          <F.Error>This is the error</F.Error>
+        </HdsFormField>
+      </template>,
+    );
+    assert.deepEqual(getSortedAriaDescribedByIds(), [
+      'character-count-test-id',
+      'error-test-id',
+    ]);
+
+    context.showCharacterCount = false;
+    await settled();
+    assert.deepEqual(getSortedAriaDescribedByIds(), ['error-test-id']);
+
+    context.showCharacterCount = true;
+    await settled();
+    assert.deepEqual(getSortedAriaDescribedByIds(), [
+      'character-count-test-id',
+      'error-test-id',
+    ]);
   });
 
   // REQUIRED AND OPTIONAL
