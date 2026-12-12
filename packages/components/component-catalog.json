@@ -4787,6 +4787,11 @@
           "required": false
         },
         {
+          "name": "isFullWidth",
+          "type": "boolean",
+          "required": false
+        },
+        {
           "name": "isInline",
           "type": "boolean",
           "required": false
@@ -5357,6 +5362,11 @@
         {
           "name": "imageSrc",
           "type": "string",
+          "required": false
+        },
+        {
+          "name": "isFullWidth",
+          "type": "boolean",
           "required": false
         },
         {
