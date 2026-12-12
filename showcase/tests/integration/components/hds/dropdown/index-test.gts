@@ -239,6 +239,58 @@ module('Integration | Component | hds/dropdown/index', function (hooks) {
     assert.dom('.hds-dropdown__content').hasStyle({ width: '100px' });
   });
 
+  // FULL WIDTH
+
+  test('it should render the element as full width if the value of @isFullWidth is "true"', async function (assert) {
+    await render(
+      <template>
+        <HdsDropdown id="test-dropdown" @isFullWidth={{true}} as |D|>
+          <D.ToggleButton @text="toggle button" id="test-toggle-button" />
+          <D.Interactive @route="page-components.dropdown">
+            interactive
+          </D.Interactive>
+        </HdsDropdown>
+      </template>,
+    );
+    assert.dom('#test-dropdown').hasClass('hds-dropdown--width-full');
+  });
+
+  test('it should pass the value of @isFullWidth to the ToggleButton', async function (assert) {
+    await render(
+      <template>
+        <HdsDropdown id="test-dropdown" @isFullWidth={{true}} as |D|>
+          <D.ToggleButton @text="toggle button" id="test-toggle-button" />
+          <D.Interactive @route="page-components.dropdown">
+            interactive
+          </D.Interactive>
+        </HdsDropdown>
+      </template>,
+    );
+    assert
+      .dom('#test-toggle-button')
+      .hasClass('hds-dropdown-toggle-button--width-full');
+  });
+
+  test('it should pass the value of @isFullWidth to the ToggleIcon', async function (assert) {
+    await render(
+      <template>
+        <HdsDropdown id="test-dropdown" @isFullWidth={{true}} as |D|>
+          <D.ToggleIcon
+            @icon="user"
+            @text="toggle icon"
+            id="test-toggle-icon"
+          />
+          <D.Interactive @route="page-components.dropdown">
+            interactive
+          </D.Interactive>
+        </HdsDropdown>
+      </template>,
+    );
+    assert
+      .dom('#test-toggle-icon')
+      .hasClass('hds-dropdown-toggle-icon--width-full');
+  });
+
   // PRESERVE DISCLOSED CONTENT WHEN INTERACTED WITH
 
   test('it should preserve the content visible when interacted with', async function (assert) {
