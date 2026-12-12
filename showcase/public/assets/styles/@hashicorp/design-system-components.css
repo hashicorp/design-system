@@ -5517,6 +5517,11 @@ button.hds-button[href]::after {
   display: inline-flex;
 }
 
+.hds-dropdown--width-full {
+  width: 100%;
+  max-width: 100%;
+}
+
 .hds-dropdown-toggle-icon {
   position: relative;
   display: flex;
@@ -5617,6 +5622,11 @@ button.hds-button[href]::after {
   color: var(--hds-button-foreground-color-secondary-muted-active);
   background-color: var(--hds-button-surface-color-secondary-muted-active);
   border-color: var(--hds-button-border-color-secondary-muted-active);
+}
+
+.hds-dropdown-toggle-icon--width-full {
+  width: 100%;
+  max-width: 100%;
 }
 
 .hds-dropdown-toggle-icon__wrapper {

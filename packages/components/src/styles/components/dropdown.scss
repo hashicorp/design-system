@@ -32,6 +32,11 @@
   }
 }
 
+.hds-dropdown--width-full {
+  width: 100%;
+  max-width: 100%;
+}
+
 // TOGGLE/ICON
 
 // Customize Badge and BadgeCount colors for primary and secondary toggle buttons to ensure sufficient contrast for Carbon themes
@@ -107,6 +112,11 @@ $hds-dropdown-toggle-icon-colors: ("secondary", "secondary-muted");
       border-color: var(--hds-button-border-color-#{$color}-active);
     }
   }
+}
+
+.hds-dropdown-toggle-icon--width-full {
+  width: 100%;
+  max-width: 100%;
 }
 
 .hds-dropdown-toggle-icon__wrapper {
