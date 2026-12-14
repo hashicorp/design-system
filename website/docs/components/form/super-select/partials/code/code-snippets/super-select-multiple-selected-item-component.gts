@@ -6,7 +6,7 @@ import {
   HdsTextBody,
 } from '@hashicorp/design-system-components/components';
 
-import PowerSelectSelectedOptionMultiple from 'website/components/power-select/selected-option-multiple';
+import SuperSelectSelectedOptionMultiple from 'website/components/super-select/selected-option-multiple';
 
 export default class LocalComponent extends Component {
   OPTIONS = [
@@ -25,13 +25,15 @@ export default class LocalComponent extends Component {
     },
   ];
 
-  SELECTED_OPTIONS = [this.OPTIONS[1], this.OPTIONS[2]];
+  SELECTED_OPTIONS = this.OPTIONS.filter((option) =>
+    ['Small', 'Medium'].includes(option.size),
+  );
 
   <template>
     <HdsFormSuperSelectMultipleField
       @onChange={{fn (mut this.SELECTED_OPTIONS)}}
       @selected={{this.SELECTED_OPTIONS}}
-      @selectedItemComponent={{PowerSelectSelectedOptionMultiple}}
+      @selectedItemComponent={{SuperSelectSelectedOptionMultiple}}
       @options={{this.OPTIONS}}
       as |F|
     >
@@ -40,12 +42,9 @@ export default class LocalComponent extends Component {
         {{#let F.options as |option|}}
           <HdsTextBody @size="200">
             <div class="doc-super-select-option-rich-header">
-              {{! @glint-expect-error }}
               <strong>{{option.size}}</strong>
-              {{! @glint-expect-error }}
               <strong>{{option.price}}</strong>
             </div>
-            {{! @glint-expect-error }}
             <div>{{option.description}}</div>
           </HdsTextBody>
         {{/let}}
