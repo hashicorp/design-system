@@ -131,15 +131,14 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
 
   // code text content for the CodeBlock
   get code(): string {
-    // null isn't in the signature but is tolerated while consumers load data
-    const code: string | null = this.args.value;
+    const code = this.args.value;
 
     assert(
       '@code for "Hds::CodeBlock" must have a valid value',
-      code !== undefined
+      code !== undefined && code !== null
     );
 
-    return code ?? '';
+    return code;
   }
 
   get maxHeight(): string | undefined {
