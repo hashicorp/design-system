@@ -13,7 +13,7 @@ Use to create a clear break between paragraphs, blocks, or sections.
 
 !!! Dont
 
-Don’t use to separate headings and body text. Instead, emphasize hierarchy by using the proper [Display font style](https://helios.hashicorp.design/foundations/typography?tab=code#font-styles). 
+Don’t use to separate headings and body text. Instead, emphasize hierarchy by using the proper [Display font style](/foundations/typography?tab=code#font-styles). 
 
 ![Example of the separator component used improperly, causing clutter and disrupting content flow."](/assets/components/separator/separator-dont.png =600x*)
 

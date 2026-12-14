@@ -21,7 +21,7 @@ Fields can be further divided into two types: **text fields** and **data fields*
 | Form control | Usage | Examples |
 |--------------|-------|----------|
 | [Text input](/components/form/text-input) | lorem ipsum | Name, email, password, string and numerical data |
-| [Textarea](/components/form/textrea) | Lorem ipsum | Messages, longer-form content |
+| [Textarea](/components/form/textarea) | Lorem ipsum | Messages, longer-form content |
 -->
 
 <!-- TODO
@@ -175,7 +175,7 @@ Using sections based on the relationship between fields can make a longer form s
 
 #### Using separators
 
-[Separators](components/separator) introduce more visual hierarchy and differentiation in longer, complex forms.
+[Separators](/components/separator) introduce more visual hierarchy and differentiation in longer, complex forms.
 
 Use separators to break up different types of content and categories within a form. Only use separators between sections, not between fields.
 
@@ -195,7 +195,7 @@ Instead, use the section spacing value of 32px.
 
 #### Multiple steps or pages
 
-Consider breaking the form into multiple steps or pages for exceedingly long and complex forms (e.g., creating a cluster). For multi-step forms, use a [Stepper](/components/stepper) to indicate status and the user’s location within the form.
+Consider breaking the form into multiple steps or pages for exceedingly long and complex forms (e.g., creating a cluster). For multi-step forms, use a [Stepper Nav](/components/stepper/nav) to indicate status and the user’s location within the form.
 
 ## Required and optional
 

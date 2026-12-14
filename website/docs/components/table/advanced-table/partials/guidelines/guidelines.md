@@ -319,7 +319,7 @@ Individual checkboxes added to each row allow for the selection of that row.
 
 ![](/assets/components/table/advanced-table/table-multi-select-cells.png)
 
-For more details, see the [Multi-Select Table Pattern](https://helios.hashicorp.design/patterns/table-multi-select).
+For more details, see the [Multi-Select Table Pattern](/patterns/table-multi-select).
 
 ## Empty state
 

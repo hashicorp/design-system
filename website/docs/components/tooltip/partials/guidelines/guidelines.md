@@ -7,7 +7,7 @@ When displaying additional context or information that is not critical to the us
 ### When not to use
 
 - When the content is too lengthy or complex.
-- When the information provided is critical to the user’s task or decision-making process, consider moving the content to the page or an [alert](https://helios.hashicorp.design/components/alert).
+- When the information provided is critical to the user’s task or decision-making process, consider moving the content to the page or an [alert](/components/alert).
 
 !!! Do
 

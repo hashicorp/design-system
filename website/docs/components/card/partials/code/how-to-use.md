@@ -31,4 +31,4 @@ Using Sass, the `.doc-card-interactive-demo` class would look something like thi
 
 [[code-snippets/card-container-interactive-styles]]
 
-This example implements a basic interactive card which uses a link to wrap the entirety of the static content area. For further assistance on implementing interactive cards, [contact the Design System Team](https://helios.hashicorp.design/about/support).
+This example implements a basic interactive card which uses a link to wrap the entirety of the static content area. For further assistance on implementing interactive cards, [contact the Design System Team](/about/support).

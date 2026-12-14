@@ -1,6 +1,6 @@
 {
   "extends": "@tsconfig/ember",
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "types/**/*"],
   "compilerOptions": {
     "allowJs": true,
     "declaration": true,

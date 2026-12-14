@@ -98,7 +98,7 @@ When the quota has not been reached, display the action that allows the user to 
 
 ![Services table with a "Create new" button.](/assets/patterns/disabled-patterns/create-new-limitation-example.png)
 
-When the quota has been reached, hide the action allowing the user to create more objects. If they can opt to increase the quota, replace the original action with an action permitting them to do so. If the user cannot increase the quota, e.g., they don't have permission, display an [`Alert`](https://helios.hashicorp.design/components/alert) indicating why new objects can no longer be created and direct them to a way to upgrade.
+When the quota has been reached, hide the action allowing the user to create more objects. If they can opt to increase the quota, replace the original action with an action permitting them to do so. If the user cannot increase the quota, e.g., they don't have permission, display an [`Alert`](/components/alert) indicating why new objects can no longer be created and direct them to a way to upgrade.
 
 
 ![Services table with an information alert above that reads "Service limitation reached. You've used your 20 services limit on the free tier. Unlock access to more services by upgrading tiers now". "Upgrading tiers now" is a link.](/assets/patterns/disabled-patterns/create-new-limitation-reached-example.png)

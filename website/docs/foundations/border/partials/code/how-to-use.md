@@ -12,7 +12,7 @@ You can apply a border radius to a UI element via design tokens.
 
 ### Design tokens
 
-Use the border radius [design tokens](../foundations/tokens) directly in your CSS definitions.
+Use the border radius [design tokens](/foundations/tokens) directly in your CSS definitions.
 
 [[code-snippets/border-token]]
 
