@@ -15,6 +15,7 @@ export default class ToolingController extends Controller {
         .filter(
           (page) =>
             page.pageParents[0] === section &&
+            page.pageParents[1] != 'ai-skills' &&
             !page.pageAttributes?.navigation?.hidden,
         )
         .map((page) => {
