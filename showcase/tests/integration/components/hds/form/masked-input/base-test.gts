@@ -4,7 +4,9 @@
  */
 
 import { module, test } from 'qunit';
-import { click, render } from '@ember/test-helpers';
+import { click, fillIn, render } from '@ember/test-helpers';
+import { on } from '@ember/modifier';
+import { TrackedObject } from 'tracked-built-ins';
 
 import { HdsFormMaskedInputBase } from '@hashicorp/design-system-components/components';
 
@@ -217,6 +219,30 @@ module(
         </template>,
       );
       assert.dom('textarea#test-form-masked-input').exists();
+    });
+
+    test('it updates the caller value when an explicit input handler is provided', async function (assert) {
+      const state = new TrackedObject({ value: 'initial' });
+      const updateValue = (event: Event) => {
+        const target = event.target;
+        if (target instanceof HTMLTextAreaElement) {
+          state.value = target.value;
+        }
+      };
+
+      await render(
+        <template>
+          <HdsFormMaskedInputBase
+            @isMultiline={{true}}
+            @value={{state.value}}
+            {{on "input" updateValue}}
+          />
+        </template>,
+      );
+
+      await fillIn('textarea', 'updated');
+      assert.strictEqual(state.value, 'updated');
+      assert.dom('textarea').hasValue('updated');
     });
   },
 );
