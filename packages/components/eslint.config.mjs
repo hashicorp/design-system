@@ -65,6 +65,12 @@ export default ts.config(
     files: ['**/*.js'],
     languageOptions: {
       parser: babelParser,
+      parserOptions: {
+        requireConfigFile: false,
+        babelOptions: {
+          configFile: false,
+        },
+      },
     },
   },
   {
