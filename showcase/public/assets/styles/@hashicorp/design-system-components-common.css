@@ -3364,6 +3364,18 @@ button.hds-button[href]::after {
   display: flex;
   gap: 16px;
 }
+.hds-button-set.hds-button-set--has-equal-widths {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+.hds-button-set.hds-button-set--has-equal-widths > .hds-button,
+.hds-button-set.hds-button-set--has-equal-widths > .hds-dropdown,
+.hds-button-set.hds-button-set--has-equal-widths .hds-dropdown-toggle-button,
+.hds-button-set.hds-button-set--has-equal-widths .hds-dropdown-toggle-icon {
+  width: 100%;
+  max-width: 100%;
+}
 
 .hds-card__container {
   position: relative;

@@ -3850,7 +3850,13 @@
       "modulePath": "hds/button-set",
       "docsPath": "components/button-set",
       "element": "HTMLDivElement",
-      "args": [],
+      "args": [
+        {
+          "name": "hasEqualWidths",
+          "type": "boolean",
+          "required": false
+        }
+      ],
       "blocks": [
         {
           "name": "default",
@@ -6662,7 +6668,7 @@
           "yields": [
             {
               "name": "ButtonSet",
-              "type": "TemplateOnlyComponent<HdsButtonSetSignature>"
+              "type": "typeof HdsButtonSet"
             }
           ]
         }

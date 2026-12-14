@@ -13,7 +13,7 @@ import {
 
 interface CodeFragmentWithLoadingStateSignature {
   Args: {
-    hasFullWidthButtons?: boolean;
+    hasEqualWidths?: boolean;
   };
 }
 
@@ -21,8 +21,8 @@ export default class CodeFragmentWithLoadingState extends Component<CodeFragment
   @tracked isLoading = false;
   timer: ReturnType<typeof setTimeout> | undefined;
 
-  get hasFullWidthButtons() {
-    return this.args.hasFullWidthButtons ?? true;
+  get hasEqualWidths() {
+    return this.args.hasEqualWidths ?? true;
   }
 
   toggleIsLoading = () => {
@@ -38,19 +38,13 @@ export default class CodeFragmentWithLoadingState extends Component<CodeFragment
   };
 
   <template>
-    <HdsButtonSet>
+    <HdsButtonSet @hasEqualWidths={{this.hasEqualWidths}}>
       <HdsButton
         @text={{if this.isLoading "Loading" "Save"}}
         @icon={{if this.isLoading "loading"}}
-        @isFullWidth={{this.hasFullWidthButtons}}
         {{on "click" this.toggleIsLoading}}
       />
-      <HdsButton
-        @text="Cancel"
-        @isFullWidth={{this.hasFullWidthButtons}}
-        @color="secondary"
-        @href="#"
-      />
+      <HdsButton @text="Cancel" @color="secondary" @href="#" />
     </HdsButtonSet>
   </template>
 }

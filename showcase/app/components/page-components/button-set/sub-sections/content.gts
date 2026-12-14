@@ -94,7 +94,109 @@ const SubSectionContent: TemplateOnlyComponent = <template>
 
   <ShwDivider @level={{2}} />
 
-  <ShwTextH4>Full width</ShwTextH4>
+  <ShwTextH4>Equal widths</ShwTextH4>
+
+  <ShwFlex @direction="column" as |SF|>
+    <SF.Item @label="Two Buttons">
+      <ShwOutliner {{style width="393px"}}>
+        <HdsButtonSet @hasEqualWidths={{true}}>
+          <HdsButton @text="Save" />
+          <HdsButton @text="Cancel" @color="secondary" @href="#" />
+        </HdsButtonSet>
+      </ShwOutliner>
+    </SF.Item>
+    <SF.Item @label="Two Buttons, one with long text">
+      <ShwOutliner {{style width="393px"}}>
+        <HdsButtonSet @hasEqualWidths={{true}}>
+          <HdsButton
+            @text="This button has very long text which should wrap to multiple lines"
+            type="submit"
+          />
+          <HdsButton @text="Cancel" @color="secondary" @href="#" />
+        </HdsButtonSet>
+      </ShwOutliner>
+    </SF.Item>
+    <SF.Item @label="Dropdown and Button">
+      <ShwOutliner {{style width="393px"}}>
+        <HdsButtonSet @hasEqualWidths={{true}}>
+          <HdsDropdown as |D|>
+            <D.ToggleButton @color="secondary" @text="Actions" />
+            <D.Title @text="Title Text" />
+            <D.Description @text="Descriptive text goes here." />
+            <D.Interactive @href="#">Add</D.Interactive>
+            <D.Interactive @href="#">Add More</D.Interactive>
+            <D.Interactive @href="#">Add Another Thing Too</D.Interactive>
+            <D.Separator />
+            <D.Interactive
+              @route="components"
+              @icon="trash"
+              @color="critical"
+            >Delete</D.Interactive>
+          </HdsDropdown>
+          <HdsButton @text="Submit" type="submit" />
+        </HdsButtonSet>
+      </ShwOutliner>
+    </SF.Item>
+    <SF.Item @label="Dropdown with long text and Button">
+      <ShwOutliner {{style width="393px"}}>
+        <HdsButtonSet @hasEqualWidths={{true}}>
+          <HdsDropdown as |D|>
+            <D.ToggleButton
+              @color="secondary"
+              @text="This toggle has very long text which should wrap to multiple lines"
+            />
+            <D.Title @text="Title Text" />
+            <D.Description @text="Descriptive text goes here." />
+            <D.Interactive @href="#">Add</D.Interactive>
+            <D.Interactive @href="#">Add More</D.Interactive>
+            <D.Interactive @href="#">Add Another Thing Too</D.Interactive>
+            <D.Separator />
+            <D.Interactive
+              @route="components"
+              @icon="trash"
+              @color="critical"
+            >Delete</D.Interactive>
+          </HdsDropdown>
+          <HdsButton @text="Submit" type="submit" />
+        </HdsButtonSet>
+      </ShwOutliner>
+    </SF.Item>
+    <SF.Item @label="Button with long text and Dropdown">
+      <ShwOutliner {{style width="393px"}}>
+        <HdsButtonSet @hasEqualWidths={{true}}>
+          <HdsButton
+            @text="This button has very long text which should wrap to multiple lines"
+            type="submit"
+          />
+          <HdsDropdown as |D|>
+            <D.ToggleButton @color="secondary" @text="Actions" />
+            <D.Interactive @href="#">Add</D.Interactive>
+            <D.Interactive @href="#">Add More</D.Interactive>
+          </HdsDropdown>
+        </HdsButtonSet>
+      </ShwOutliner>
+    </SF.Item>
+    <SF.Item @label="Two Dropdowns">
+      <ShwOutliner {{style width="393px"}}>
+        <HdsButtonSet @hasEqualWidths={{true}}>
+          <HdsDropdown as |D|>
+            <D.ToggleButton @color="secondary" @text="Filter" />
+            <D.Interactive @href="#">Add</D.Interactive>
+            <D.Interactive @href="#">Add More</D.Interactive>
+          </HdsDropdown>
+          <HdsDropdown as |D|>
+            <D.ToggleButton @color="secondary" @text="Sort by" />
+            <D.Interactive @href="#">Add</D.Interactive>
+            <D.Interactive @href="#">Add More</D.Interactive>
+          </HdsDropdown>
+        </HdsButtonSet>
+      </ShwOutliner>
+    </SF.Item>
+  </ShwFlex>
+
+  <ShwDivider @level={{2}} />
+
+  <ShwTextH4>Full width children (@isFullWidth on children)</ShwTextH4>
 
   <ShwFlex @direction="column" as |SF|>
     <SF.Item @label="Two Buttons">
@@ -208,7 +310,7 @@ const SubSectionContent: TemplateOnlyComponent = <template>
 
   <ShwDivider @level={{2}} />
 
-  <ShwTextH4>Mixed width</ShwTextH4>
+  <ShwTextH4>Mixed width children</ShwTextH4>
 
   <ShwFlex @direction="column" as |SF|>
     <SF.Item
@@ -326,9 +428,9 @@ const SubSectionContent: TemplateOnlyComponent = <template>
 
   <ShwFlex @direction="column" as |SF|>
     <SF.Item @label="with default width Buttons">
-      <CodeFragmentWithLoadingState @hasFullWidthButtons={{false}} />
+      <CodeFragmentWithLoadingState @hasEqualWidths={{false}} />
     </SF.Item>
-    <SF.Item @label="with full width Buttons">
+    <SF.Item @label="with equal width Buttons">
       <ShwOutliner {{style width="393px"}}>
         <CodeFragmentWithLoadingState />
       </ShwOutliner>
