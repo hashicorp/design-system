@@ -9,13 +9,15 @@ export default class ToolingController extends Controller {
   get cards() {
     const tocTree = this.model.toc.flat;
     const sections = ['tooling'];
+    // the pages nested under another page are not listed as cards
+    const pageURLs = new Set(tocTree.map((page) => page.pageURL));
     const cards = {};
     sections.forEach((section) => {
       cards[section] = tocTree
         .filter(
           (page) =>
             page.pageParents[0] === section &&
-            page.pageParents[1] != 'ai-skills' &&
+            !pageURLs.has(page.pageParents.join('/')) &&
             !page.pageAttributes?.navigation?.hidden,
         )
         .map((page) => {

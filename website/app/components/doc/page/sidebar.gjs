@@ -53,6 +53,41 @@ const getTocSectionsBundle = (section) => {
   }
 };
 
+// the properties of a TOC page, any other key is a page nested under it
+const TOC_PAGE_KEYS = [
+  'filePath',
+  'pageURL',
+  'pageName',
+  'pageParents',
+  'pageAttributes',
+];
+
+const getChildPages = (page) => {
+  const childPages = {};
+  Object.keys(page).forEach((key) => {
+    if (!TOC_PAGE_KEYS.includes(key) && page[key]?.pageURL) {
+      childPages[key] = page[key];
+    }
+  });
+  return childPages;
+};
+
+const isFilterMatch = (item, filterQuery) => {
+  const fq = filterQuery.toLowerCase();
+  const labelMatch =
+    item.pageAttributes.navigation.label &&
+    item.pageAttributes.navigation.label.toLowerCase().includes(fq);
+  const titleMatch =
+    item.pageAttributes.title &&
+    item.pageAttributes.title.toLowerCase().includes(fq);
+  const keywordsMatch =
+    item.pageAttributes.navigation.keywords &&
+    item.pageAttributes.navigation.keywords.some((k) =>
+      k.toLowerCase().includes(fq),
+    );
+  return labelMatch || titleMatch || keywordsMatch;
+};
+
 const getSidebarStructuredTree = (subTree, filterQuery, currentURL) => {
   let sidebarStructuredTree = {};
   const isFiltered = filterQuery !== '';
@@ -60,28 +95,39 @@ const getSidebarStructuredTree = (subTree, filterQuery, currentURL) => {
     const item = subTree[key];
     if (item.pageURL) {
       if (!item.pageAttributes?.navigation?.hidden) {
-        const fq = filterQuery.toLowerCase();
-        if (isFiltered) {
-          const labelMatch =
-            item.pageAttributes.navigation.label &&
-            item.pageAttributes.navigation.label.toLowerCase().includes(fq);
-          const titleMatch =
-            item.pageAttributes.title &&
-            item.pageAttributes.title.toLowerCase().includes(fq);
-          const keywordsMatch =
-            item.pageAttributes.navigation.keywords &&
-            item.pageAttributes.navigation.keywords.some((k) =>
-              k.toLowerCase().includes(fq),
-            );
-          if (labelMatch || titleMatch || keywordsMatch) {
-            sidebarStructuredTree[key] = item;
-          }
-        } else {
+        const isMatch = !isFiltered || isFilterMatch(item, filterQuery);
+        // a page with nested pages is shown as a link, with the nested pages under it
+        // if the parent matches the filter we show all its children, otherwise only the ones that match
+        const childPages = getChildPages(item);
+        const children =
+          Object.keys(childPages).length > 0
+            ? getSidebarStructuredTree(
+                childPages,
+                isMatch ? '' : filterQuery,
+                currentURL,
+              )
+            : {};
+        if (Object.keys(children).length > 0) {
+          sidebarStructuredTree[key] = {
+            pageURL: item.pageURL,
+            pageAttributes: item.pageAttributes,
+            children,
+            // the children are visible only if the parent or one of them is the current page
+            isOpen:
+              isFiltered ||
+              currentURL === item.pageURL ||
+              currentURL?.startsWith(`${item.pageURL}/`),
+          };
+        } else if (isMatch) {
           sidebarStructuredTree[key] = item;
         }
       }
     } else {
-      const subSubTree = getSidebarStructuredTree(item, filterQuery);
+      const subSubTree = getSidebarStructuredTree(
+        item,
+        filterQuery,
+        currentURL,
+      );
       if (Object.keys(subSubTree).length > 0) {
         sidebarStructuredTree[key] = {
           children: subSubTree,
@@ -94,16 +140,11 @@ const getSidebarStructuredTree = (subTree, filterQuery, currentURL) => {
 };
 
 const isActiveTree = (subTree, currentURL) => {
-  let isActive = false;
-  Object.keys(subTree).forEach((key) => {
-    const item = subTree[key];
-    if (item.pageURL) {
-      isActive = isActive || item.pageURL === currentURL;
-    } else {
-      isActive = isActive || isActiveTree(item);
-    }
-  });
-  return isActive;
+  return Object.values(subTree).some(
+    (item) =>
+      (item.pageURL && item.pageURL === currentURL) ||
+      (item.children && isActiveTree(item.children, currentURL)),
+  );
 };
 
 export default class DocPageSidebarComponent extends Component {

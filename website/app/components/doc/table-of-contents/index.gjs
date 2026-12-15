@@ -50,6 +50,12 @@ const DocTableOfContents = <template>
               </DocBadge>
             {{/if}}
           </LinkTo>
+          {{#if item.isOpen}}
+            <DocTableOfContents
+              @structuredPageTree={{item.children}}
+              @depth={{add @depth 1}}
+            />
+          {{/if}}
         {{else}}
           {{#if (eq @depth 1)}}
             <div class="doc-table-of-contents__heading">{{humanize key}}</div>
