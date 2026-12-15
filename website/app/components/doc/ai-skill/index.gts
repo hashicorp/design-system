@@ -13,7 +13,7 @@ export interface DocAiSkillSignature {
     title: string;
     caption?: string;
     // the URL path of the skill page, used as the model of the `show` route (eg. `tooling/ai-skills/helios-to-carbon`)
-    route: string;
+    pageUrl: string;
     downloadUrl: string;
   };
   Element: HTMLLIElement;
@@ -28,7 +28,7 @@ const DocAiSkill: TemplateOnlyComponent<DocAiSkillSignature> = <template>
     <div class="doc-ai-skill__links">
       <DocLinkWithIcon
         @route="show"
-        @model={{@route}}
+        @model={{@pageUrl}}
         @label="Learn more"
         @icon="arrow-right"
         @eventName={{concat "AI skills - " @title " - Learn more"}}

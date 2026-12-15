@@ -2,6 +2,13 @@
 title: Update Service Icon Colors
 description: Find service icon color variants in Figma so they can be replaced with theme-aware variants.
 caption: Find service icon color variants in Figma so they can be replaced with theme-aware variants.
+navigation:
+  keywords:
+    - figma
+    - service icons
+    - color
+    - theming
+    - carbon
 ---
 
 Use **Update Service Icon Colors** to find service icon color variants, such as `aws-color` and `azure-color` from the HDS Icons Library. These icons use branded colors that don't support transition between IBM Carbon light and dark themes.

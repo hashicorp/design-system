@@ -2,6 +2,10 @@
 title: Helios to Carbon
 description: Migrate Helios component usage to Carbon Web Components.
 caption: Migrate Helios component usage to Carbon Web Components.
+navigation:
+  keywords:
+    - carbon
+    - web components
 ---
 
 !!! Warning

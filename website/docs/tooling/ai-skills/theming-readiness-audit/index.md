@@ -2,6 +2,11 @@
 title: Theming readiness audit
 description: Review your application's components and styles for theme support.
 caption: Review your application's components and styles for theme support.
+navigation:
+  keywords:
+    - theming
+    - dark mode
+    - Carbon
 ---
 
 !!! Warning

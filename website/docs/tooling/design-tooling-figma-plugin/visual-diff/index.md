@@ -2,6 +2,12 @@
 title: Visual Diff
 description: Compare two Figma layers at the pixel level to review visual changes.
 caption: Compare two Figma layers at the pixel level to review visual changes.
+navigation:
+  keywords:
+    - figma
+    - diff
+    - compare
+    - migration
 ---
 
 Use **Visual Diff** to compare two Figma layers at the pixel level to calculate a similarity score and generate onion-skin and highlighted-difference views for review. Use it to focus review on visual changes after an HDS-to-Carbon migration or library update. The result identifies differences; it doesn't determine whether a design is correct.

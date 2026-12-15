@@ -6,29 +6,23 @@
 import Component from '@glimmer/component';
 import { service } from '@ember/service';
 
+import {
+  getChildPages,
+  getPageTitle,
+  getTocFromRouter,
+} from 'website/utils/toc';
+
 export default class DesignToolingFigmaPlugin extends Component {
   @service router;
 
-  // the TOC is the model of the `application` route (parent of the `show` route)
   get tools() {
-    const toc = this.router.currentRoute?.parent?.attributes?.toc;
-
-    if (!toc) {
-      return [];
-    }
-
-    return toc.flat
-      .filter(
-        (page) =>
-          page.pageParents.join('/') ===
-            'tooling/design-tooling-figma-plugin' &&
-          !page.pageAttributes?.navigation?.hidden,
-      )
-      .map((page) => ({
-        title:
-          page.pageAttributes?.navigation?.label || page.pageAttributes?.title,
-        caption: page.pageAttributes?.caption,
-        pageURL: page.pageURL,
-      }));
+    return getChildPages(
+      getTocFromRouter(this.router),
+      'tooling/design-tooling-figma-plugin',
+    ).map((page) => ({
+      title: getPageTitle(page),
+      caption: page.pageAttributes?.caption,
+      pageURL: page.pageURL,
+    }));
   }
 }

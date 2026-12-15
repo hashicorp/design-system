@@ -22,7 +22,7 @@ HashiCorp design system AI skills are specialized tools that help you work with 
     <Doc::AiSkill
       @title={{skill.title}}
       @caption={{skill.caption}}
-      @route={{skill.pageURL}}
+      @pageUrl={{skill.pageUrl}}
       @downloadUrl={{skill.downloadUrl}}
     />
   {{/each}}

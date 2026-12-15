@@ -6,30 +6,21 @@
 import Component from '@glimmer/component';
 import { service } from '@ember/service';
 
+import {
+  getChildPages,
+  getPageTitle,
+  getTocFromRouter,
+} from 'website/utils/toc';
+
 export default class AiSkills extends Component {
   @service router;
 
-  // the TOC is the model of the `application` route (parent of the `show` route)
   get skills() {
-    const toc = this.router.currentRoute?.parent?.attributes?.toc;
-
-    if (!toc) {
-      return [];
-    }
-
-    return toc.flat
-      .filter(
-        (page) =>
-          page.pageParents.length === 2 &&
-          page.pageParents[0] === 'tooling' &&
-          page.pageParents[1] === 'ai-skills' &&
-          !page.pageAttributes?.navigation?.hidden,
-      )
+    return getChildPages(getTocFromRouter(this.router), 'tooling/ai-skills')
       .map((page) => ({
-        title:
-          page.pageAttributes?.navigation?.label || page.pageAttributes?.title,
+        title: getPageTitle(page),
         caption: page.pageAttributes?.caption,
-        pageURL: page.pageURL,
+        pageUrl: page.pageURL,
         // TODO: Handle versioning for the download URL
         // the zip files follow the `<skill-name>-skill-v1.zip` naming convention
         downloadUrl: `/assets/tooling/ai-skills/${page.pageName}-skill-v1.zip`,

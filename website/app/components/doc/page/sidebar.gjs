@@ -94,6 +94,7 @@ const getSidebarStructuredTree = (subTree, filterQuery, currentURL) => {
   Object.keys(subTree).forEach((key) => {
     const item = subTree[key];
     if (item.pageURL) {
+      // a hidden page is hidden together with all its nested pages, even the ones that are not hidden
       if (!item.pageAttributes?.navigation?.hidden) {
         const isMatch = !isFiltered || isFilterMatch(item, filterQuery);
         // a page with nested pages is shown as a link, with the nested pages under it
