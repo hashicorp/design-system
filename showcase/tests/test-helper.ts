@@ -57,7 +57,7 @@ setRunOptions({
 if (shouldForceAudit()) {
   setEnableA11yAudit(true);
 }
-// Note, as a convenience, useMiddlewareReporter automatically forces audits, thus explicitly specifying the enableA11yAudit query param or the ENABLE_A11Y_AUDIT environment variable is unnecessary.
+// Note, as a convenience, useMiddlewareReporter automatically forces audits, thus explicitly specifying the enableA11yAudit query param is unnecessary.
 if (useMiddlewareReporter()) {
   // Only runs if `enableA11yMiddlewareReporter` is set in URL
   setupMiddlewareReporter();

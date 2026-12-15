@@ -109,6 +109,7 @@ export default ts.config(
     files: [
       '**/*.cjs',
       'config/**/*.js',
+      'lib/**/*.js',
       'tests/dummy/config/**/*.js',
       'testem.js',
       'testem*.js',

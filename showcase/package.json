@@ -33,7 +33,7 @@
     "test:ember-compatibility": "ember try:each",
     "test:ember:percy": "percy exec ember test",
     "test:a11y": "pnpm build:packages && ember test --server --query=\"enableA11yAudit\" -f=\"Acceptance\"",
-    "test:a11y-report": "pnpm build:packages && ember test --query=\"enableA11yAudit&enableA11yMiddlewareReporter\" -f=\"Acceptance\""
+    "test:a11y-report": "pnpm build:packages && ember test --query=\"enableA11yMiddlewareReporter\" -f=\"Acceptance\""
   },
   "devDependencies": {
     "@babel/core": "^7.27.1",
@@ -138,6 +138,11 @@
   },
   "ember": {
     "edition": "octane"
+  },
+  "ember-addon": {
+    "paths": [
+      "lib/a11y-middleware"
+    ]
   },
   "exports": {
     "./tests/*": "./tests/*",

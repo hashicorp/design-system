@@ -173,6 +173,7 @@
   },
   "ember-addon": {
     "paths": [
+      "lib/a11y-middleware",
       "lib/analytics",
       "lib/markdown"
     ]
