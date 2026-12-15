@@ -9,7 +9,7 @@ The `website` app is an Ember application used to document all HDS components fr
 ## Key files
 - `app/` - Ember application
 - `docs/` - All documentation files for pages on the website. Filesystem structure is used to define the routes and navigation for the application.
-- `tests/acceptance/` - Acceptance tests including `a11yAudit` and Percy snapshots for components from the `packages/components` library
+- `tests/acceptance/` - Acceptance tests that check each docs page and top-level route renders and passes `a11yAudit`
 - `tests/integration/` - Integration tests for components, helpers, and modifiers from the `packages/components` library
 
 ## Common build commands

@@ -34,7 +34,7 @@ export const pageSections = function () {
         /<%asp start="page-section" tab="(.*)" %>\n?/g,
         function (_match, tab) {
           // TODO understand if this is enough or we need something more solid
-          const id = tab.toLowerCase().replace(' ', '-');
+          const id = tab.toLowerCase().replace(/\s+/g, '-');
           return `<section id="${id}" data-tab="${tab}">\n`;
         },
       );

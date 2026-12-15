@@ -23,6 +23,12 @@ All pages have a frontmatter block that provides metadata on a given page. It is
 
 All components from the `packages/components` package are documented under `docs/components` in a directory matching their component name.
 
+### Acceptance tests
+
+Each docs path needs an acceptance test at `tests/acceptance/components/<page>-test.js`. Grouped pages use a nested folder matching their docs path, for example `tests/acceptance/components/form/checkbox-test.js` and `tests/acceptance/components/copy/button-test.js`.
+
+All acceptance tests must visit the corresponding page and run `a11yAudit()` to ensure accessibility compliance.
+
 ### File structure
 
 - `index.md` - Root level frontmatter metadata and template
