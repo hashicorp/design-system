@@ -54,8 +54,8 @@
     "@codemirror/view": "^6.36.2",
     "@ember/render-modifiers": "^3.0.0",
     "@ember/test-waiters": "^4.1.1",
-    "@embroider/addon-shim": "^1.11.0",
-    "@embroider/macros": "^1.21.4",
+    "@embroider/addon-shim": "^1.10.0",
+    "@embroider/macros": "^1.18.1",
     "@floating-ui/dom": "^1.6.12",
     "@hashicorp/design-system-tokens": "workspace:^6.0.1",
     "@hashicorp/flight-icons": "workspace:^5.3.0",
@@ -79,15 +79,13 @@
     "prismjs": "^1.30.0",
     "tabbable": "^6.2.0",
     "tippy.js": "^6.3.7",
-    "tracked-built-ins": "^4.1.2"
+    "tracked-built-ins": "^4.0.0"
   },
   "devDependencies": {
     "@babel/core": "^7.27.1",
-    "@babel/eslint-parser": "^7.27.1",
     "@babel/plugin-transform-typescript": "^7.27.1",
     "@babel/runtime": "^7.27.1",
     "@ember/string": "^4.0.1",
-    "@ember/test-helpers": "^5.8.1",
     "@embroider/addon-dev": "^8.6.0",
     "@eslint/js": "^9.23.0",
     "@glimmer/component": "^2.2.1",
