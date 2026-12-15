@@ -17,7 +17,6 @@
  *     npx eslint --inspect-config
  *
  */
-import babelParser from '@babel/eslint-parser';
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import ember from 'eslint-plugin-ember/recommended';
@@ -59,12 +58,6 @@ export default ts.config(
   {
     linterOptions: {
       reportUnusedDisableDirectives: 'error',
-    },
-  },
-  {
-    files: ['**/*.js'],
-    languageOptions: {
-      parser: babelParser,
     },
   },
   {
