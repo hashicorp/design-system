@@ -38,7 +38,7 @@
     "test": "concurrently \"pnpm:lint\" \"pnpm:test:*\" --names \"lint,test:\"",
     "test:link-validator": "vitest run lib/validate-links.test.mjs",
     "test:ember": "pnpm build:packages && ember test",
-    "test:ember-a11y": "pnpm build:packages && ENABLE_A11Y_AUDIT=true ember test --server"
+    "test:ember-a11y": "pnpm build:packages && ember test --server --query=\"enableA11yAudit\""
   },
   "devDependencies": {
     "@algolia/autocomplete-js": "^1.17.8",
@@ -68,6 +68,7 @@
     "@types/qunit": "^2.19.12",
     "@types/rsvp": "^4.0.9",
     "algoliasearch": "^4.24.0",
+    "axe-core": "^4.14.1",
     "broccoli-asset-rev": "^3.0.0",
     "broccoli-funnel": "^3.0.8",
     "broccoli-merge-trees": "^4.2.0",
@@ -80,7 +81,7 @@
     "cspell": "^8.17.1",
     "dotenv": "^16.4.7",
     "ember-a11y-refocus": "^5.1.0",
-    "ember-a11y-testing": "^7.1.2",
+    "ember-a11y-testing": "^8.0.1",
     "ember-auto-import": "^2.10.0",
     "ember-basic-dropdown": "^8.8.0",
     "ember-body-class": "^3.0.0",
