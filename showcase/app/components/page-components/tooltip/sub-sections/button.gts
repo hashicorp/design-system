@@ -53,7 +53,6 @@ const SubSectionTooltip: TemplateOnlyComponent = <template>
 
     <SF.Item @label="With really long content in tooltip">
       <HdsTooltipButton
-        aria-label="Information"
         @text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
       >
         <HdsBadge @icon="activity" @text="Lorem ipsum" />
@@ -62,7 +61,6 @@ const SubSectionTooltip: TemplateOnlyComponent = <template>
 
     <SF.Item @label="With a really long string">
       <HdsTooltipButton
-        aria-label="Information"
         @text="Loremipsumdolorsitametconsecteturadipiscingelitseddoeiusmodtempor!"
       >
         <HdsBadge @icon="activity" @text="Lorem ipsum" />
@@ -177,11 +175,7 @@ const SubSectionTooltip: TemplateOnlyComponent = <template>
       <div
         class="hds-typography-display-400 hds-foreground-warning-on-surface hds-surface-warning"
       >
-        <HdsTooltipButton
-          @text="Here is more info"
-          @isInline={{false}}
-          aria-label="Information"
-        >
+        <HdsTooltipButton @text="Here is more info" @isInline={{false}}>
           Lorem ipsum dolor
         </HdsTooltipButton>
       </div>
@@ -195,11 +189,7 @@ const SubSectionTooltip: TemplateOnlyComponent = <template>
       </HdsTooltipButton>
     </SF.Item>
     <SF.Item @label="Applied to children">
-      <HdsTooltipButton
-        @text="Here is more info"
-        @isInline={{false}}
-        aria-label="Information"
-      >
+      <HdsTooltipButton @text="Here is more info" @isInline={{false}}>
         <div
           class="hds-typography-display-400 hds-foreground-warning-on-surface hds-surface-warning"
         >
@@ -214,11 +204,7 @@ const SubSectionTooltip: TemplateOnlyComponent = <template>
   <ShwFlex @gap="2rem" as |SF|>
     <SF.Item @label="Applied to parent">
       <div class="shw-component-tooltip-font-style">
-        <HdsTooltipButton
-          @text="Here is more info"
-          @isInline={{false}}
-          aria-label="Information"
-        >
+        <HdsTooltipButton @text="Here is more info" @isInline={{false}}>
           Lorem ipsum dolor
         </HdsTooltipButton>
       </div>
@@ -232,11 +218,7 @@ const SubSectionTooltip: TemplateOnlyComponent = <template>
       </HdsTooltipButton>
     </SF.Item>
     <SF.Item @label="Applied to children">
-      <HdsTooltipButton
-        @text="Here is more info"
-        @isInline={{false}}
-        aria-label="Information"
-      >
+      <HdsTooltipButton @text="Here is more info" @isInline={{false}}>
         <div class="shw-component-tooltip-font-style">
           Lorem ipsum dolor
         </div>
@@ -269,7 +251,6 @@ const SubSectionTooltip: TemplateOnlyComponent = <template>
           @text="Lorem ipsum dolor sit amet consectetur adipiscing elit"
           @placement="bottom"
           @extraTippyOptions={{hash showOnCreate=true}}
-          aria-label="Information"
         >
           <p class="hds-typography-body-300">Lorem ipsum dolor sit amet,
             consectetur adipiscing elit, sed do eiusmod tempor</p>
@@ -282,7 +263,6 @@ const SubSectionTooltip: TemplateOnlyComponent = <template>
           @text="Lorem ipsum dolor sit amet consectetur adipiscing elit"
           @placement="bottom"
           @extraTippyOptions={{hash showOnCreate=true}}
-          aria-label="Information"
         >
           <p class="hds-typography-body-300">Lorem ipsum dolor sit amet,
             consectetur adipiscing elit, sed do eiusmod tempor</p>
@@ -295,7 +275,6 @@ const SubSectionTooltip: TemplateOnlyComponent = <template>
           @text="Lorem ipsum dolor sit amet consectetur adipiscing elit"
           @placement="bottom"
           @extraTippyOptions={{hash showOnCreate=true}}
-          aria-label="Information"
         >
           <p class="hds-typography-body-300">Lorem ipsum dolor sit amet,
             consectetur adipiscing elit, sed do eiusmod tempor</p>

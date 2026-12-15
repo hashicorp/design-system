@@ -10,6 +10,7 @@
 /.pnp*
 /.eslintcache
 /coverage/
+/ember-a11y-report/
 /npm-debug.log*
 /testem.log
 /yarn-error.log
