@@ -9,7 +9,7 @@
 @use "../typography/mixins" as *;
 
 
-// the `body-class` instance initializer sets route classes on `<body>` so we get a full black background even when overscrolling
+// the `body-class` utility sets route classes on `<body>` so we get a full black background even when overscrolling
 body.application.index {
   background-color: var(--doc-color-black);
 }

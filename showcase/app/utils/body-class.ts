@@ -4,14 +4,19 @@
  */
 
 import { registerDestructor } from '@ember/destroyable';
-import type ApplicationInstance from '@ember/application/instance';
 import type RouteInfo from '@ember/routing/route-info';
-import type RouterService from '@ember/routing/router-service';
 import type Transition from '@ember/routing/transition';
 
-interface DocumentLike {
+export interface DocumentLike {
   body?: Element | null;
 }
+
+export interface RouterLike {
+  on(event: 'routeDidChange', fn: (transition: Transition) => void): unknown;
+  off(event: 'routeDidChange', fn: (transition: Transition) => void): unknown;
+}
+
+const registeredOwners = new WeakSet<object>();
 
 export function getRouteBodyClasses(
   routeInfo: RouteInfo | null | undefined,
@@ -56,18 +61,20 @@ export function updateBodyClasses(
   }
 }
 
-export function initialize(appInstance: ApplicationInstance): void {
-  const router = appInstance.lookup('service:router') as
-    | RouterService
-    | undefined;
-  const documentService = appInstance.lookup('service:-document') as
-    | DocumentLike
-    | undefined;
-
-  if (router === undefined || documentService === undefined) {
+export function setupBodyClass(
+  destroyable: object,
+  router: RouterLike | undefined,
+  documentService: DocumentLike | undefined,
+): void {
+  if (
+    router === undefined ||
+    documentService === undefined ||
+    registeredOwners.has(destroyable)
+  ) {
     return;
   }
 
+  registeredOwners.add(destroyable);
   let appliedClasses: string[] = [];
 
   const onRouteDidChange = (transition: Transition): void => {
@@ -83,7 +90,8 @@ export function initialize(appInstance: ApplicationInstance): void {
 
   router.on('routeDidChange', onRouteDidChange);
 
-  registerDestructor(appInstance, () => {
+  registerDestructor(destroyable, () => {
+    registeredOwners.delete(destroyable);
     router.off('routeDidChange', onRouteDidChange);
     const body = documentService.body;
     if (body !== undefined && body !== null && appliedClasses.length > 0) {
@@ -92,7 +100,3 @@ export function initialize(appInstance: ApplicationInstance): void {
     }
   });
 }
-
-export default {
-  initialize,
-};

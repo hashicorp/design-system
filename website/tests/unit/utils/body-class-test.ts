@@ -5,16 +5,15 @@
 
 import { destroy } from '@ember/destroyable';
 import { settled } from '@ember/test-helpers';
-import type ApplicationInstance from '@ember/application/instance';
 import type RouteInfo from '@ember/routing/route-info';
 import type Transition from '@ember/routing/transition';
 import { module, test } from 'qunit';
 
 import {
   getRouteBodyClasses,
-  initialize,
+  setupBodyClass,
   updateBodyClasses,
-} from 'website/instance-initializers/body-class';
+} from 'website/utils/body-class';
 
 function makeRouteInfo(
   name: string,
@@ -23,7 +22,7 @@ function makeRouteInfo(
   return { name, parent } as RouteInfo;
 }
 
-module('Unit | Instance Initializer | body-class', function () {
+module('Unit | Utility | body-class', function () {
   test('getRouteBodyClasses returns empty array for null or undefined routeInfo', function (assert) {
     assert.deepEqual(getRouteBodyClasses(null), []);
     assert.deepEqual(getRouteBodyClasses(undefined), []);
@@ -78,7 +77,7 @@ module('Unit | Instance Initializer | body-class', function () {
     assert.strictEqual(attr, 'custom application error');
   });
 
-  test('initialize cleans up browser classes on destroy and removes listener', async function (assert) {
+  test('setupBodyClass cleans up browser classes on destroy and removes listener', async function (assert) {
     const body = document.createElement('div');
     body.classList.add('doc-page-wrapper');
 
@@ -99,19 +98,8 @@ module('Unit | Instance Initializer | body-class', function () {
       },
     };
 
-    const fakeAppInstance = {
-      lookup(name: string) {
-        if (name === 'service:router') {
-          return fakeRouter;
-        }
-        if (name === 'service:-document') {
-          return { body };
-        }
-        return undefined;
-      },
-    } as unknown as ApplicationInstance;
-
-    initialize(fakeAppInstance);
+    const owner = {};
+    setupBodyClass(owner, fakeRouter, { body });
 
     const application = makeRouteInfo('application');
     const index = makeRouteInfo('index', application);
@@ -120,7 +108,7 @@ module('Unit | Instance Initializer | body-class', function () {
     assert.true(body.classList.contains('application'));
     assert.true(body.classList.contains('index'));
 
-    destroy(fakeAppInstance);
+    destroy(owner);
     await settled();
 
     assert.true(offCalled);
@@ -129,7 +117,7 @@ module('Unit | Instance Initializer | body-class', function () {
     assert.false(body.classList.contains('index'));
   });
 
-  test('initialize preserves SimpleDOM body classes on FastBoot teardown', async function (assert) {
+  test('setupBodyClass preserves SimpleDOM body classes on FastBoot teardown', async function (assert) {
     let attr: string | null = 'doc-page-wrapper';
     const simpleBody = {
       getAttribute: () => attr,
@@ -155,19 +143,8 @@ module('Unit | Instance Initializer | body-class', function () {
       },
     };
 
-    const fakeAppInstance = {
-      lookup(name: string) {
-        if (name === 'service:router') {
-          return fakeRouter;
-        }
-        if (name === 'service:-document') {
-          return { body: simpleBody };
-        }
-        return undefined;
-      },
-    } as unknown as ApplicationInstance;
-
-    initialize(fakeAppInstance);
+    const owner = {};
+    setupBodyClass(owner, fakeRouter, { body: simpleBody });
 
     const application = makeRouteInfo('application');
     const index = makeRouteInfo('index', application);
@@ -175,7 +152,7 @@ module('Unit | Instance Initializer | body-class', function () {
 
     assert.strictEqual(attr, 'doc-page-wrapper index application');
 
-    destroy(fakeAppInstance);
+    destroy(owner);
     await settled();
 
     assert.true(offCalled);

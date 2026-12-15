@@ -5,16 +5,15 @@
 
 import { destroy } from '@ember/destroyable';
 import { settled } from '@ember/test-helpers';
-import type ApplicationInstance from '@ember/application/instance';
 import type RouteInfo from '@ember/routing/route-info';
 import type Transition from '@ember/routing/transition';
 import { module, test } from 'qunit';
 
 import {
   getRouteBodyClasses,
-  initialize,
+  setupBodyClass,
   updateBodyClasses,
-} from 'showcase/instance-initializers/body-class';
+} from 'showcase/utils/body-class';
 
 function makeRouteInfo(
   name: string,
@@ -23,7 +22,7 @@ function makeRouteInfo(
   return { name, parent } as RouteInfo;
 }
 
-module('Unit | Instance Initializer | body-class', function () {
+module('Unit | Utility | body-class', function () {
   test('getRouteBodyClasses returns empty array for null or undefined routeInfo', function (assert) {
     assert.deepEqual(getRouteBodyClasses(null), []);
     assert.deepEqual(getRouteBodyClasses(undefined), []);
@@ -64,16 +63,18 @@ module('Unit | Instance Initializer | body-class', function () {
     assert.true(el.classList.contains('page-components-alert'));
   });
 
-  test('initialize updates body classes across route transitions and cleans up on destroy', async function (assert) {
+  test('setupBodyClass updates body classes across route transitions, ignores duplicate registration, and cleans up on destroy', async function (assert) {
     const body = document.createElement('div');
     body.classList.add('showcase-app');
 
     let listener: ((transition: Transition) => void) | undefined;
+    let onCount = 0;
     let offCalled = false;
 
     const fakeRouter = {
       on(event: string, fn: (transition: Transition) => void) {
         if (event === 'routeDidChange') {
+          onCount += 1;
           listener = fn;
         }
       },
@@ -85,19 +86,10 @@ module('Unit | Instance Initializer | body-class', function () {
       },
     };
 
-    const fakeAppInstance = {
-      lookup(name: string) {
-        if (name === 'service:router') {
-          return fakeRouter;
-        }
-        if (name === 'service:-document') {
-          return { body };
-        }
-        return undefined;
-      },
-    } as unknown as ApplicationInstance;
-
-    initialize(fakeAppInstance);
+    const owner = {};
+    setupBodyClass(owner, fakeRouter, { body });
+    setupBodyClass(owner, fakeRouter, { body });
+    assert.strictEqual(onCount, 1);
 
     const application = makeRouteInfo('application');
     const accordion = makeRouteInfo('page-components.accordion', application);
@@ -112,7 +104,7 @@ module('Unit | Instance Initializer | body-class', function () {
     assert.false(body.classList.contains('page-components-accordion'));
     assert.true(body.classList.contains('page-components-alert'));
 
-    destroy(fakeAppInstance);
+    destroy(owner);
     await settled();
 
     assert.true(offCalled);
