@@ -15,6 +15,8 @@ module('Acceptance | index', function (hooks) {
     await visit('/');
 
     assert.strictEqual(currentURL(), '/');
+    assert.true(document.body.classList.contains('application'));
+    assert.true(document.body.classList.contains('index'));
   });
 
   test('Homepage (index) passes a11y automated checks', async function (assert) {

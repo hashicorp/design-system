@@ -1,16 +1,24 @@
+import { getOwner } from '@ember/owner';
 import Route from '@ember/routing/route';
 import fetch from 'fetch';
 import { service } from '@ember/service';
 import { action } from '@ember/object';
 
 import config from 'website/config/environment';
+import { setupBodyClass } from 'website/utils/body-class';
 
 export default class ApplicationRoute extends Route {
   @service intl;
+  @service router;
 
   beforeModel() {
     // needed to set the initial locale for the language selection live demo. Without this, the service isn't correctly initialized and the demos do not work.
     this.intl.setLocale(['en-us']);
+    setupBodyClass(
+      this,
+      this.router,
+      getOwner(this)?.lookup('service:-document'),
+    );
   }
 
   model() {
