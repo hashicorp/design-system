@@ -12,7 +12,7 @@ Color versions of service icons (e.g., `aws-color`, `gitlab-color`, `azure-color
 
 When switching to a Carbon theme, these icons do not have a semantic color set by default. We recommend using `foreground-color-primary` or another semantic foreground color token.
 
-In Figma, use [Update Service Icon Colors](/tooling/design-tooling-figma-plugin?tab=update%20service%20icon%20colors) in the [Design Tooling Figma Plugin](/tooling/design-tooling-figma-plugin) to find and update service icon colors in a design that uses a Carbon theme.
+In Figma, use [Update Service Icon Colors](/tooling/design-tooling-figma-plugin/update-service-icon-colors) in the [Design Tooling Figma Plugin](/tooling/design-tooling-figma-plugin) to find and update service icon colors in a design that uses a Carbon theme.
 
 ### Icon sizes
 
