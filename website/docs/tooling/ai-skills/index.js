@@ -29,7 +29,10 @@ export default class AiSkills extends Component {
         title:
           page.pageAttributes?.navigation?.label || page.pageAttributes?.title,
         caption: page.pageAttributes?.caption,
-        url: `/${page.pageURL}`,
+        pageURL: page.pageURL,
+        // TODO: Handle versioning for the download URL
+        // the zip files follow the `<skill-name>-skill-v1.zip` naming convention
+        downloadUrl: `/assets/tooling/ai-skills/${page.pageName}-skill-v1.zip`,
       }))
       .sort((a, b) => a.title.localeCompare(b.title));
   }

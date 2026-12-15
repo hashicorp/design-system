@@ -13,12 +13,17 @@ navigation:
     - documentation
 ---
 
-HashiCorp design system AI skills are specialized tools that help you work with HDS components and styles in your projects.
+HashiCorp design system AI skills are specialized tools that help you work with HDS components in your projects. Skills can be downloaded and added to your existing workflows.
 
 ## Available skills
 
-<ul>
+<Doc::Cards::Deck @cols="2">
   {{#each this.skills as |skill|}}
-    <li><a href={{skill.url}}>{{skill.title}}</a> — {{skill.caption}}</li>
+    <Doc::AiSkill
+      @title={{skill.title}}
+      @caption={{skill.caption}}
+      @route={{skill.pageURL}}
+      @downloadUrl={{skill.downloadUrl}}
+    />
   {{/each}}
-</ul>
+</Doc::Cards::Deck>
