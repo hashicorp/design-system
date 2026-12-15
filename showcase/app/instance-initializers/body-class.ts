@@ -1,0 +1,113 @@
+/**
+ * Copyright IBM Corp. 2021, 2026
+ * SPDX-License-Identifier: MPL-2.0
+ */
+
+import { registerDestructor } from '@ember/destroyable';
+import type ApplicationInstance from '@ember/application/instance';
+import type RouteInfo from '@ember/routing/route-info';
+import type RouterService from '@ember/routing/router-service';
+import type Transition from '@ember/routing/transition';
+
+interface SimpleBodyElement {
+  classList?: DOMTokenList;
+  getAttribute(name: string): string | null;
+  setAttribute(name: string, value: string): void;
+}
+
+interface DocumentLike {
+  body?: SimpleBodyElement | null;
+}
+
+export function getRouteBodyClasses(
+  routeInfo: RouteInfo | null | undefined,
+): string[] {
+  const classes = new Set<string>();
+  let current: RouteInfo | null | undefined = routeInfo;
+
+  while (current !== null && current !== undefined) {
+    const parts = current.name.split('.').filter((part) => part.length > 0);
+    const prefix: string[] = [];
+
+    for (const part of parts) {
+      classes.add(part);
+      prefix.push(part);
+      classes.add(prefix.join('-'));
+    }
+
+    current = current.parent;
+  }
+
+  return [...classes];
+}
+
+export function updateBodyClasses(
+  body: SimpleBodyElement,
+  previousClasses: ReadonlyArray<string>,
+  nextClasses: ReadonlyArray<string>,
+): void {
+  if (body.classList !== undefined) {
+    for (const className of previousClasses) {
+      body.classList.remove(className);
+    }
+    for (const className of nextClasses) {
+      body.classList.add(className);
+    }
+    return;
+  }
+
+  const existing = (body.getAttribute('class') ?? '')
+    .split(/\s+/)
+    .filter((token) => token.length > 0);
+  const previousSet = new Set(previousClasses);
+  const retained = existing.filter((token) => !previousSet.has(token));
+  const merged = [...new Set([...retained, ...nextClasses])];
+
+  body.setAttribute('class', merged.join(' '));
+}
+
+export function initialize(appInstance: ApplicationInstance): void {
+  const router = appInstance.lookup('service:router') as
+    | RouterService
+    | undefined;
+  const documentService = appInstance.lookup('service:-document') as
+    | DocumentLike
+    | undefined;
+
+  if (router === undefined || documentService === undefined) {
+    return;
+  }
+
+  let appliedClasses: string[] = [];
+
+  const onRouteDidChange = (transition: Transition): void => {
+    const body = documentService.body;
+    if (body === undefined || body === null) {
+      return;
+    }
+
+    const nextClasses = getRouteBodyClasses(transition.to);
+    updateBodyClasses(body, appliedClasses, nextClasses);
+    appliedClasses = nextClasses;
+  };
+
+  router.on('routeDidChange', onRouteDidChange);
+
+  registerDestructor(appInstance, () => {
+    router.off('routeDidChange', onRouteDidChange);
+    const body = documentService.body;
+    if (
+      body !== undefined &&
+      body !== null &&
+      body.classList !== undefined &&
+      appliedClasses.length > 0
+    ) {
+      updateBodyClasses(body, appliedClasses, []);
+      appliedClasses = [];
+    }
+  });
+}
+
+export default {
+  initialize,
+};
