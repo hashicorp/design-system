@@ -9,7 +9,7 @@
 @use "../typography/mixins" as *;
 
 
-// `ember-body-class` sets specific classes on the `<body>` element and we use this to have a full black background even in case of overscrolling
+// the `body-class` instance initializer sets route classes on `<body>` so we get a full black background even when overscrolling
 body.application.index {
   background-color: var(--doc-color-black);
 }

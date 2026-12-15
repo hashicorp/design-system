@@ -3,11 +3,16 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import { module, test } from 'qunit';
+import { destroy } from '@ember/destroyable';
+import { settled } from '@ember/test-helpers';
+import type ApplicationInstance from '@ember/application/instance';
 import type RouteInfo from '@ember/routing/route-info';
+import type Transition from '@ember/routing/transition';
+import { module, test } from 'qunit';
 
 import {
   getRouteBodyClasses,
+  initialize,
   updateBodyClasses,
 } from 'showcase/instance-initializers/body-class';
 
@@ -19,8 +24,9 @@ function makeRouteInfo(
 }
 
 module('Unit | Instance Initializer | body-class', function () {
-  test('getRouteBodyClasses returns empty array for null routeInfo', function (assert) {
+  test('getRouteBodyClasses returns empty array for null or undefined routeInfo', function (assert) {
     assert.deepEqual(getRouteBodyClasses(null), []);
+    assert.deepEqual(getRouteBodyClasses(undefined), []);
   });
 
   test('getRouteBodyClasses includes segments and cumulative hyphenated names across parent routes', function (assert) {
@@ -58,23 +64,60 @@ module('Unit | Instance Initializer | body-class', function () {
     assert.true(el.classList.contains('page-components-alert'));
   });
 
-  test('updateBodyClasses handles SimpleDOM-like elements without classList', function (assert) {
-    let attr = 'existing';
-    const simpleBody = {
-      getAttribute: () => attr,
-      setAttribute: (_name: string, value: string) => {
-        attr = value;
+  test('initialize updates body classes across route transitions and cleans up on destroy', async function (assert) {
+    const body = document.createElement('div');
+    body.classList.add('showcase-app');
+
+    let listener: ((transition: Transition) => void) | undefined;
+    let offCalled = false;
+
+    const fakeRouter = {
+      on(event: string, fn: (transition: Transition) => void) {
+        if (event === 'routeDidChange') {
+          listener = fn;
+        }
+      },
+      off(event: string, fn: (transition: Transition) => void) {
+        if (event === 'routeDidChange' && fn === listener) {
+          offCalled = true;
+          listener = undefined;
+        }
       },
     };
 
-    updateBodyClasses(simpleBody, [], ['application', 'index']);
-    assert.strictEqual(attr, 'existing application index');
+    const fakeAppInstance = {
+      lookup(name: string) {
+        if (name === 'service:router') {
+          return fakeRouter;
+        }
+        if (name === 'service:-document') {
+          return { body };
+        }
+        return undefined;
+      },
+    } as unknown as ApplicationInstance;
 
-    updateBodyClasses(
-      simpleBody,
-      ['application', 'index'],
-      ['application', 'error'],
-    );
-    assert.strictEqual(attr, 'existing application error');
+    initialize(fakeAppInstance);
+
+    const application = makeRouteInfo('application');
+    const accordion = makeRouteInfo('page-components.accordion', application);
+    const alert = makeRouteInfo('page-components.alert', application);
+
+    listener?.({ to: accordion } as Transition);
+    assert.true(body.classList.contains('showcase-app'));
+    assert.true(body.classList.contains('application'));
+    assert.true(body.classList.contains('page-components-accordion'));
+
+    listener?.({ to: alert } as Transition);
+    assert.false(body.classList.contains('page-components-accordion'));
+    assert.true(body.classList.contains('page-components-alert'));
+
+    destroy(fakeAppInstance);
+    await settled();
+
+    assert.true(offCalled);
+    assert.true(body.classList.contains('showcase-app'));
+    assert.false(body.classList.contains('application'));
+    assert.false(body.classList.contains('page-components-alert'));
   });
 });

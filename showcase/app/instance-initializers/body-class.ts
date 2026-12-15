@@ -9,14 +9,8 @@ import type RouteInfo from '@ember/routing/route-info';
 import type RouterService from '@ember/routing/router-service';
 import type Transition from '@ember/routing/transition';
 
-interface SimpleBodyElement {
-  classList?: DOMTokenList;
-  getAttribute(name: string): string | null;
-  setAttribute(name: string, value: string): void;
-}
-
 interface DocumentLike {
-  body?: SimpleBodyElement | null;
+  body?: Element | null;
 }
 
 export function getRouteBodyClasses(
@@ -42,28 +36,24 @@ export function getRouteBodyClasses(
 }
 
 export function updateBodyClasses(
-  body: SimpleBodyElement,
+  body: Element,
   previousClasses: ReadonlyArray<string>,
   nextClasses: ReadonlyArray<string>,
 ): void {
-  if (body.classList !== undefined) {
-    for (const className of previousClasses) {
+  const nextSet = new Set(nextClasses);
+  const previousSet = new Set(previousClasses);
+
+  for (const className of previousClasses) {
+    if (!nextSet.has(className)) {
       body.classList.remove(className);
     }
-    for (const className of nextClasses) {
-      body.classList.add(className);
-    }
-    return;
   }
 
-  const existing = (body.getAttribute('class') ?? '')
-    .split(/\s+/)
-    .filter((token) => token.length > 0);
-  const previousSet = new Set(previousClasses);
-  const retained = existing.filter((token) => !previousSet.has(token));
-  const merged = [...new Set([...retained, ...nextClasses])];
-
-  body.setAttribute('class', merged.join(' '));
+  for (const className of nextClasses) {
+    if (!previousSet.has(className)) {
+      body.classList.add(className);
+    }
+  }
 }
 
 export function initialize(appInstance: ApplicationInstance): void {
@@ -96,12 +86,7 @@ export function initialize(appInstance: ApplicationInstance): void {
   registerDestructor(appInstance, () => {
     router.off('routeDidChange', onRouteDidChange);
     const body = documentService.body;
-    if (
-      body !== undefined &&
-      body !== null &&
-      body.classList !== undefined &&
-      appliedClasses.length > 0
-    ) {
+    if (body !== undefined && body !== null && appliedClasses.length > 0) {
       updateBodyClasses(body, appliedClasses, []);
       appliedClasses = [];
     }

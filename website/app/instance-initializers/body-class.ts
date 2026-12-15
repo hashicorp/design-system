@@ -13,6 +13,7 @@ interface SimpleBodyElement {
   classList?: DOMTokenList;
   getAttribute(name: string): string | null;
   setAttribute(name: string, value: string): void;
+  removeAttribute?(name: string): void;
 }
 
 interface DocumentLike {
@@ -47,11 +48,19 @@ export function updateBodyClasses(
   nextClasses: ReadonlyArray<string>,
 ): void {
   if (body.classList !== undefined) {
+    const nextSet = new Set(nextClasses);
+    const previousSet = new Set(previousClasses);
+
     for (const className of previousClasses) {
-      body.classList.remove(className);
+      if (!nextSet.has(className)) {
+        body.classList.remove(className);
+      }
     }
+
     for (const className of nextClasses) {
-      body.classList.add(className);
+      if (!previousSet.has(className)) {
+        body.classList.add(className);
+      }
     }
     return;
   }
@@ -63,7 +72,11 @@ export function updateBodyClasses(
   const retained = existing.filter((token) => !previousSet.has(token));
   const merged = [...new Set([...retained, ...nextClasses])];
 
-  body.setAttribute('class', merged.join(' '));
+  if (merged.length > 0) {
+    body.setAttribute('class', merged.join(' '));
+  } else if (body.removeAttribute !== undefined) {
+    body.removeAttribute('class');
+  }
 }
 
 export function initialize(appInstance: ApplicationInstance): void {
@@ -96,6 +109,7 @@ export function initialize(appInstance: ApplicationInstance): void {
   registerDestructor(appInstance, () => {
     router.off('routeDidChange', onRouteDidChange);
     const body = documentService.body;
+    // preserve ssr body classes during fastboot teardown where SimpleDOM has no classList
     if (
       body !== undefined &&
       body !== null &&

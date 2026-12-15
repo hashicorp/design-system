@@ -23,6 +23,9 @@ module('Acceptance | Component | hds/accordion', function (hooks) {
 
     await visit('/components/accordion');
 
+    assert.true(document.body.classList.contains('application'));
+    assert.true(document.body.classList.contains('page-components-accordion'));
+
     await a11yAudit(axeOptions);
 
     assert.ok(true, 'a11y automation audit passed');

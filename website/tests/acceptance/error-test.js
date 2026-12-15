@@ -15,6 +15,8 @@ module('Acceptance | error', function (hooks) {
     await visit('/error');
 
     assert.strictEqual(currentURL(), '/error');
+    assert.true(document.body.classList.contains('application'));
+    assert.true(document.body.classList.contains('error'));
   });
 
   test('visiting a known bad route', async function (assert) {
