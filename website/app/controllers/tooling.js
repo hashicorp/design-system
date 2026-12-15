@@ -5,7 +5,7 @@
 
 import Controller from '@ember/controller';
 
-import { getPageTitle, getTopLevelPages } from 'website/utils/toc';
+import { getPageTitle, getTopLevelPages } from 'website/helpers/toc';
 
 export default class ToolingController extends Controller {
   get cards() {

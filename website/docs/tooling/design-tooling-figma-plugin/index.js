@@ -10,7 +10,7 @@ import {
   getChildPages,
   getPageTitle,
   getTocFromRouter,
-} from 'website/utils/toc';
+} from 'website/helpers/toc';
 
 export default class DesignToolingFigmaPlugin extends Component {
   @service router;

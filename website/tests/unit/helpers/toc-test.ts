@@ -9,9 +9,14 @@ import {
   getChildPages,
   getPageTitle,
   getTopLevelPages,
-} from 'website/utils/toc';
+} from 'website/helpers/toc';
+import type { Toc, TocPage } from 'website/helpers/toc';
 
-const page = (pageURL, navigation = {}, title = pageURL) => {
+const page = (
+  pageURL: string,
+  navigation: { hidden?: boolean; label?: string } = {},
+  title: string = pageURL,
+): TocPage => {
   const parts = pageURL.split('/');
   const pageName = parts.pop();
   return {
@@ -22,7 +27,7 @@ const page = (pageURL, navigation = {}, title = pageURL) => {
   };
 };
 
-const toc = {
+const toc: Toc = {
   flat: [
     page('tooling/mcp-server'),
     page('tooling/ai-skills'),
@@ -33,7 +38,7 @@ const toc = {
   ],
 };
 
-module('Unit | Util | toc', function () {
+module('Unit | Helper | toc', function () {
   test('getChildPages returns the visible pages nested directly under a page', function (assert) {
     assert.deepEqual(
       getChildPages(toc, 'tooling/ai-skills').map((p) => p.pageURL),
@@ -54,7 +59,10 @@ module('Unit | Util | toc', function () {
   });
 
   test('getPageTitle prefers the navigation label over the title', function (assert) {
-    assert.strictEqual(getPageTitle(toc.flat[4]), 'Third');
-    assert.strictEqual(getPageTitle(toc.flat[1]), 'tooling/ai-skills');
+    assert.strictEqual(getPageTitle(toc.flat[4] as TocPage), 'Third');
+    assert.strictEqual(
+      getPageTitle(toc.flat[1] as TocPage),
+      'tooling/ai-skills',
+    );
   });
 });
