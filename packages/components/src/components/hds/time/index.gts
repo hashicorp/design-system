@@ -138,8 +138,10 @@ export default class HdsTime extends Component<HdsTimeSignature> {
     const date = this.date;
 
     if (dateIsValid(date)) {
-      this._registeredDates.set(element, date);
-      this.hdsTime.register(date);
+      // clone per element so two components sharing a Date object don't unregister each other from the service's Set
+      const registeredDate = new Date(date.getTime());
+      this._registeredDates.set(element, registeredDate);
+      this.hdsTime.register(registeredDate);
     }
   };
 

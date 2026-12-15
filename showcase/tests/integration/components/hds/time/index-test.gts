@@ -613,4 +613,35 @@ module('Integration | Component | hds/time/index', function (hooks) {
 
     registerSpy.restore();
   });
+
+  test('it keeps another component registered when two components share a Date object and one changes or is removed', async function (assert) {
+    const hdsTime = this.owner.lookup('service:hds-time') as HdsTimeService;
+    const sharedDate = new Date('05 September 2018 14:48');
+    const updatedDate = new Date('06 September 2018 14:48');
+    const state = new TrackedObject({
+      secondDate: sharedDate,
+      isSecondVisible: true,
+    });
+
+    await render(
+      <template>
+        <HdsTime @date={{sharedDate}} @hasTooltip={{false}} />
+        {{#if state.isSecondVisible}}
+          <HdsTime @date={{state.secondDate}} @hasTooltip={{false}} />
+        {{/if}}
+      </template>,
+    );
+
+    assert.strictEqual(hdsTime.listeners.size, 2);
+
+    state.secondDate = updatedDate;
+    await settled();
+
+    assert.deepEqual([...hdsTime.listeners], [sharedDate, updatedDate]);
+
+    state.isSecondVisible = false;
+    await settled();
+
+    assert.deepEqual([...hdsTime.listeners], [sharedDate]);
+  });
 });
