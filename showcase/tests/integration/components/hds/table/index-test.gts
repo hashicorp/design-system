@@ -5,7 +5,7 @@
 
 import { module, test } from 'qunit';
 import { array, hash } from '@ember/helper';
-import { render, click, focus, findAll } from '@ember/test-helpers';
+import { render, click, focus, findAll, settled } from '@ember/test-helpers';
 import { tracked } from 'tracked-built-ins';
 import { TrackedArray, TrackedObject } from 'tracked-built-ins';
 import sinon from 'sinon';
@@ -624,6 +624,102 @@ module('Integration | Component | hds/table/index', function (hooks) {
       await click(firstRowCheckbox);
       assert.dom(selectAllCheckboxSelector).hasProperty('indeterminate', true);
     }
+  });
+
+  test('it should update the "select all" checkbox and the selection when selectable rows are removed', async function (assert) {
+    const context = new TrackedObject({ rows: ['row1', 'row2', 'row3'] });
+    const selection = tracked<{ keys: string[] }>({ keys: [] });
+
+    const onSelectionChange = ({
+      selectedRowsKeys,
+    }: HdsTableOnSelectionChangeSignature) => {
+      selection.keys = selectedRowsKeys;
+    };
+
+    await render(
+      <template>
+        <HdsTable
+          @isSelectable={{true}}
+          @onSelectionChange={{onSelectionChange}}
+          id="data-test-selectable-table"
+        >
+          <:head as |H|>
+            <H.Tr>
+              <H.Th>Cell Header</H.Th>
+            </H.Tr>
+          </:head>
+          <:body as |B|>
+            {{#each context.rows as |row|}}
+              <B.Tr @selectionKey={{row}}>
+                <B.Td>{{row}}</B.Td>
+              </B.Tr>
+            {{/each}}
+          </:body>
+        </HdsTable>
+      </template>,
+    );
+
+    const firstRowCheckbox = findAll(rowCheckboxesSelector)[0];
+
+    if (firstRowCheckbox) {
+      await click(firstRowCheckbox);
+    }
+
+    assert.dom(selectAllCheckboxSelector).hasProperty('indeterminate', true);
+
+    context.rows = ['row1'];
+    await settled();
+
+    assert.dom(selectAllCheckboxSelector).isChecked();
+    assert.dom(selectAllCheckboxSelector).hasProperty('indeterminate', false);
+
+    context.rows = ['row1', 'row4'];
+    await settled();
+
+    assert.dom(selectAllCheckboxSelector).hasProperty('indeterminate', true);
+
+    await click(selectAllCheckboxSelector);
+
+    assert.deepEqual(selection.keys, ['row1', 'row4']);
+  });
+
+  test('it should use the current `@selectionKey` of a row after it changes', async function (assert) {
+    const context = new TrackedObject({ key: 'row1' });
+    const selection = tracked<{ keys: string[] }>({ keys: [] });
+
+    const onSelectionChange = ({
+      selectedRowsKeys,
+    }: HdsTableOnSelectionChangeSignature) => {
+      selection.keys = selectedRowsKeys;
+    };
+
+    await render(
+      <template>
+        <HdsTable
+          @isSelectable={{true}}
+          @onSelectionChange={{onSelectionChange}}
+          id="data-test-selectable-table"
+        >
+          <:head as |H|>
+            <H.Tr>
+              <H.Th>Cell Header</H.Th>
+            </H.Tr>
+          </:head>
+          <:body as |B|>
+            <B.Tr @selectionKey={{context.key}}>
+              <B.Td>Cell Content</B.Td>
+            </B.Tr>
+          </:body>
+        </HdsTable>
+      </template>,
+    );
+
+    context.key = 'row2';
+    await settled();
+
+    await click(selectAllCheckboxSelector);
+
+    assert.deepEqual(selection.keys, ['row2']);
   });
 
   test('it should invoke the `onSelectionChange` callback when a checkbox is selected', async function (assert) {

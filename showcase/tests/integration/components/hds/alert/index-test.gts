@@ -4,7 +4,14 @@
  */
 
 import { module, test } from 'qunit';
-import { render, resetOnerror, setupOnerror, find } from '@ember/test-helpers';
+import {
+  render,
+  resetOnerror,
+  setupOnerror,
+  find,
+  settled,
+} from '@ember/test-helpers';
+import { TrackedObject } from 'tracked-built-ins';
 import { registerDeprecationHandler } from '@ember/debug';
 
 import { HdsAlert } from '@hashicorp/design-system-components/components';
@@ -291,6 +298,32 @@ module('Integration | Component | hds/alert/index', function (hooks) {
     assert.dom('#test-alert').doesNotHaveAttribute('aria-live', 'polite');
   });
 
+  test('it should update the role and aria-live attributes when the @color argument changes', async function (assert) {
+    const state = new TrackedObject<{ color: 'neutral' | 'critical' }>({
+      color: 'neutral',
+    });
+
+    await render(
+      <template>
+        <HdsAlert @type="inline" @color={{state.color}} id="test-alert" />
+      </template>,
+    );
+    assert.dom('#test-alert').doesNotHaveAttribute('role');
+    assert.dom('#test-alert').doesNotHaveAttribute('aria-live');
+
+    state.color = 'critical';
+    await settled();
+
+    assert.dom('#test-alert').hasAttribute('role', 'alert');
+    assert.dom('#test-alert').hasAttribute('aria-live', 'polite');
+
+    state.color = 'neutral';
+    await settled();
+
+    assert.dom('#test-alert').doesNotHaveAttribute('role');
+    assert.dom('#test-alert').doesNotHaveAttribute('aria-live');
+  });
+
   // aria-labelledby
 
   test('it should render with an auto-generated `aria-labelledby` when a title is provided', async function (assert) {
@@ -319,6 +352,67 @@ module('Integration | Component | hds/alert/index', function (hooks) {
     assert
       .dom('#test-alert')
       .hasAttribute('aria-labelledby', description?.id ?? '');
+  });
+
+  test('it should clear `aria-labelledby` when the label is removed and `@color` changes', async function (assert) {
+    const state = new TrackedObject<{
+      color: 'neutral' | 'critical';
+      hasTitle: boolean;
+    }>({
+      color: 'neutral',
+      hasTitle: true,
+    });
+
+    await render(
+      <template>
+        <HdsAlert @type="inline" @color={{state.color}} id="test-alert" as |A|>
+          {{#if state.hasTitle}}
+            <A.Title>This is the title</A.Title>
+          {{/if}}
+        </HdsAlert>
+      </template>,
+    );
+    assert.dom('#test-alert').hasAttribute('aria-labelledby');
+
+    state.hasTitle = false;
+    state.color = 'critical';
+    await settled();
+
+    assert.dom('#test-alert').doesNotHaveAttribute('aria-labelledby');
+  });
+
+  test('it should assign distinct IDs when a title is added to a description-only alert and `@color` changes', async function (assert) {
+    const state = new TrackedObject<{
+      color: 'neutral' | 'critical';
+      hasTitle: boolean;
+    }>({
+      color: 'neutral',
+      hasTitle: false,
+    });
+
+    await render(
+      <template>
+        <HdsAlert @type="inline" @color={{state.color}} id="test-alert" as |A|>
+          {{#if state.hasTitle}}
+            <A.Title>This is the title</A.Title>
+          {{/if}}
+          <A.Description>This is the description</A.Description>
+        </HdsAlert>
+      </template>,
+    );
+    const description = find('#test-alert .hds-alert__description');
+    const descriptionId = description?.id ?? '';
+    assert.dom('#test-alert').hasAttribute('aria-labelledby', descriptionId);
+
+    state.hasTitle = true;
+    state.color = 'critical';
+    await settled();
+
+    const title = find('#test-alert .hds-alert__title');
+    const titleId = title?.id ?? '';
+    assert.notStrictEqual(titleId, '');
+    assert.notStrictEqual(titleId, descriptionId);
+    assert.dom('#test-alert').hasAttribute('aria-labelledby', titleId);
   });
 
   // Alert dialogs
