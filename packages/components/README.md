@@ -8,8 +8,8 @@ A package containing the components for the Helios Design System.
 Compatibility
 ------------------------------------------------------------------------------
 
-* Ember.js v4.12 or above
-* Ember CLI v4.12 or above
+* Ember.js v5.12 or above
+* Ember CLI v5.12 or above
 * Node.js v24 or above
 
 Installation
