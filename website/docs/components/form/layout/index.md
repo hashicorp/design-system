@@ -14,6 +14,7 @@ related:
 previewImage: assets/illustrations/components/form/layout.jpg
 navigation:
   label: Layout
+  cardLabel: Form Layout
   order: 98
   keywords:
     - form

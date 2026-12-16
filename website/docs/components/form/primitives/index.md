@@ -9,6 +9,7 @@ related:
   - patterns/form-patterns
 previewImage: assets/illustrations/components/form/primitives.jpg
 navigation:
+  cardLabel: Form Primitives
   order: 99
   keywords:
     - form

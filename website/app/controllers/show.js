@@ -125,7 +125,10 @@ export default class ShowController extends Controller {
     if (this.model.relatedComponents) {
       return this.model.relatedComponents.map((relatedComponent) => ({
         image: `/${relatedComponent.previewImage}`,
-        title: relatedComponent?.navigation?.label || relatedComponent.title,
+        title:
+          relatedComponent?.navigation?.cardLabel ||
+          relatedComponent?.navigation?.label ||
+          relatedComponent.title,
         caption: relatedComponent.caption,
         route: 'show',
         model: relatedComponent.pageURL,

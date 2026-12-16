@@ -48,6 +48,7 @@ status:
   - `order` - Order of the pages in navigational lists - default is 100
   - `keywords` - (Optional) List of keywords that the page can be found with, when a filter is applied to a list of pages
   - `label` - (Optional) Alternative text to use in the sidebar navigation, instead of the title (which is used by default)
+  - `cardLabel` - (Optional) Alternative text to use for the page's card on the Components overview page and in related-component cards, instead of `label` or the title (which are used by default)
   - `hidden` - Hides the page from the sidebar navigation and the lists on the landing pages - default is false
 - `previewImage` - (Optional) Full path to an image used when listing the page as "card" (eg. in landing pages). The path refers to the dist folder generated at build time, so is relative to the content of the /website/public folder.
 - `status` - (Optional) Status of the component. Has values `added` | `updated` | `deprecated`

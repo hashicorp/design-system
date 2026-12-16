@@ -28,6 +28,7 @@ export default class ComponentsController extends Controller {
           return {
             image: `/${page.pageAttributes.previewImage}`,
             title:
+              page.pageAttributes?.navigation?.cardLabel ||
               page.pageAttributes?.navigation?.label ||
               page.pageAttributes.title,
             caption: page.pageAttributes.caption,
