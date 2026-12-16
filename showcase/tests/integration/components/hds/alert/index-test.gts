@@ -354,6 +354,67 @@ module('Integration | Component | hds/alert/index', function (hooks) {
       .hasAttribute('aria-labelledby', description?.id ?? '');
   });
 
+  test('it should clear `aria-labelledby` when the label is removed and `@color` changes', async function (assert) {
+    const state = new TrackedObject<{
+      color: 'neutral' | 'critical';
+      hasTitle: boolean;
+    }>({
+      color: 'neutral',
+      hasTitle: true,
+    });
+
+    await render(
+      <template>
+        <HdsAlert @type="inline" @color={{state.color}} id="test-alert" as |A|>
+          {{#if state.hasTitle}}
+            <A.Title>This is the title</A.Title>
+          {{/if}}
+        </HdsAlert>
+      </template>,
+    );
+    assert.dom('#test-alert').hasAttribute('aria-labelledby');
+
+    state.hasTitle = false;
+    state.color = 'critical';
+    await settled();
+
+    assert.dom('#test-alert').doesNotHaveAttribute('aria-labelledby');
+  });
+
+  test('it should assign distinct IDs when a title is added to a description-only alert and `@color` changes', async function (assert) {
+    const state = new TrackedObject<{
+      color: 'neutral' | 'critical';
+      hasTitle: boolean;
+    }>({
+      color: 'neutral',
+      hasTitle: false,
+    });
+
+    await render(
+      <template>
+        <HdsAlert @type="inline" @color={{state.color}} id="test-alert" as |A|>
+          {{#if state.hasTitle}}
+            <A.Title>This is the title</A.Title>
+          {{/if}}
+          <A.Description>This is the description</A.Description>
+        </HdsAlert>
+      </template>,
+    );
+    const description = find('#test-alert .hds-alert__description');
+    const descriptionId = description?.id ?? '';
+    assert.dom('#test-alert').hasAttribute('aria-labelledby', descriptionId);
+
+    state.hasTitle = true;
+    state.color = 'critical';
+    await settled();
+
+    const title = find('#test-alert .hds-alert__title');
+    const titleId = title?.id ?? '';
+    assert.notStrictEqual(titleId, '');
+    assert.notStrictEqual(titleId, descriptionId);
+    assert.dom('#test-alert').hasAttribute('aria-labelledby', titleId);
+  });
+
   // Alert dialogs
 
   // * Colors for alert usages which notify users: success, warning, critical
