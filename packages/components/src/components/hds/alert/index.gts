@@ -212,12 +212,14 @@ export default class HdsAlert extends Component<HdsAlertSignature> {
     // `alertdialog` must have an accessible name so we use either the
     // title or the description as label for the alert
     const label =
-      element.querySelector(TITLE_ELEMENT_SELECTOR) ||
+      element.querySelector(TITLE_ELEMENT_SELECTOR) ??
       element.querySelector(DESCRIPTION_ELEMENT_SELECTOR);
-    if (label) {
-      const labelId = label.getAttribute('id') || guidFor(element);
+    if (label !== null) {
+      const labelId = label.getAttribute('id') || guidFor(label);
       label.setAttribute('id', labelId);
       this._ariaLabelledBy = labelId;
+    } else {
+      this._ariaLabelledBy = undefined;
     }
   });
 
