@@ -122,6 +122,79 @@ module('Acceptance | Sidebar filter', function (hooks) {
       .exists({ count: 0 });
   });
 
+  // PAGES WITH NESTED PAGES
+
+  test('should show a page with nested pages as a link, without its nested pages, if it is not the current page', async function (assert) {
+    await visit('/tooling/mcp-server');
+    assert
+      .dom('.doc-page-sidebar__table-of-contents a[href="/tooling/ai-skills"]')
+      .exists();
+    assert
+      .dom(
+        '.doc-page-sidebar__table-of-contents a[href="/tooling/ai-skills/helios-to-carbon"]',
+      )
+      .doesNotExist();
+  });
+
+  test('should show the nested pages of a page if the page is the current page', async function (assert) {
+    await visit('/tooling/ai-skills');
+    assert
+      .dom(
+        '.doc-page-sidebar__table-of-contents a[href="/tooling/ai-skills/helios-to-carbon"]',
+      )
+      .exists();
+    assert
+      .dom(
+        '.doc-page-sidebar__table-of-contents a[href="/tooling/ai-skills/theming-readiness-audit"]',
+      )
+      .exists();
+  });
+
+  test('should show the nested pages of a page if one of them is the current page', async function (assert) {
+    await visit('/tooling/ai-skills/helios-to-carbon');
+    assert
+      .dom('.doc-page-sidebar__table-of-contents a[href="/tooling/ai-skills"]')
+      .exists();
+    assert
+      .dom(
+        '.doc-page-sidebar__table-of-contents a[href="/tooling/ai-skills/theming-readiness-audit"]',
+      )
+      .exists();
+  });
+
+  test('should show the parent page if filtering using the title of a nested page', async function (assert) {
+    await visit('/tooling/mcp-server');
+    await fillIn('.doc-page-sidebar__filter input[type="search"]', 'theming');
+    assert
+      .dom('.doc-page-sidebar__table-of-contents a[href="/tooling/ai-skills"]')
+      .exists();
+    assert
+      .dom(
+        '.doc-page-sidebar__table-of-contents a[href="/tooling/ai-skills/theming-readiness-audit"]',
+      )
+      .exists();
+    assert
+      .dom(
+        '.doc-page-sidebar__table-of-contents a[href="/tooling/ai-skills/helios-to-carbon"]',
+      )
+      .doesNotExist();
+  });
+
+  test('should show all the nested pages of a page if filtering using the title of the page', async function (assert) {
+    await visit('/tooling/mcp-server');
+    await fillIn('.doc-page-sidebar__filter input[type="search"]', 'AI skills');
+    assert
+      .dom(
+        '.doc-page-sidebar__table-of-contents a[href="/tooling/ai-skills/helios-to-carbon"]',
+      )
+      .exists();
+    assert
+      .dom(
+        '.doc-page-sidebar__table-of-contents a[href="/tooling/ai-skills/theming-readiness-audit"]',
+      )
+      .exists();
+  });
+
   // QUERY PARAMS
 
   test('all "folder" containers should be closed by default if the "current route" link is not inside any of them', async function (assert) {

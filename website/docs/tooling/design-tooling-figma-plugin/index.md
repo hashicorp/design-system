@@ -16,20 +16,13 @@ navigation:
     - generator
 ---
 
+!!! Info
+
+This plugin is in beta. [Provide feedback](https://forms.cloud.microsoft/r/Ka1D9i712k) on issues, report a bug, or suggest features that would improve your design workflow.
+!!!
+
 <section data-tab="Overview">
   @include "partials/overview.md"
-</section>
-
-<section data-tab="Table Generator">
-  @include "partials/table-generator.md"
-</section>
-
-<section data-tab="Visual Diff">
-  @include "partials/visual-diff.md"
-</section>
-
-<section data-tab="Update Service Icon Colors">
-  @include "partials/update-service-icon-colors.md"
 </section>
 
 <section data-tab="Version history">

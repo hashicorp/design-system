@@ -1,4 +1,15 @@
-Use Table Generator to create HDS tables without manually assembling repeated components. Configure the table structure, column properties, and cell content before generating it.
+---
+title: Table Generator
+description: Create HDS tables in Figma without manually assembling repeated components.
+caption: Create HDS tables in Figma without manually assembling repeated components.
+navigation:
+  keywords:
+    - figma
+    - table
+    - generator
+---
+
+Use **Table Generator** to create HDS tables without manually assembling repeated components. Configure the table structure, column properties, and cell content before generating it.
 
 ## Create a table
 

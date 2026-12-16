@@ -6,7 +6,7 @@
 const walkSync = require('walk-sync');
 const Plugin = require('broccoli-plugin');
 const fs = require('fs-extra');
-const { pick, set, isEqual } = require('lodash');
+const { pick, set, get, isEqual } = require('lodash');
 
 const CATEGORIES = [
   'about',
@@ -132,7 +132,12 @@ class TableOfContents extends Plugin {
 
     flatPageList.forEach((page) => {
       // we have to rebuild the full structure here
-      set(structuredPageTree, [...page.pageParents, page.pageName], page);
+      const treePath = [...page.pageParents, page.pageName];
+      // the pages nested under this one may have been added to the tree before it (eg. `folder/child/index` is sorted before `folder/index`)
+      // so we keep any existing children, instead of overwriting them with the page
+      const existingChildren = get(structuredPageTree, treePath);
+      // notice: we use a copy of the page so the children don't leak into the `flat` list
+      set(structuredPageTree, treePath, { ...page, ...existingChildren });
     });
 
     const toc = { flat: flatPageList, tree: structuredPageTree };

@@ -1,9 +1,14 @@
-!!! Info
-
-This plugin is in beta. [Provide feedback](https://forms.cloud.microsoft/r/Ka1D9i712k) on issues, report a bug, or suggest features that would improve your design workflow.
-!!!
-
 The [Helios Design Tooling Figma Plugin](https://www.figma.com/community/plugin/1572365910132690910) helps you create, assess, and work more efficiently with HDS Figma assets. Use it to automate repetitive design tasks, compare migration changes, and update service icon colors.
+
+## Available tools
+
+<ul>
+  {{#each this.tools as |tool|}}
+    <li><LinkTo @route="show" @model={{tool.pageURL}}>{{tool.title}}</LinkTo>
+      —
+      {{tool.caption}}</li>
+  {{/each}}
+</ul>
 
 ## Get started
 
