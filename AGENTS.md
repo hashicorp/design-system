@@ -48,7 +48,7 @@ pnpm changeset  # create a changeset before merging user-facing changes
 The `packages/components` library is the core reusable Ember component library for the Helios Design System. It provides accessible, consistent UI components for HashiCorp product teams, built with Ember.js and Glimmer using TypeScript and Handlebars.
 
 #### Tech stack
-- Components from this library are tested against minimum support target of Ember v5.12
+- Minimum supported Ember version is v5.12 (also the lowest version tested in CI)
 - TypeScript support via Glint
 - Creates single-file Glimmer components in `gts` format
 
