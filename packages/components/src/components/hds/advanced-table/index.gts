@@ -386,9 +386,8 @@ export default class HdsAdvancedTable<
           return;
         }
 
-        this._tableHeight = newTableHeight;
+        this._tableHeight = setTableHeightProperty(element, newTableHeight);
         this.scrollIndicatorDimensions = newDimensions;
-        setTableHeightProperty(element);
 
         if (this.hasStickyFirstColumn) {
           this.stickyColumnOffset = getStickyColumnLeftOffset(

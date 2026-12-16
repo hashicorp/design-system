@@ -10,7 +10,11 @@ import { modifier } from 'ember-modifier';
 import { on } from '@ember/modifier';
 import style from 'ember-style-modifier';
 
-import { BORDER_WIDTH, requestAnimationFrameWaiter } from './utils.ts';
+import {
+  BORDER_WIDTH,
+  TABLE_HEIGHT_PROPERTY,
+  requestAnimationFrameWaiter,
+} from './utils.ts';
 import { HdsAdvancedTableColumnReorderSideValues } from './types.ts';
 
 import type {
@@ -115,7 +119,7 @@ export default class HdsAdvancedTableThReorderDropTarget extends Component<HdsAd
       return;
     }
 
-    return `${tableHeight - BORDER_WIDTH * 2}px`;
+    return `calc(var(${TABLE_HEIGHT_PROPERTY}, ${tableHeight}px) - ${BORDER_WIDTH * 2}px)`;
   }
 
   @action
