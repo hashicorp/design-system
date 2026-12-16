@@ -13,6 +13,7 @@ import { concat } from '@ember/helper';
 
 import {
   BORDER_WIDTH,
+  TABLE_HEIGHT_PROPERTY,
   measureColumnWidth,
   parsePixel,
   requestAnimationFrameWaiter,
@@ -124,7 +125,7 @@ export default class HdsAdvancedTableThResizeHandle extends Component<HdsAdvance
       return;
     }
 
-    return `${tableHeight - BORDER_WIDTH * 2}px`;
+    return `calc(var(${TABLE_HEIGHT_PROPERTY}, ${tableHeight}px) - ${BORDER_WIDTH * 2}px)`;
   }
 
   get classNames(): string {

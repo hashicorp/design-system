@@ -22,7 +22,10 @@ import {
   HdsAdvancedTableDensityValues,
   HdsAdvancedTableVerticalAlignmentValues,
 } from './types.ts';
-import { requestAnimationFrameWaiter } from './utils.ts';
+import {
+  requestAnimationFrameWaiter,
+  setTableHeightProperty,
+} from './utils.ts';
 import HdsFilterBar from '../filter-bar/index.gts';
 import HdsApplicationState from '../application-state/index.gts';
 import HdsComposite from '../composite/index.gts';
@@ -383,7 +386,7 @@ export default class HdsAdvancedTable<
           return;
         }
 
-        this._tableHeight = newTableHeight;
+        this._tableHeight = setTableHeightProperty(element, newTableHeight);
         this.scrollIndicatorDimensions = newDimensions;
 
         if (this.hasStickyFirstColumn) {
@@ -422,6 +425,14 @@ export default class HdsAdvancedTable<
       this._resizeObserver.disconnect();
     };
   });
+
+  // takes the column widths only to re-run when they change, so the resize handles shrink with the table before it paints
+  private _syncTableHeight = modifier(
+    (element: HTMLDivElement, [columnWidths]: [string | undefined]) => {
+      void columnWidths;
+      setTableHeightProperty(element);
+    }
+  );
 
   private _setUpThead = modifier((element: HTMLDivElement) => {
     this._theadElement = element;
@@ -1062,6 +1073,7 @@ export default class HdsAdvancedTable<
                 --hds-var-advanced-table-sticky-column-offset=this.stickyColumnOffset
                 max-height=@maxHeight
               }}
+              {{this._syncTableHeight CM.gridTemplateColumns}}
               {{this._setUpScrollWrapper}}
               {{CM.syncColumnOrder CM.columns @columnOrder}}
               {{CM.syncWidthValues}}
