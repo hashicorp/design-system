@@ -4,7 +4,8 @@
  */
 
 import { module, test } from 'qunit';
-import { render, waitUntil } from '@ember/test-helpers';
+import { render, settled, waitUntil } from '@ember/test-helpers';
+import { TrackedObject } from 'tracked-built-ins';
 
 import {
   HdsAppSideNavPortal,
@@ -144,6 +145,56 @@ module('Integration | Component | hds/app-side-nav/portal', function (hooks) {
     assert
       .dom('[data-test-app-side-nav-panel]:nth-child(3)')
       .hasStyle({ visibility: 'visible' });
+  });
+
+  test('it shows the previous subnav again when the last one is removed', async function (assert) {
+    const state = new TrackedObject({ hasLastSubnav: true });
+
+    await render(
+      <template>
+        <HdsAppSideNavPortalTarget />
+        <HdsAppSideNavPortal data-test-app-side-nav-panel as |Nav|>
+          <Nav.Link @text="Some link content" @href="#" />
+        </HdsAppSideNavPortal>
+        <HdsAppSideNavPortal data-test-app-side-nav-panel as |Nav|>
+          <Nav.Link @text="Some other link content" @href="#" />
+        </HdsAppSideNavPortal>
+        {{#if state.hasLastSubnav}}
+          <HdsAppSideNavPortal data-test-app-side-nav-panel as |Nav|>
+            <Nav.Link @text="The last link content" @href="#" />
+          </HdsAppSideNavPortal>
+        {{/if}}
+      </template>,
+    );
+
+    assert
+      .dom('[data-test-app-side-nav-panel]:nth-child(2)')
+      .hasStyle({ visibility: 'hidden' });
+
+    state.hasLastSubnav = false;
+    await settled();
+
+    assert.dom('[data-test-app-side-nav-panel]').exists({ count: 2 });
+    assert
+      .dom('[data-test-app-side-nav-panel]:nth-child(1)')
+      .hasStyle({ visibility: 'hidden' });
+    assert
+      .dom('[data-test-app-side-nav-panel]:nth-child(2)')
+      .hasStyle({ visibility: 'visible' })
+      .hasAttribute('aria-hidden', 'false');
+
+    await waitUntil(() => {
+      const panels = document.querySelector(
+        '.hds-app-side-nav__content-panels',
+      );
+      return (
+        panels !== null &&
+        getComputedStyle(panels).transform === 'matrix(1, 0, 0, 1, -280, 0)'
+      );
+    });
+    assert
+      .dom('.hds-app-side-nav__content-panels')
+      .hasStyle({ transform: 'matrix(1, 0, 0, 1, -280, 0)' });
   });
 
   test('it sets transform on the container', async function (assert) {
