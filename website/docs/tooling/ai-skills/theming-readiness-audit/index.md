@@ -23,7 +23,7 @@ Theming allows applications to switch between visual appearances at runtime, e.g
 
 [Download the `theming-readiness-audit` skill (.zip)](/assets/tooling/ai-skills/theming-readiness-audit-skill-v1.zip)
 
-### Theme-responsive styles
+## Theme-responsive styles
 
 Certain styles in applications will need to be updated to support the introduction of light and dark themes, and further alignment to the IBM visual language.
 
@@ -33,7 +33,7 @@ Additionally, [HDS core palette colors](/foundations/colors?tab=palette#core-pal
 
 The skill contains two sets of core-to-semantic token maps. The first includes all 1:1 aliases between core and semantic tokens where the core token can be directly replaced with a semantic one. The second token map contains suggested core-to-semantic migrations. These migrations result in minor visual changes to existing HDS theme colors, but follow our suggestions on how to replace the usage of certain core tokens.
 
-### What the skill does
+## What the skill does
 
 - Review a repository's components and styles, and capture any styles that may not respond to theming.
 - Review usage of `--hds-core-color` CSS variables and evaluate if there is a direct replacement or a suggested replacement.

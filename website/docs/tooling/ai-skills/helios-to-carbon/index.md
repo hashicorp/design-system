@@ -24,7 +24,7 @@ Not all components have mappings because some components or arguments don't have
 
 [Download the `helios-to-carbon` skill (.zip)](/assets/tooling/ai-skills/helios-to-carbon-skill-v1.zip)
 
-### What the skill does
+## What the skill does
 
 - Identify Helios component usage in a target file, directory, or glob
 - Propose direct Carbon Web Component replacements
