@@ -13,7 +13,7 @@ import ShwTextH2 from 'showcase/components/shw/text/h2';
 import CodeFragmentWithLoremIpsum from 'showcase/components/page-components/dropdown/code-fragments/with-lorem-ipsum';
 
 const SubSectionWidth: TemplateOnlyComponent = <template>
-  <ShwTextH2>Width</ShwTextH2>
+  <ShwTextH2>Match toggle width</ShwTextH2>
 
   <ShwGrid @columns={{4}} @gap="2rem" as |SG|>
     {{#let (array false true) as |options|}}
