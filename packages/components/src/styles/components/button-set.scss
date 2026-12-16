@@ -23,5 +23,10 @@
       width: 100%;
       max-width: 100%;
     }
+
+    // make the Dropdown display the same as Button's so it behaves similarly and child heights stretch
+    > .hds-dropdown {
+      display: flex;
+    }
   }
 }

@@ -3376,6 +3376,9 @@ button.hds-button[href]::after {
   width: 100%;
   max-width: 100%;
 }
+.hds-button-set.hds-button-set--has-equal-widths > .hds-dropdown {
+  display: flex;
+}
 
 .hds-card__container {
   position: relative;
