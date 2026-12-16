@@ -772,8 +772,8 @@ end"
 
   // ASSERTION
 
-  test('it should throw an assertion if no value for @code is provided', async function (assert) {
-    const errorMessage = '@code for "Hds::CodeBlock" must have a valid value';
+  test('it should throw an assertion if no value for @value is provided', async function (assert) {
+    const errorMessage = '@value for "Hds::CodeBlock" must have a valid value';
     assert.expect(2);
     setupOnerror(function (error) {
       assert.strictEqual(error.message, `Assertion Failed: ${errorMessage}`);
@@ -790,7 +790,7 @@ end"
   });
 
   test('it should throw an assertion if @value is null', async function (assert) {
-    const errorMessage = '@code for "Hds::CodeBlock" must have a valid value';
+    const errorMessage = '@value for "Hds::CodeBlock" must have a valid value';
     assert.expect(1);
     setupOnerror(function (error) {
       assert.strictEqual(error.message, `Assertion Failed: ${errorMessage}`);
@@ -801,5 +801,32 @@ end"
         <HdsCodeBlock @value={{null}} />
       </template>,
     );
+  });
+
+  test('it renders an empty block when @value is an empty string and clears code when updated to an empty string', async function (assert) {
+    const context = new TrackedObject({ value: '' });
+
+    await render(
+      <template>
+        <HdsCodeBlock
+          @value={{context.value}}
+          @language="json"
+          id="test-code-block"
+        />
+      </template>,
+    );
+    assert.dom('#test-code-block pre code').hasText('');
+    assert.dom('#test-code-block .line-numbers-rows').doesNotExist();
+
+    context.value = '{ "foo": 1 }';
+    await settled();
+    assert.dom('#test-code-block .token.property').hasText('"foo"');
+    assert.dom('#test-code-block .line-numbers-rows').exists();
+
+    context.value = '';
+    await settled();
+    assert.dom('#test-code-block pre code').hasText('');
+    assert.dom('#test-code-block .token').doesNotExist();
+    assert.dom('#test-code-block .line-numbers-rows').doesNotExist();
   });
 });

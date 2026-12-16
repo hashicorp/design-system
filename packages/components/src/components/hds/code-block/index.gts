@@ -134,7 +134,7 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
     const code = this.args.value;
 
     assert(
-      '@code for "Hds::CodeBlock" must have a valid value',
+      '@value for "Hds::CodeBlock" must have a valid value',
       code !== undefined && code !== null
     );
 
@@ -189,8 +189,31 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
     const code = this.code;
     const language = this.language;
 
-    if (code) {
+    if (code.length > 0) {
       void waitForPromise(this._highlightCode(element, code, language));
+    } else if (this._prismCode.toString().length > 0) {
+      void waitForPromise(this._clearCode(element));
+    }
+  };
+
+  private _clearCode = async (element: HTMLElement): Promise<void> => {
+    await Promise.resolve();
+
+    if (this._isTornDown || this.code.length > 0) {
+      return;
+    }
+
+    this._prismCode = htmlSafe('');
+
+    const lineNumbers = element.querySelector('.line-numbers-rows');
+    if (lineNumbers !== null) {
+      element.removeChild(lineNumbers);
+    }
+
+    await renderSettled();
+
+    if (!this._isTornDown) {
+      this._updateCodeHeights();
     }
   };
 
@@ -202,7 +225,7 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
     try {
       const prism = await loadPrism();
 
-      if (this._isTornDown) {
+      if (this._isTornDown || this.code !== code) {
         return;
       }
 
