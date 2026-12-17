@@ -3,9 +3,47 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
+import { guidFor } from '@ember/object/internals';
 import { buildWaiter } from '@ember/test-waiters';
 
 export const BORDER_WIDTH = 1;
+
+export function getRowIdentity(
+  item: Record<string, unknown>,
+  identityKey: string | undefined,
+  indexPath: string
+): string {
+  if (identityKey === undefined || identityKey === '@identity') {
+    return guidFor(item);
+  }
+
+  if (identityKey === '@index') {
+    return indexPath;
+  }
+
+  let current: unknown = item;
+  for (const segment of identityKey.split('.')) {
+    if (
+      current === null ||
+      current === undefined ||
+      typeof current !== 'object'
+    ) {
+      current = undefined;
+      break;
+    }
+    current = (current as Record<string, unknown>)[segment];
+  }
+
+  if (
+    typeof current === 'string' ||
+    typeof current === 'number' ||
+    typeof current === 'boolean'
+  ) {
+    return String(current);
+  }
+
+  return guidFor(item);
+}
 
 const waiter = buildWaiter('raf-waiter');
 
