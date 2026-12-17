@@ -27,11 +27,6 @@ const SubSectionContent: TemplateOnlyComponent = <template>
   <ShwTextH3>Default widths</ShwTextH3>
 
   <ShwFlex @direction="column" as |SF|>
-    <SF.Item @label="One Button">
-      <HdsButtonSet>
-        <HdsButton @text="Submit" type="submit" />
-      </HdsButtonSet>
-    </SF.Item>
     <SF.Item @label="Two Buttons">
       <HdsButtonSet>
         <HdsButton @text="Submit" type="submit" />
@@ -42,11 +37,11 @@ const SubSectionContent: TemplateOnlyComponent = <template>
         />
       </HdsButtonSet>
     </SF.Item>
-    <SF.Item @label="Various Buttons">
+    <SF.Item @label="Various length Buttons">
       <HdsButtonSet>
         <HdsButton @text="First" type="submit" />
         <HdsButton @text="Second button" @color="secondary" @href="#" />
-        <HdsButton @text="Yet another button with longer text" @href="#" />
+        <HdsButton @text="Yet one more button example with even longer text" @href="#" />
       </HdsButtonSet>
     </SF.Item>
     <SF.Item @label="Button and Dropdown">
@@ -74,19 +69,15 @@ const SubSectionContent: TemplateOnlyComponent = <template>
 
   <ShwTextH3>Parent with max-width</ShwTextH3>
 
-  <ShwTextH4>Default width</ShwTextH4>
+  <ShwTextH4>Default width children</ShwTextH4>
 
   <ShwFlex @direction="column" as |SF|>
-    <SF.Item @label="Various Buttons">
+    <SF.Item @label="Various length Buttons">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet>
-          <HdsButton @text="This is a very long text" type="submit" />
-          <HdsButton
-            @text="This is also a very long text"
-            @color="secondary"
-            @href="https://hashicorp.com"
-          />
-          <HdsButton @text="Short" />
+          <HdsButton @text="First" type="submit" />
+          <HdsButton @text="Second button" @color="secondary" @href="#" />
+          <HdsButton @text="Yet one more button example with even longer text" @href="#" />
         </HdsButtonSet>
       </ShwOutliner>
     </SF.Item>
@@ -94,13 +85,13 @@ const SubSectionContent: TemplateOnlyComponent = <template>
 
   <ShwDivider @level={{2}} />
 
-  <ShwTextH4>Equal widths</ShwTextH4>
+  <ShwTextH4>Equal widths (@hasEqualWidths on parent)</ShwTextH4>
 
   <ShwFlex @direction="column" as |SF|>
     <SF.Item @label="Two Buttons">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet @hasEqualWidths={{true}}>
-          <HdsButton @text="Save" />
+          <HdsButton @text="Submit" />
           <HdsButton @text="Cancel" @color="secondary" @href="#" />
         </HdsButtonSet>
       </ShwOutliner>
@@ -109,7 +100,7 @@ const SubSectionContent: TemplateOnlyComponent = <template>
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet @hasEqualWidths={{true}}>
           <HdsButton
-            @text="This button has very long text which should wrap to multiple lines"
+            @text="This button has long text which should wrap to multiple lines"
             type="submit"
           />
           <HdsButton @text="Cancel" @color="secondary" @href="#" />
@@ -137,13 +128,13 @@ const SubSectionContent: TemplateOnlyComponent = <template>
         </HdsButtonSet>
       </ShwOutliner>
     </SF.Item>
-    <SF.Item @label="Dropdown with long text and Button">
+    <SF.Item @label="Dropdown with long text and Button with short text">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet @hasEqualWidths={{true}}>
           <HdsDropdown as |D|>
             <D.ToggleButton
               @color="secondary"
-              @text="This toggle has very long text which should wrap to multiple lines"
+              @text="This toggle has long text which should wrap to multiple lines"
             />
             <D.Title @text="Title Text" />
             <D.Description @text="Descriptive text goes here." />
@@ -161,11 +152,11 @@ const SubSectionContent: TemplateOnlyComponent = <template>
         </HdsButtonSet>
       </ShwOutliner>
     </SF.Item>
-    <SF.Item @label="Button with long text and Dropdown">
+    <SF.Item @label="Button with long text and Dropdown with short text">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet @hasEqualWidths={{true}}>
           <HdsButton
-            @text="This button has very long text which should wrap to multiple lines"
+            @text="This button has long text which should wrap to multiple lines"
             type="submit"
           />
           <HdsDropdown as |D|>
@@ -202,7 +193,7 @@ const SubSectionContent: TemplateOnlyComponent = <template>
     <SF.Item @label="Two Buttons">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet>
-          <HdsButton @text="Save" @isFullWidth={{true}} />
+          <HdsButton @text="Submit" @isFullWidth={{true}} />
           <HdsButton
             @text="Cancel"
             @isFullWidth={{true}}
@@ -216,7 +207,7 @@ const SubSectionContent: TemplateOnlyComponent = <template>
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet>
           <HdsButton
-            @text="This button has very long text which should wrap to multiple lines"
+            @text="This button has long text which should wrap to multiple lines"
             type="submit"
             @isFullWidth={{true}}
           />
@@ -229,7 +220,7 @@ const SubSectionContent: TemplateOnlyComponent = <template>
         </HdsButtonSet>
       </ShwOutliner>
     </SF.Item>
-    <SF.Item @label="Full width Dropdown and full width Button">
+    <SF.Item @label="Dropdown and Button">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet>
           <HdsDropdown @isFullWidth={{true}} as |D|>
@@ -250,13 +241,13 @@ const SubSectionContent: TemplateOnlyComponent = <template>
         </HdsButtonSet>
       </ShwOutliner>
     </SF.Item>
-    <SF.Item @label="Full width Dropdown with long text and full width Button">
+    <SF.Item @label="Dropdown with long text and Button with short text">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet>
           <HdsDropdown @isFullWidth={{true}} as |D|>
             <D.ToggleButton
               @color="secondary"
-              @text="This toggle has very long text which should wrap to multiple lines"
+              @text="This toggle has long text which should wrap to multiple lines"
             />
             <D.Title @text="Title Text" />
             <D.Description @text="Descriptive text goes here." />
@@ -274,11 +265,11 @@ const SubSectionContent: TemplateOnlyComponent = <template>
         </HdsButtonSet>
       </ShwOutliner>
     </SF.Item>
-    <SF.Item @label="Full width Button with long text and full width Dropdown">
+    <SF.Item @label="Button with long text and Dropdown with short text">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet>
           <HdsButton
-            @text="This button has very long text which should wrap to multiple lines"
+            @text="This button has long text which should wrap to multiple lines"
             type="submit"
             @isFullWidth={{true}}
           />
@@ -290,7 +281,7 @@ const SubSectionContent: TemplateOnlyComponent = <template>
         </HdsButtonSet>
       </ShwOutliner>
     </SF.Item>
-    <SF.Item @label="Two full width Dropdowns">
+    <SF.Item @label="Two Dropdowns">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet>
           <HdsDropdown @isFullWidth={{true}} as |D|>
@@ -314,12 +305,12 @@ const SubSectionContent: TemplateOnlyComponent = <template>
 
   <ShwFlex @direction="column" as |SF|>
     <SF.Item
-      @label="Default width Button with long text and a full width Button"
+      @label="Default width Button with long text and full width Button with short text"
     >
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet>
           <HdsButton
-            @text="This button has very long text which should wrap to multiple lines"
+            @text="This button has long text which should wrap to multiple lines"
             type="submit"
           />
           <HdsButton
@@ -399,22 +390,6 @@ const SubSectionContent: TemplateOnlyComponent = <template>
             >Delete</D.Interactive>
           </HdsDropdown>
           <HdsButton @text="Submit" type="submit" />
-        </HdsButtonSet>
-      </ShwOutliner>
-    </SF.Item>
-    <SF.Item @label="Default width icon-only Dropdown and full width Button">
-      <ShwOutliner {{style width="393px"}}>
-        <HdsButtonSet>
-          <HdsDropdown as |D|>
-            <D.ToggleIcon
-              @icon="more-horizontal"
-              @hasChevron={{false}}
-              @text="overflow menu"
-            />
-            <D.Interactive @href="#">Add</D.Interactive>
-            <D.Interactive @href="#">Add More</D.Interactive>
-          </HdsDropdown>
-          <HdsButton @text="Submit" type="submit" @isFullWidth={{true}} />
         </HdsButtonSet>
       </ShwOutliner>
     </SF.Item>
