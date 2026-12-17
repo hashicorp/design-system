@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2021, 2025
+ * Copyright IBM Corp. 2021, 2026
  * SPDX-License-Identifier: MPL-2.0
  */
 
@@ -25,11 +25,11 @@ const SubSectionWidth: TemplateOnlyComponent = <template>
           </div>
         </SG.Item>
         <SG.Item @label="matchToggleWidth={{option}}" as |SGI|>
-          <SGI.Label><code>ToggleButton</code> 100%</SGI.Label>
+          <SGI.Label><code>@isFullWidth</code></SGI.Label>
           <div class="shw-component-dropdown-fixed-height-container">
             <CodeFragmentWithLoremIpsum
+              @isFullWidth={{true}}
               @matchToggleWidth={{option}}
-              @toggleButtonWidth="100%"
             />
           </div>
         </SG.Item>
