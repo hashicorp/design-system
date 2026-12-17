@@ -41,7 +41,10 @@ const SubSectionContent: TemplateOnlyComponent = <template>
       <HdsButtonSet>
         <HdsButton @text="First" type="submit" />
         <HdsButton @text="Second button" @color="secondary" @href="#" />
-        <HdsButton @text="Yet one more button example with even longer text" @href="#" />
+        <HdsButton
+          @text="Yet one more button example with even longer text"
+          @href="#"
+        />
       </HdsButtonSet>
     </SF.Item>
     <SF.Item @label="Button and Dropdown">
@@ -72,12 +75,110 @@ const SubSectionContent: TemplateOnlyComponent = <template>
   <ShwTextH4>Default width children</ShwTextH4>
 
   <ShwFlex @direction="column" as |SF|>
+    <SF.Item @label="Two Buttons">
+      <ShwOutliner {{style width="393px"}}>
+        <HdsButtonSet>
+          <HdsButton @text="Submit" />
+          <HdsButton @text="Cancel" @color="secondary" @href="#" />
+        </HdsButtonSet>
+      </ShwOutliner>
+    </SF.Item>
+    <SF.Item @label="Two Buttons, one with long text">
+      <ShwOutliner {{style width="393px"}}>
+        <HdsButtonSet>
+          <HdsButton
+            @text="This button has long text which should wrap to multiple lines"
+            type="submit"
+          />
+          <HdsButton @text="Cancel" @color="secondary" @href="#" />
+        </HdsButtonSet>
+      </ShwOutliner>
+    </SF.Item>
+    <SF.Item @label="Dropdown and Button">
+      <ShwOutliner {{style width="393px"}}>
+        <HdsButtonSet>
+          <HdsDropdown as |D|>
+            <D.ToggleButton @color="secondary" @text="Actions" />
+            <D.Title @text="Title Text" />
+            <D.Description @text="Descriptive text goes here." />
+            <D.Interactive @href="#">Add</D.Interactive>
+            <D.Interactive @href="#">Add More</D.Interactive>
+            <D.Interactive @href="#">Add Another Thing Too</D.Interactive>
+            <D.Separator />
+            <D.Interactive
+              @route="components"
+              @icon="trash"
+              @color="critical"
+            >Delete</D.Interactive>
+          </HdsDropdown>
+          <HdsButton @text="Submit" type="submit" />
+        </HdsButtonSet>
+      </ShwOutliner>
+    </SF.Item>
+    <SF.Item @label="Dropdown with long text and Button with short text">
+      <ShwOutliner {{style width="393px"}}>
+        <HdsButtonSet>
+          <HdsDropdown as |D|>
+            <D.ToggleButton
+              @color="secondary"
+              @text="This toggle has long text which should wrap to multiple lines"
+            />
+            <D.Title @text="Title Text" />
+            <D.Description @text="Descriptive text goes here." />
+            <D.Interactive @href="#">Add</D.Interactive>
+            <D.Interactive @href="#">Add More</D.Interactive>
+            <D.Interactive @href="#">Add Another Thing Too</D.Interactive>
+            <D.Separator />
+            <D.Interactive
+              @route="components"
+              @icon="trash"
+              @color="critical"
+            >Delete</D.Interactive>
+          </HdsDropdown>
+          <HdsButton @text="Submit" type="submit" />
+        </HdsButtonSet>
+      </ShwOutliner>
+    </SF.Item>
+    <SF.Item @label="Button with long text and Dropdown with short text">
+      <ShwOutliner {{style width="393px"}}>
+        <HdsButtonSet>
+          <HdsButton
+            @text="This button has long text which should wrap to multiple lines"
+            type="submit"
+          />
+          <HdsDropdown as |D|>
+            <D.ToggleButton @color="secondary" @text="Actions" />
+            <D.Interactive @href="#">Add</D.Interactive>
+            <D.Interactive @href="#">Add More</D.Interactive>
+          </HdsDropdown>
+        </HdsButtonSet>
+      </ShwOutliner>
+    </SF.Item>
+    <SF.Item @label="Two Dropdowns">
+      <ShwOutliner {{style width="393px"}}>
+        <HdsButtonSet>
+          <HdsDropdown as |D|>
+            <D.ToggleButton @color="secondary" @text="Filter" />
+            <D.Interactive @href="#">Add</D.Interactive>
+            <D.Interactive @href="#">Add More</D.Interactive>
+          </HdsDropdown>
+          <HdsDropdown as |D|>
+            <D.ToggleButton @color="secondary" @text="Sort by" />
+            <D.Interactive @href="#">Add</D.Interactive>
+            <D.Interactive @href="#">Add More</D.Interactive>
+          </HdsDropdown>
+        </HdsButtonSet>
+      </ShwOutliner>
+    </SF.Item>
     <SF.Item @label="Various length Buttons">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet>
           <HdsButton @text="First" type="submit" />
           <HdsButton @text="Second button" @color="secondary" @href="#" />
-          <HdsButton @text="Yet one more button example with even longer text" @href="#" />
+          <HdsButton
+            @text="Yet one more button example with even longer text"
+            @href="#"
+          />
         </HdsButtonSet>
       </ShwOutliner>
     </SF.Item>
