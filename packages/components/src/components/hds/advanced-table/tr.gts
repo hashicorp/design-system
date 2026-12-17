@@ -89,6 +89,7 @@ export default class HdsAdvancedTableTr<T> extends Component<
   HdsAdvancedTableTrSignature<T>
 > {
   @tracked private isSelectedOverride?: boolean;
+  private _cellsByKey = new Map<string, HdsAdvancedTableCell<T>>();
 
   get selectionKey(): string | undefined {
     if (this.args.isSelectable && this.args.selectionScope === 'row') {
@@ -133,6 +134,30 @@ export default class HdsAdvancedTableTr<T> extends Component<
     return classes.join(' ');
   }
 
+  private _getOrCreateCell(columnKey: string): HdsAdvancedTableCell<T> {
+    let cell = this._cellsByKey.get(columnKey);
+
+    if (cell === undefined) {
+      const getContent = (): HdsAdvancedTableCell<T>['content'] => {
+        const { data } = this.args;
+        if (data === undefined || data === null) {
+          return undefined as HdsAdvancedTableCell<T>['content'];
+        }
+        return data[columnKey as keyof T] as HdsAdvancedTableCell<T>['content'];
+      };
+
+      cell = {
+        columnKey,
+        get content() {
+          return getContent();
+        },
+      };
+      this._cellsByKey.set(columnKey, cell);
+    }
+
+    return cell;
+  }
+
   get cells(): HdsAdvancedTableCell<T>[] {
     const { columnOrder, data } = this.args;
 
@@ -140,32 +165,11 @@ export default class HdsAdvancedTableTr<T> extends Component<
       return [];
     }
 
-    return columnOrder.map((columnKey) => ({
-      columnKey,
-      content: data[columnKey as keyof T] as HdsAdvancedTableCell<T>['content'],
-    }));
+    return columnOrder.map((columnKey) => this._getOrCreateCell(columnKey));
   }
 
   get orderedCells(): HdsAdvancedTableCell<T>[] | undefined {
-    const { columnOrder, data, hasReorderableColumns } = this.args;
-
-    if (columnOrder === undefined || data === undefined) {
-      return this.cells;
-    }
-
-    if (hasReorderableColumns) {
-      return columnOrder.reduce<HdsAdvancedTableCell<T>[]>((acc, key) => {
-        const cell = this.cells.find((cell) => cell.columnKey === key);
-
-        if (cell !== undefined) {
-          acc.push(cell);
-        }
-
-        return acc;
-      }, []);
-    } else {
-      return this.cells;
-    }
+    return this.cells;
   }
 
   onSelectionChange = (

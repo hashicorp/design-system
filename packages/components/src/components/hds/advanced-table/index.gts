@@ -22,7 +22,7 @@ import {
   HdsAdvancedTableDensityValues,
   HdsAdvancedTableVerticalAlignmentValues,
 } from './types.ts';
-import { requestAnimationFrameWaiter } from './utils.ts';
+import { getRowIdentity, requestAnimationFrameWaiter } from './utils.ts';
 import HdsFilterBar from '../filter-bar/index.gts';
 import HdsApplicationState from '../application-state/index.gts';
 import HdsComposite from '../composite/index.gts';
@@ -475,21 +475,23 @@ export default class HdsAdvancedTable<
 
     const ids: string[] = [];
 
-    const collect = (items: Record<string, unknown>[]) => {
-      items.forEach((item) => {
+    const collect = (items: Record<string, unknown>[], parentPath: string) => {
+      items.forEach((item, index) => {
+        const indexPath =
+          parentPath.length > 0 ? `${parentPath}.${index}` : String(index);
         const children = item[this.childrenKey] as
           | Record<string, unknown>
           | undefined;
 
         if (Array.isArray(children) && children.length > 0) {
-          ids.push(guidFor(item));
+          ids.push(getRowIdentity(item, this.identityKey, indexPath));
 
-          collect(children);
+          collect(children, indexPath);
         }
       });
     };
 
-    collect(model as Record<string, unknown>[]);
+    collect(model as Record<string, unknown>[], '');
 
     return ids;
   }
@@ -702,10 +704,14 @@ export default class HdsAdvancedTable<
   asTr = (comp: unknown) => comp as ComponentLike<YieldedHdsAdvancedTableTr<T>>;
 
   private _initializeExpandedRows(model: T[]) {
-    const traverse = (items: Record<string, unknown>[]) => {
-      items.forEach((item) => {
+    const traverse = (items: Record<string, unknown>[], parentPath: string) => {
+      items.forEach((item, index) => {
+        const indexPath =
+          parentPath.length > 0 ? `${parentPath}.${index}` : String(index);
         if (item['isOpen'] === true) {
-          this.expandedRowIds.add(guidFor(item));
+          this.expandedRowIds.add(
+            getRowIdentity(item, this.identityKey, indexPath)
+          );
         }
 
         const children = item[this.childrenKey] as
@@ -713,12 +719,12 @@ export default class HdsAdvancedTable<
           | undefined;
 
         if (Array.isArray(children) && children.length > 0) {
-          traverse(children);
+          traverse(children, indexPath);
         }
       });
     };
 
-    traverse(model as Record<string, unknown>[]);
+    traverse(model as Record<string, unknown>[], '');
   }
 
   private _runAssertions() {
@@ -1170,6 +1176,7 @@ export default class HdsAdvancedTable<
               <HdsAdvancedTableBody
                 @childrenKey={{this.childrenKey}}
                 @expandedRowIds={{this.expandedRowIds}}
+                @identityKey={{this.identityKey}}
                 {{! @glint-expect-error: [HDS-4380](https://hashicorp.atlassian.net/browse/HDS-4380) }}
                 @sortedModel={{sortBy this.sortCriteria @model}}
                 as |B|
@@ -1224,7 +1231,7 @@ export default class HdsAdvancedTable<
                           onClickToggle=(fn this.toggleRow row.id)
                           depth=row.depth
                           scope="row"
-                          newLabel=row.id
+                          newLabel=undefined
                           parentId=undefined
                           isStickyColumnPinned=this.isStickyColumnPinned
                         )
