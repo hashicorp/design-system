@@ -181,7 +181,22 @@ module('Integration | Component | hds/dropdown/toggle/icon', function (hooks) {
 
   // FULL WIDTH
 
-  test('it should render the full-width CSS class if @isFullWidth is true', async function (assert) {
+  test('it should not add the full-width class to the ToggleIcon by default', async function (assert) {
+    await render(
+      <template>
+        <HdsDropdownToggleIcon
+          @icon="user"
+          @text="user menu"
+          id="test-toggle-icon"
+        />
+      </template>,
+    );
+    assert
+      .dom('#test-toggle-icon')
+      .doesNotHaveClass('hds-dropdown-toggle-icon--width-full');
+  });
+
+  test('it should add the full-width class to the ToggleIcon if @isFullWidth is true', async function (assert) {
     await render(
       <template>
         <HdsDropdownToggleIcon
