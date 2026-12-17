@@ -10,6 +10,7 @@
 .hds-button-set {
   display: flex;
   gap: 16px;
+  align-items: flex-start;
 
   &.hds-button-set--has-equal-widths {
     display: grid;
@@ -22,11 +23,6 @@
     .hds-dropdown-toggle-icon {
       width: 100%;
       max-width: 100%;
-    }
-
-    // make the Dropdown display the same as Button's so it behaves similarly and child heights stretch
-    > .hds-dropdown {
-      display: flex;
     }
   }
 }
