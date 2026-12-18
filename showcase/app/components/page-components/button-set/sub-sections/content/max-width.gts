@@ -6,7 +6,6 @@
 import type { TemplateOnlyComponent } from '@ember/component/template-only';
 import style from 'ember-style-modifier';
 
-import ShwTextH2 from 'showcase/components/shw/text/h2';
 import ShwTextH3 from 'showcase/components/shw/text/h3';
 import ShwTextH4 from 'showcase/components/shw/text/h4';
 import ShwOutliner from 'showcase/components/shw/outliner';
@@ -19,44 +18,8 @@ import {
 } from '@hashicorp/design-system-components/components';
 
 import CodeFragmentWithGenericContent from 'showcase/components/page-components/button-set/code-fragments/with-generic-content';
-import CodeFragmentWithLoadingState from 'showcase/components/page-components/button-set/code-fragments/with-loading-state';
 
-const SubSectionContent: TemplateOnlyComponent = <template>
-  <ShwTextH2>Content</ShwTextH2>
-
-  <ShwTextH3>Default widths</ShwTextH3>
-
-  <ShwFlex @direction="column" as |SF|>
-    <SF.Item @label="Two Buttons">
-      <HdsButtonSet>
-        <HdsButton @text="Submit" type="submit" />
-        <HdsButton
-          @text="Cancel"
-          @color="secondary"
-          @href="https://hashicorp.com"
-        />
-      </HdsButtonSet>
-    </SF.Item>
-    <SF.Item @label="Various length Buttons">
-      <HdsButtonSet>
-        <HdsButton @text="First" type="submit" />
-        <HdsButton @text="Second button" @color="secondary" @href="#" />
-        <HdsButton
-          @text="Yet one more button example with even longer text"
-          @href="#"
-        />
-      </HdsButtonSet>
-    </SF.Item>
-    <SF.Item @label="Button and Dropdown">
-      <HdsButtonSet>
-        <CodeFragmentWithGenericContent />
-        <HdsButton @text="Submit" type="submit" />
-      </HdsButtonSet>
-    </SF.Item>
-  </ShwFlex>
-
-  <ShwDivider @level={{2}} />
-
+const SubSectionContentMaxWidth: TemplateOnlyComponent = <template>
   <ShwTextH3>Parent with max-width</ShwTextH3>
 
   <ShwTextH4>Default width children</ShwTextH4>
@@ -335,21 +298,6 @@ const SubSectionContent: TemplateOnlyComponent = <template>
   </ShwFlex>
 
   <ShwDivider />
-
-  <ShwTextH2>Demos</ShwTextH2>
-
-  <ShwTextH3>Idle/Loading states (click 'Save' to toggle)</ShwTextH3>
-
-  <ShwFlex @direction="column" as |SF|>
-    <SF.Item @label="with default width Buttons">
-      <CodeFragmentWithLoadingState @hasEqualWidths={{false}} />
-    </SF.Item>
-    <SF.Item @label="with equal width Buttons">
-      <ShwOutliner {{style width="393px"}}>
-        <CodeFragmentWithLoadingState />
-      </ShwOutliner>
-    </SF.Item>
-  </ShwFlex>
 </template>;
 
-export default SubSectionContent;
+export default SubSectionContentMaxWidth;
