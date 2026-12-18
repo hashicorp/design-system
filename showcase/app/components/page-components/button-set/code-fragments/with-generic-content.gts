@@ -15,7 +15,7 @@ interface CodeFragmentWithGenericContentSignature {
   };
 }
 
-const CodeFragmentDropdownWithGenericContent: TemplateOnlyComponent<CodeFragmentWithGenericContentSignature> =
+const CodeFragmentWithDropdownGenericContent: TemplateOnlyComponent<CodeFragmentWithGenericContentSignature> =
   <template>
     <HdsDropdown @isFullWidth={{@isFullWidth}} as |D|>
       <D.ToggleButton @color="secondary" @text={{if @text @text "Actions"}} />
@@ -33,4 +33,4 @@ const CodeFragmentDropdownWithGenericContent: TemplateOnlyComponent<CodeFragment
     </HdsDropdown>
   </template>;
 
-export default CodeFragmentDropdownWithGenericContent;
+export default CodeFragmentWithDropdownGenericContent;

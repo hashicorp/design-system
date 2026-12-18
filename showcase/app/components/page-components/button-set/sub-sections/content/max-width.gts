@@ -17,7 +17,7 @@ import {
   HdsButton,
 } from '@hashicorp/design-system-components/components';
 
-import CodeFragmentWithGenericContent from 'showcase/components/page-components/button-set/code-fragments/with-generic-content';
+import CodeFragmentWithDropdownGenericContent from 'showcase/components/page-components/button-set/code-fragments/with-generic-content';
 
 const SubSectionContentMaxWidth: TemplateOnlyComponent = <template>
   <ShwTextH3>Parent with max-width</ShwTextH3>
@@ -47,7 +47,7 @@ const SubSectionContentMaxWidth: TemplateOnlyComponent = <template>
     <SF.Item @label="Dropdown and Button">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet>
-          <CodeFragmentWithGenericContent />
+          <CodeFragmentWithDropdownGenericContent />
           <HdsButton @text="Submit" type="submit" />
         </HdsButtonSet>
       </ShwOutliner>
@@ -55,7 +55,7 @@ const SubSectionContentMaxWidth: TemplateOnlyComponent = <template>
     <SF.Item @label="Dropdown with long text and Button with short text">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet>
-          <CodeFragmentWithGenericContent
+          <CodeFragmentWithDropdownGenericContent
             @text="This button has long text and should wrap to multiple lines"
           />
           <HdsButton @text="Submit" type="submit" />
@@ -69,15 +69,15 @@ const SubSectionContentMaxWidth: TemplateOnlyComponent = <template>
             @text="This button has long text which should wrap to multiple lines"
             type="submit"
           />
-          <CodeFragmentWithGenericContent />
+          <CodeFragmentWithDropdownGenericContent />
         </HdsButtonSet>
       </ShwOutliner>
     </SF.Item>
     <SF.Item @label="Two Dropdowns">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet>
-          <CodeFragmentWithGenericContent @text="Filter" />
-          <CodeFragmentWithGenericContent @text="Sort by" />
+          <CodeFragmentWithDropdownGenericContent @text="Filter" />
+          <CodeFragmentWithDropdownGenericContent @text="Sort by" />
         </HdsButtonSet>
       </ShwOutliner>
     </SF.Item>
@@ -122,7 +122,7 @@ const SubSectionContentMaxWidth: TemplateOnlyComponent = <template>
     <SF.Item @label="Dropdown and Button">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet @hasEqualWidths={{true}}>
-          <CodeFragmentWithGenericContent />
+          <CodeFragmentWithDropdownGenericContent />
           <HdsButton @text="Submit" type="submit" />
         </HdsButtonSet>
       </ShwOutliner>
@@ -130,7 +130,7 @@ const SubSectionContentMaxWidth: TemplateOnlyComponent = <template>
     <SF.Item @label="Dropdown with long text and Button with short text">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet @hasEqualWidths={{true}}>
-          <CodeFragmentWithGenericContent
+          <CodeFragmentWithDropdownGenericContent
             @text="This button has long text and should wrap to multiple lines"
           />
           <HdsButton @text="Submit" type="submit" />
@@ -144,15 +144,15 @@ const SubSectionContentMaxWidth: TemplateOnlyComponent = <template>
             @text="This button has long text which should wrap to multiple lines"
             type="submit"
           />
-          <CodeFragmentWithGenericContent />
+          <CodeFragmentWithDropdownGenericContent />
         </HdsButtonSet>
       </ShwOutliner>
     </SF.Item>
     <SF.Item @label="Two Dropdowns">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet @hasEqualWidths={{true}}>
-          <CodeFragmentWithGenericContent @text="Filter" />
-          <CodeFragmentWithGenericContent @text="Sort by" />
+          <CodeFragmentWithDropdownGenericContent @text="Filter" />
+          <CodeFragmentWithDropdownGenericContent @text="Sort by" />
         </HdsButtonSet>
       </ShwOutliner>
     </SF.Item>
@@ -196,7 +196,7 @@ const SubSectionContentMaxWidth: TemplateOnlyComponent = <template>
     <SF.Item @label="Dropdown and Button">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet>
-          <CodeFragmentWithGenericContent @isFullWidth={{true}} />
+          <CodeFragmentWithDropdownGenericContent @isFullWidth={{true}} />
           <HdsButton @text="Submit" type="submit" @isFullWidth={{true}} />
         </HdsButtonSet>
       </ShwOutliner>
@@ -204,7 +204,7 @@ const SubSectionContentMaxWidth: TemplateOnlyComponent = <template>
     <SF.Item @label="Dropdown with long text and Button with short text">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet>
-          <CodeFragmentWithGenericContent
+          <CodeFragmentWithDropdownGenericContent
             @isFullWidth={{true}}
             @text="This button has long text and should wrap to multiple lines"
           />
@@ -220,18 +220,18 @@ const SubSectionContentMaxWidth: TemplateOnlyComponent = <template>
             type="submit"
             @isFullWidth={{true}}
           />
-          <CodeFragmentWithGenericContent @isFullWidth={{true}} />
+          <CodeFragmentWithDropdownGenericContent @isFullWidth={{true}} />
         </HdsButtonSet>
       </ShwOutliner>
     </SF.Item>
     <SF.Item @label="Two Dropdowns">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet>
-          <CodeFragmentWithGenericContent
+          <CodeFragmentWithDropdownGenericContent
             @isFullWidth={{true}}
             @text="Filter"
           />
-          <CodeFragmentWithGenericContent
+          <CodeFragmentWithDropdownGenericContent
             @isFullWidth={{true}}
             @text="Sort by"
           />
@@ -274,7 +274,7 @@ const SubSectionContentMaxWidth: TemplateOnlyComponent = <template>
     <SF.Item @label="Default width Dropdown and full width Button">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet>
-          <CodeFragmentWithGenericContent @text="Select option" />
+          <CodeFragmentWithDropdownGenericContent @text="Select option" />
           <HdsButton @text="Submit" type="submit" @isFullWidth={{true}} />
         </HdsButtonSet>
       </ShwOutliner>
@@ -283,14 +283,14 @@ const SubSectionContentMaxWidth: TemplateOnlyComponent = <template>
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet>
           <HdsButton @text="Submit" type="submit" @isFullWidth={{true}} />
-          <CodeFragmentWithGenericContent @text="Select option" />
+          <CodeFragmentWithDropdownGenericContent @text="Select option" />
         </HdsButtonSet>
       </ShwOutliner>
     </SF.Item>
     <SF.Item @label="Full width Dropdown and default width Button">
       <ShwOutliner {{style width="393px"}}>
         <HdsButtonSet>
-          <CodeFragmentWithGenericContent @isFullWidth={{true}} />
+          <CodeFragmentWithDropdownGenericContent @isFullWidth={{true}} />
           <HdsButton @text="Submit" type="submit" />
         </HdsButtonSet>
       </ShwOutliner>

@@ -14,7 +14,7 @@ import {
   HdsButton,
 } from '@hashicorp/design-system-components/components';
 
-import CodeFragmentWithGenericContent from 'showcase/components/page-components/button-set/code-fragments/with-generic-content';
+import CodeFragmentWithDropdownGenericContent from 'showcase/components/page-components/button-set/code-fragments/with-generic-content';
 
 const SubSectionContentDefaultWidth: TemplateOnlyComponent = <template>
   <ShwTextH3>Parent with default width and default width children</ShwTextH3>
@@ -42,7 +42,7 @@ const SubSectionContentDefaultWidth: TemplateOnlyComponent = <template>
     </SF.Item>
     <SF.Item @label="Button and Dropdown">
       <HdsButtonSet>
-        <CodeFragmentWithGenericContent />
+        <CodeFragmentWithDropdownGenericContent />
         <HdsButton @text="Submit" type="submit" />
       </HdsButtonSet>
     </SF.Item>
