@@ -8,7 +8,8 @@ import { pageTitle } from 'ember-page-title';
 
 import ShwTextH1 from 'showcase/components/shw/text/h1';
 
-import SubSectionContent from 'showcase/components/page-components/button-set/sub-sections/content';
+import SubSectionContent from 'showcase/components/page-components/button-set/sub-sections/content/index';
+import SubSectionDemos from 'showcase/components/page-components/button-set/sub-sections/demos';
 
 const ButtonSetIndex: TemplateOnlyComponent = <template>
   {{pageTitle "ButtonSet Component"}}
@@ -17,6 +18,7 @@ const ButtonSetIndex: TemplateOnlyComponent = <template>
 
   <section data-test-percy>
     <SubSectionContent />
+    <SubSectionDemos />
   </section>
 </template>;
 

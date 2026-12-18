@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2021, 2025
+ * Copyright IBM Corp. 2021, 2026
  * SPDX-License-Identifier: MPL-2.0
  */
 
@@ -12,8 +12,8 @@ import ShwTextH2 from 'showcase/components/shw/text/h2';
 
 import CodeFragmentWithLoremIpsum from 'showcase/components/page-components/dropdown/code-fragments/with-lorem-ipsum';
 
-const SubSectionWidth: TemplateOnlyComponent = <template>
-  <ShwTextH2>Width</ShwTextH2>
+const SubSectionMatchToggleWidth: TemplateOnlyComponent = <template>
+  <ShwTextH2>Match toggle width</ShwTextH2>
 
   <ShwGrid @columns={{4}} @gap="2rem" as |SG|>
     {{#let (array false true) as |options|}}
@@ -25,11 +25,11 @@ const SubSectionWidth: TemplateOnlyComponent = <template>
           </div>
         </SG.Item>
         <SG.Item @label="matchToggleWidth={{option}}" as |SGI|>
-          <SGI.Label><code>ToggleButton</code> 100%</SGI.Label>
+          <SGI.Label><code>@isFullWidth</code></SGI.Label>
           <div class="shw-component-dropdown-fixed-height-container">
             <CodeFragmentWithLoremIpsum
+              @isFullWidth={{true}}
               @matchToggleWidth={{option}}
-              @toggleButtonWidth="100%"
             />
           </div>
         </SG.Item>
@@ -62,4 +62,4 @@ const SubSectionWidth: TemplateOnlyComponent = <template>
   <ShwDivider @level={{2}} />
 </template>;
 
-export default SubSectionWidth;
+export default SubSectionMatchToggleWidth;

@@ -10,4 +10,19 @@
 .hds-button-set {
   display: flex;
   gap: 16px;
+  align-items: flex-start;
+
+  &.hds-button-set--has-equal-widths {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+
+    > .hds-button,
+    > .hds-dropdown,
+    .hds-dropdown-toggle-button,
+    .hds-dropdown-toggle-icon {
+      width: 100%;
+      max-width: 100%;
+    }
+  }
 }

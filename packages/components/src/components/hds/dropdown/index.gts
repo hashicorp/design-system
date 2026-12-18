@@ -44,6 +44,7 @@ export const POSITIONS: HdsDropdownPositions[] = Object.values(
 export interface HdsDropdownSignature {
   Args: {
     height?: string;
+    isFullWidth?: boolean;
     isInline?: boolean;
     isOpen?: HdsPopoverPrimitiveSignature['Args']['isOpen'];
     listPosition?: HdsDropdownPositions;
@@ -133,6 +134,11 @@ export default class HdsDropdown extends Component<HdsDropdownSignature> {
       classes.push('hds-dropdown--is-inline');
     }
 
+    // add a class based on the @isFullWidth argument
+    if (this.args.isFullWidth) {
+      classes.push('hds-dropdown--width-full');
+    }
+
     return classes.join(' ');
   }
 
@@ -188,11 +194,13 @@ export default class HdsDropdown extends Component<HdsDropdownSignature> {
             ToggleButton=(component
               HdsDropdownToggleButton
               isOpen=PP.isOpen
+              isFullWidth=@isFullWidth
               setupPrimitiveToggle=PP.setupPrimitiveToggle
             )
             ToggleIcon=(component
               HdsDropdownToggleIcon
               isOpen=PP.isOpen
+              isFullWidth=@isFullWidth
               setupPrimitiveToggle=PP.setupPrimitiveToggle
             )
             close=PP.hidePopover

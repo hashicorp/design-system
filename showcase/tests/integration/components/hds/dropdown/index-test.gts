@@ -239,6 +239,108 @@ module('Integration | Component | hds/dropdown/index', function (hooks) {
     assert.dom('.hds-dropdown__content').hasStyle({ width: '100px' });
   });
 
+  // FULL WIDTH
+
+  test('it should not add the full-width class to the Dropdown container by default', async function (assert) {
+    await render(
+      <template>
+        <HdsDropdown id="test-dropdown" as |D|>
+          <D.ToggleButton @text="toggle button" id="test-toggle-button" />
+          <D.Interactive @route="page-components.dropdown">
+            interactive
+          </D.Interactive>
+        </HdsDropdown>
+      </template>,
+    );
+    assert.dom('#test-dropdown').doesNotHaveClass('hds-dropdown--width-full');
+  });
+
+  test('it should add the full-width class to the Dropdown container if @isFullWidth is true', async function (assert) {
+    await render(
+      <template>
+        <HdsDropdown id="test-dropdown" @isFullWidth={{true}} as |D|>
+          <D.ToggleButton @text="toggle button" id="test-toggle-button" />
+          <D.Interactive @route="page-components.dropdown">
+            interactive
+          </D.Interactive>
+        </HdsDropdown>
+      </template>,
+    );
+    assert.dom('#test-dropdown').hasClass('hds-dropdown--width-full');
+  });
+
+  test('it should add the full-width class to the ToggleButton if @isFullWidth is true', async function (assert) {
+    await render(
+      <template>
+        <HdsDropdown id="test-dropdown" @isFullWidth={{true}} as |D|>
+          <D.ToggleButton @text="toggle button" id="test-toggle-button" />
+          <D.Interactive @route="page-components.dropdown">
+            interactive
+          </D.Interactive>
+        </HdsDropdown>
+      </template>,
+    );
+    assert
+      .dom('#test-toggle-button')
+      .hasClass('hds-dropdown-toggle-button--width-full');
+  });
+
+  test('it should not add the full-width class to the ToggleButton by default', async function (assert) {
+    await render(
+      <template>
+        <HdsDropdown id="test-dropdown" as |D|>
+          <D.ToggleButton @text="toggle button" id="test-toggle-button" />
+          <D.Interactive @route="page-components.dropdown">
+            interactive
+          </D.Interactive>
+        </HdsDropdown>
+      </template>,
+    );
+    assert
+      .dom('#test-toggle-button')
+      .doesNotHaveClass('hds-dropdown-toggle-button--width-full');
+  });
+
+  test('it should add the full-width class to the ToggleIcon if @isFullWidth is true', async function (assert) {
+    await render(
+      <template>
+        <HdsDropdown id="test-dropdown" @isFullWidth={{true}} as |D|>
+          <D.ToggleIcon
+            @icon="user"
+            @text="toggle icon"
+            id="test-toggle-icon"
+          />
+          <D.Interactive @route="page-components.dropdown">
+            interactive
+          </D.Interactive>
+        </HdsDropdown>
+      </template>,
+    );
+    assert
+      .dom('#test-toggle-icon')
+      .hasClass('hds-dropdown-toggle-icon--width-full');
+  });
+
+  test('it should not add the full-width class to the ToggleIcon by default', async function (assert) {
+    await render(
+      <template>
+        <HdsDropdown id="test-dropdown" as |D|>
+          <D.ToggleIcon
+            @icon="user"
+            @text="toggle icon"
+            id="test-toggle-icon"
+          />
+          <D.Interactive @route="page-components.dropdown">
+            interactive
+          </D.Interactive>
+        </HdsDropdown>
+      </template>,
+    );
+    assert
+      .dom('#test-toggle-icon')
+      .doesNotHaveClass('hds-dropdown-toggle-icon--width-full');
+  });
+
   // PRESERVE DISCLOSED CONTENT WHEN INTERACTED WITH
 
   test('it should preserve the content visible when interacted with', async function (assert) {
