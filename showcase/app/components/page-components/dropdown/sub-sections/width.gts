@@ -62,4 +62,4 @@ const SubSectionMatchToggleWidth: TemplateOnlyComponent = <template>
   <ShwDivider @level={{2}} />
 </template>;
 
-export default SubSectionWidth;
+export default SubSectionMatchToggleWidth;
