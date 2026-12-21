@@ -47,6 +47,12 @@ In contexts where the Dropdown needs to be _inline_, to inherit the alignment fr
 
 [[code-snippets/dropdown-list-placement-inline]]
 
+### Full-width
+
+Set `@isFullWidth` to `true` to make the Dropdown and its toggle take up the full width of the parent container. It’s set to `false` by default.
+
+[[code-snippets/dropdown-full-width]]
+
 ### Collision detection
 
 Setting the `@enableCollisionDetection` argument to `true` will automatically adapt the list position relative to the viewport to avoid collisions with the browser window boundaries. This means that when an end-user scrolls the page, or resizes the browser, the position of the list on the page dynamically adapts to these changes.

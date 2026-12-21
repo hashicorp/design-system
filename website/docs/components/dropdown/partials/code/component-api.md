@@ -67,6 +67,9 @@ The Dropdown component is composed of different child components each with their
   <C.Property @name="isInline" @type="boolean" @default="false">
     If an `@isInline` parameter is provided, then the element will be displayed as `inline-block` (useful to achieve specific layouts like in a container with right alignment). Otherwise, it will have a `block` layout.
   </C.Property>
+  <C.Property @name="isFullWidth" @type="boolean" @default="false">
+    Indicates that the Dropdown and its toggle should take up the full width of the parent container.
+  </C.Property>
   <C.Property @name="enableCollisionDetection" @type="boolean" @default="false">
     Setting it to `true` will automatically flip the list position to remain visible when near the edges of the viewport.
   </C.Property>
@@ -159,6 +162,9 @@ The `Dropdown::Toggle::Icon` component, yielded as contextual component.
     Per design, `false` is only currently allowed when the "more-horizontal" or "more-vertical" icons are used; it is set to `true` by default.
   </C.Property>
   <C.Property @name="imageSrc" @type="string"/>
+  <C.Property @name="isFullWidth" @type="boolean" @default="false">
+    Indicates that the toggle should take up the full width of the parent container.
+  </C.Property>
   <C.Property @name="...attributes">
     This component supports use of [`...attributes`](https://guides.emberjs.com/release/in-depth-topics/patterns-for-components/#toc_attribute-ordering).
   </C.Property>

@@ -16,7 +16,14 @@ Other button-like components, such as the [Dropdown](/components/dropdown), can 
 
 ### Equal width buttons
 
-If you want buttons with equal widths, set `@isFullWidth` to `true` on the `Button` components. Since the ButtonSet is full-width (100%) by default, you will likely want to constrain its overall width by adding a `max-width` to the `ButtonSet` container (via an inline style or CSS class).
+!!! Info
+
+**Equal widths with mixed children**
+
+Setting `@isFullWidth` on each child produces roughly equal widths, but a `Button` and a `Dropdown` can differ slightly because their structures differ. Use `@hasEqualWidths` on the `ButtonSet` for truly equal widths.
+!!!
+
+If you want buttons with equal widths, set `@hasEqualWidths` to `true` on the `ButtonSet`. This also works with other button-like children, such as the [Dropdown](/components/dropdown). Since the ButtonSet is full-width (100%) by default, you will likely want to constrain its overall width by adding a `max-width` to the `ButtonSet` container (via an inline style or CSS class).
 
 [[code-snippets/button-set-width]]
 

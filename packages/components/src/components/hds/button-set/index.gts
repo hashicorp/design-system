@@ -3,15 +3,31 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import type { TemplateOnlyComponent } from '@ember/component/template-only';
+import Component from '@glimmer/component';
+
 export interface HdsButtonSetSignature {
+  Args: {
+    hasEqualWidths?: boolean;
+  };
   Blocks: { default: [] };
   Element: HTMLDivElement;
 }
-const HdsButtonSet: TemplateOnlyComponent<HdsButtonSetSignature> = <template>
-  <div class="hds-button-set" ...attributes>
-    {{yield}}
-  </div>
-</template>;
 
-export default HdsButtonSet;
+export default class HdsButtonSet extends Component<HdsButtonSetSignature> {
+  get classNames(): string {
+    const classes = ['hds-button-set'];
+
+    // add a class based on the @hasEqualWidths argument
+    if (this.args.hasEqualWidths) {
+      classes.push('hds-button-set--has-equal-widths');
+    }
+
+    return classes.join(' ');
+  }
+
+  <template>
+    <div class={{this.classNames}} ...attributes>
+      {{yield}}
+    </div>
+  </template>
+}

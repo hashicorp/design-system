@@ -31,4 +31,22 @@ module('Integration | Component | hds/button-set/index', function (hooks) {
     );
     assert.dom('#test-button-set .hds-button').exists();
   });
+
+  // ARGUMENTS
+
+  test('it should not render the equal-widths CSS class by default', async function (assert) {
+    await render(<template><HdsButtonSet id="test-button-set" /></template>);
+    assert
+      .dom('#test-button-set')
+      .doesNotHaveClass('hds-button-set--has-equal-widths');
+  });
+
+  test('it should render the equal-widths CSS class when @hasEqualWidths is true', async function (assert) {
+    await render(
+      <template>
+        <HdsButtonSet id="test-button-set" @hasEqualWidths={{true}} />
+      </template>,
+    );
+    assert.dom('#test-button-set').hasClass('hds-button-set--has-equal-widths');
+  });
 });

@@ -27,17 +27,15 @@ export default class LocalComponent extends Component {
   };
 
   <template>
-    <HdsButtonSet {{style width="15rem"}}>
+    <HdsButtonSet @hasEqualWidths={{true}} {{style maxWidth="15rem"}}>
       <HdsButton
         @icon={{if this.isLoading "loading"}}
         @text={{if this.isLoading "Loading" "Save"}}
-        @isFullWidth={{true}}
         {{on "click" this.toggleIsLoading}}
       />
       <HdsButton
         @text="Cancel"
         @color="secondary"
-        @isFullWidth={{true}}
         {{on "click" this.cancelLoading}}
       />
     </HdsButtonSet>

@@ -160,6 +160,16 @@ const SubSectionToggles: TemplateOnlyComponent = <template>
           />
         </SF.Item>
       {{/each}}
+      <SF.Item @label="{{capitalize color}}, full width">
+        <ShwOutliner {{style width="300px"}}>
+          <HdsDropdownToggleIcon
+            @icon="user"
+            @text="user menu"
+            @color={{color}}
+            @isFullWidth={{true}}
+          />
+        </ShwOutliner>
+      </SF.Item>
     </ShwFlex>
   {{/each}}
 
@@ -177,6 +187,16 @@ const SubSectionToggles: TemplateOnlyComponent = <template>
           />
         </SF.Item>
       {{/each}}
+      <SF.Item @label="{{capitalize color}}, full width">
+        <ShwOutliner {{style width="300px"}}>
+          <HdsDropdownToggleIcon
+            @imageSrc="/assets/images/avatar.png"
+            @text="user menu"
+            @color={{color}}
+            @isFullWidth={{true}}
+          />
+        </ShwOutliner>
+      </SF.Item>
     </ShwFlex>
   {{/each}}
 
@@ -216,6 +236,17 @@ const SubSectionToggles: TemplateOnlyComponent = <template>
           />
         </SF.Item>
       {{/each}}
+      <SF.Item @label="{{capitalize color}}, full width">
+        <ShwOutliner {{style width="300px"}}>
+          <HdsDropdownToggleIcon
+            @icon="more-horizontal"
+            @hasChevron={{false}}
+            @text="overflow menu"
+            @color={{color}}
+            @isFullWidth={{true}}
+          />
+        </ShwOutliner>
+      </SF.Item>
     </ShwFlex>
   {{/each}}
 

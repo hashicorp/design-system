@@ -47,6 +47,7 @@ export interface HdsDropdownToggleIconSignature {
     icon?: HdsIconSignature['Args']['name'];
     imageSrc?: string;
     isOpen?: boolean;
+    isFullWidth?: boolean;
     color?: HdsDropdownToggleIconColors;
     size?: HdsDropdownToggleIconSizes;
     text: string;
@@ -157,6 +158,11 @@ export default class HdsDropdownToggleIcon extends Component<HdsDropdownToggleIc
     // add a class based on the @hasChevron argument
     if (this.hasChevron) {
       classes.push('hds-dropdown-toggle-icon--has-chevron');
+    }
+
+    // add a class based on the @isFullWidth argument
+    if (this.args.isFullWidth) {
+      classes.push('hds-dropdown-toggle-icon--width-full');
     }
 
     return classes.join(' ');

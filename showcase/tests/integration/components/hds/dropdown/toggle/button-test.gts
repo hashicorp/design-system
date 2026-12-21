@@ -89,6 +89,7 @@ module(
         .hasText('badge');
       assert.dom('.hds-dropdown-toggle-button__badge .hds-icon').doesNotExist();
     });
+
     test('it should render a badge with icon if @badge and @badgeIcon is defined', async function (assert) {
       await render(
         <template>
@@ -140,6 +141,7 @@ module(
         .dom('#test-toggle-button')
         .hasClass('hds-dropdown-toggle-button--color-primary');
     });
+
     test('it should render the correct CSS color class if the @color prop is set to secondary', async function (assert) {
       await render(
         <template>
@@ -154,6 +156,7 @@ module(
         .dom('#test-toggle-button')
         .hasClass('hds-dropdown-toggle-button--color-secondary');
     });
+
     test('it should render the correct CSS color class if the @color prop is set to secondary-muted', async function (assert) {
       await render(
         <template>
@@ -184,6 +187,7 @@ module(
         .dom('#test-toggle-button')
         .hasClass('hds-dropdown-toggle-button--size-medium');
     });
+
     test('it should render the correct CSS size class if the @size prop is declared', async function (assert) {
       await render(
         <template>
@@ -197,6 +201,37 @@ module(
       assert
         .dom('#test-toggle-button')
         .hasClass('hds-dropdown-toggle-button--size-small');
+    });
+
+    // FULL WIDTH
+
+    test('it should not add the full-width class to the ToggleButton by default', async function (assert) {
+      await render(
+        <template>
+          <HdsDropdownToggleButton
+            @text="text toggle"
+            id="test-toggle-button"
+          />
+        </template>,
+      );
+      assert
+        .dom('#test-toggle-button')
+        .doesNotHaveClass('hds-dropdown-toggle-button--width-full');
+    });
+
+    test('it should add the full-width class to the ToggleButton if @isFullWidth is true', async function (assert) {
+      await render(
+        <template>
+          <HdsDropdownToggleButton
+            @text="text toggle"
+            @isFullWidth={{true}}
+            id="test-toggle-button"
+          />
+        </template>,
+      );
+      assert
+        .dom('#test-toggle-button')
+        .hasClass('hds-dropdown-toggle-button--width-full');
     });
 
     // A11Y
@@ -232,6 +267,7 @@ module(
         throw new Error(errorMessage);
       });
     });
+
     test('it should throw an assertion if an incorrect value for @color is provided', async function (assert) {
       const errorMessage =
         '@color for "Hds::Dropdown::Toggle::Button" must be one of the following: primary, secondary, secondary-muted; received: foo';
@@ -253,6 +289,7 @@ module(
         throw new Error(errorMessage);
       });
     });
+
     test('it should throw an assertion if an incorrect value for @size is provided', async function (assert) {
       const errorMessage =
         '@size for "Hds::Dropdown::Toggle::Button" must be one of the following: small, medium; received: foo';

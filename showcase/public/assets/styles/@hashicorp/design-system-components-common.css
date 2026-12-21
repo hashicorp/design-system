@@ -3363,6 +3363,19 @@ button.hds-button[href]::after {
 .hds-button-set {
   display: flex;
   gap: 16px;
+  align-items: flex-start;
+}
+.hds-button-set.hds-button-set--has-equal-widths {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+.hds-button-set.hds-button-set--has-equal-widths > .hds-button,
+.hds-button-set.hds-button-set--has-equal-widths > .hds-dropdown,
+.hds-button-set.hds-button-set--has-equal-widths .hds-dropdown-toggle-button,
+.hds-button-set.hds-button-set--has-equal-widths .hds-dropdown-toggle-icon {
+  width: 100%;
+  max-width: 100%;
 }
 
 .hds-card__container {
@@ -4468,6 +4481,11 @@ button.hds-button[href]::after {
   display: inline-flex;
 }
 
+.hds-dropdown--width-full {
+  width: 100%;
+  max-width: 100%;
+}
+
 .hds-dropdown-toggle-icon {
   position: relative;
   display: flex;
@@ -4568,6 +4586,11 @@ button.hds-button[href]::after {
   color: var(--hds-button-foreground-color-secondary-muted-active);
   background-color: var(--hds-button-surface-color-secondary-muted-active);
   border-color: var(--hds-button-border-color-secondary-muted-active);
+}
+
+.hds-dropdown-toggle-icon--width-full {
+  width: 100%;
+  max-width: 100%;
 }
 
 .hds-dropdown-toggle-icon__wrapper {

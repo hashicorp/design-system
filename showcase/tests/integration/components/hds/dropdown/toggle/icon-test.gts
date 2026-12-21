@@ -179,6 +179,39 @@ module('Integration | Component | hds/dropdown/toggle/icon', function (hooks) {
       .hasClass('hds-dropdown-toggle-icon--size-small');
   });
 
+  // FULL WIDTH
+
+  test('it should not add the full-width class to the ToggleIcon by default', async function (assert) {
+    await render(
+      <template>
+        <HdsDropdownToggleIcon
+          @icon="user"
+          @text="user menu"
+          id="test-toggle-icon"
+        />
+      </template>,
+    );
+    assert
+      .dom('#test-toggle-icon')
+      .doesNotHaveClass('hds-dropdown-toggle-icon--width-full');
+  });
+
+  test('it should add the full-width class to the ToggleIcon if @isFullWidth is true', async function (assert) {
+    await render(
+      <template>
+        <HdsDropdownToggleIcon
+          @icon="user"
+          @text="user menu"
+          @isFullWidth={{true}}
+          id="test-toggle-icon"
+        />
+      </template>,
+    );
+    assert
+      .dom('#test-toggle-icon')
+      .hasClass('hds-dropdown-toggle-icon--width-full');
+  });
+
   // A11Y
 
   test('it should render with the correct aria attribute declared using the @text prop', async function (assert) {

@@ -11,9 +11,19 @@ import {
   HdsButton,
 } from '@hashicorp/design-system-components/components';
 
-export default class CodeFragmentWithLoadingState extends Component {
+interface CodeFragmentWithLoadingStateSignature {
+  Args: {
+    hasEqualWidths?: boolean;
+  };
+}
+
+export default class CodeFragmentWithLoadingState extends Component<CodeFragmentWithLoadingStateSignature> {
   @tracked isLoading = false;
   timer: ReturnType<typeof setTimeout> | undefined;
+
+  get hasEqualWidths() {
+    return this.args.hasEqualWidths ?? true;
+  }
 
   toggleIsLoading = () => {
     this.isLoading = !this.isLoading;
@@ -28,19 +38,13 @@ export default class CodeFragmentWithLoadingState extends Component {
   };
 
   <template>
-    <HdsButtonSet>
+    <HdsButtonSet @hasEqualWidths={{this.hasEqualWidths}}>
       <HdsButton
         @text={{if this.isLoading "Loading" "Save"}}
         @icon={{if this.isLoading "loading"}}
-        @isFullWidth={{true}}
         {{on "click" this.toggleIsLoading}}
       />
-      <HdsButton
-        @text="Cancel"
-        @isFullWidth={{true}}
-        @color="secondary"
-        @href="#"
-      />
+      <HdsButton @text="Cancel" @color="secondary" @href="#" />
     </HdsButtonSet>
   </template>
 }
