@@ -7,13 +7,12 @@ import {
 } from '@hashicorp/design-system-components/components';
 
 const LocalComponent: TemplateOnlyComponent = <template>
-  <HdsButtonSet {{style maxWidth="15rem"}}>
-    <HdsButton @text="Save" @isFullWidth={{true}} />
+  <HdsButtonSet @hasEqualWidths={{true}} {{style maxWidth="15rem"}}>
+    <HdsButton @text="Save" />
     <HdsButton
       @text="Cancel"
       @color="secondary"
       @href="https://hashicorp.com"
-      @isFullWidth={{true}}
     />
   </HdsButtonSet>
 </template>;
