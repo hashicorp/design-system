@@ -25,7 +25,6 @@ export default class HdsAppSideNavPortalTarget extends Component<HdsAppSideNavPo
   @service declare readonly router: Services['router'];
 
   @tracked private _numSubnavs = 0;
-  // not tracked: it's read and updated while animating, which runs inside a modifier
   private _lastPanelEl: Element | undefined;
   private _hasSetUpSubnavAnimation = false;
 

@@ -169,7 +169,8 @@ module('Integration | Component | hds/app-side-nav/portal', function (hooks) {
 
     assert
       .dom('[data-test-app-side-nav-panel]:nth-child(2)')
-      .hasStyle({ visibility: 'hidden' });
+      .hasStyle({ visibility: 'hidden' })
+      .hasAttribute('aria-hidden', 'true');
 
     state.hasLastSubnav = false;
     await settled();
@@ -177,24 +178,12 @@ module('Integration | Component | hds/app-side-nav/portal', function (hooks) {
     assert.dom('[data-test-app-side-nav-panel]').exists({ count: 2 });
     assert
       .dom('[data-test-app-side-nav-panel]:nth-child(1)')
-      .hasStyle({ visibility: 'hidden' });
+      .hasStyle({ visibility: 'hidden' })
+      .hasAttribute('aria-hidden', 'true');
     assert
       .dom('[data-test-app-side-nav-panel]:nth-child(2)')
       .hasStyle({ visibility: 'visible' })
       .hasAttribute('aria-hidden', 'false');
-
-    await waitUntil(() => {
-      const panels = document.querySelector(
-        '.hds-app-side-nav__content-panels',
-      );
-      return (
-        panels !== null &&
-        getComputedStyle(panels).transform === 'matrix(1, 0, 0, 1, -280, 0)'
-      );
-    });
-    assert
-      .dom('.hds-app-side-nav__content-panels')
-      .hasStyle({ transform: 'matrix(1, 0, 0, 1, -280, 0)' });
   });
 
   test('it sets transform on the container', async function (assert) {

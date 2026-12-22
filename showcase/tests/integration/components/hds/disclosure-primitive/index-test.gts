@@ -172,7 +172,7 @@ module(
     });
 
     test('it should allow @isOpen to take control back when it is set again to the same value', async function (assert) {
-      const context = new TrackedObject<Record<'isOpen', boolean | undefined>>({
+      const context = new TrackedObject({
         isOpen: false,
       });
 
