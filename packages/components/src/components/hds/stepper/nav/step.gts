@@ -31,12 +31,14 @@ import type {
   HdsStepperStatuses,
   HdsStepperTitleTags,
 } from '../types.ts';
+import type { HdsCompositeSignature } from '../../composite/index.gts';
 
 export const MAPPING_STATUS_TO_INDICATOR_STATUS =
   HdsStepperNavStatusToIndicatorStatus;
 
 export interface HdsStepperNavStepSignature {
   Args: {
+    compositeItem?: HdsCompositeSignature['Blocks']['default'][0]['item'];
     currentStep: number;
     isNavInteractive?: boolean;
     titleTag?: HdsStepperTitleTags;
@@ -45,7 +47,6 @@ export interface HdsStepperNavStepSignature {
     didInsertNode?: () => void;
     willDestroyNode?: (element: HTMLButtonElement) => void;
     onStepChange?: (event: MouseEvent, nodeIndex: number) => void;
-    onKeyUp?: (nodeIndex: number, event: KeyboardEvent) => void;
   };
   Blocks: {
     title: [];
@@ -172,18 +173,6 @@ export default class HdsStepperNavStep extends Component<HdsStepperNavStepSignat
     }
   };
 
-  onKeyUp = (event: KeyboardEvent): void => {
-    const { onKeyUp } = this.args;
-
-    if (
-      !(this.status === HdsStepperNavStatusesValues.Incomplete) &&
-      this.nodeIndex !== undefined &&
-      typeof onKeyUp === 'function'
-    ) {
-      onKeyUp(this.nodeIndex, event);
-    }
-  };
-
   get classNames(): string {
     const classes = ['hds-stepper-nav__step'];
 
@@ -204,14 +193,15 @@ export default class HdsStepperNavStep extends Component<HdsStepperNavStepSignat
         <button
           class="hds-stepper-nav__step-content hds-stepper-nav__step-button"
           id={{this._stepId}}
-          tabindex={{unless (eq this.status "active") "-1"}}
           type="button"
           role="tab"
           aria-controls={{this.coupledPanelId}}
           aria-selected={{if (eq this.status "active") "true" "false"}}
-          aria-disabled={{if (eq this.status "incomplete") "true" "false"}}
+          {{@compositeItem
+            selected=(eq this.status "active")
+            disabled=(eq this.status "incomplete")
+          }}
           {{on "click" this.onStepChange}}
-          {{on "keyup" this.onKeyUp}}
           {{this._setUpStep this.didInsertNode this.willDestroyNode}}
         >
           <div class="hds-stepper-nav__step-progress">
