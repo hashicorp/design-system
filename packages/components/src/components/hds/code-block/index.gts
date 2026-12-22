@@ -437,7 +437,7 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
         <pre
           class="hds-code-block__code"
           {{style maxHeight=this.maxHeight}}
-          data-line={{@highlightLines}}
+          data-line={{if this.code @highlightLines}}
           data-start={{@lineNumberStart}}
           id={{this._preCodeId}}
           aria-label={{@ariaLabel}}

@@ -828,9 +828,14 @@ end"
 
     context.value = '';
     await settled();
+    assert.dom('#test-code-block pre').doesNotHaveAttribute('data-line');
     assert.dom('#test-code-block pre code').hasText('');
     assert.dom('#test-code-block .token').doesNotExist();
     assert.dom('#test-code-block .line-numbers-rows').doesNotExist();
+    assert.dom('#test-code-block .line-highlight').doesNotExist();
+
+    window.dispatchEvent(new Event('resize'));
+    await settled();
     assert.dom('#test-code-block .line-highlight').doesNotExist();
   });
 });
