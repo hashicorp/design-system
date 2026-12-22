@@ -98,14 +98,14 @@ export default class HdsAdvancedTableThSelectable extends Component<HdsAdvancedT
 
   private _manageCheckbox = modifier(
     (checkbox: HdsFormCheckboxBaseSignature['Element']) => {
-      const { didInsert, willDestroy } = this.args;
+      const { didInsert, willDestroy, selectionKey } = this.args;
       if (typeof didInsert === 'function') {
-        didInsert(checkbox, this.args.selectionKey);
+        didInsert(checkbox, selectionKey);
       }
 
       return () => {
         if (typeof willDestroy === 'function') {
-          willDestroy(this.args.selectionKey);
+          willDestroy(selectionKey);
         }
       };
     }

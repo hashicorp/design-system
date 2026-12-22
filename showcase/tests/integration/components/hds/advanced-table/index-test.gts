@@ -674,4 +674,53 @@ module('Integration | Component | hds/advanced-table/index', function (hooks) {
       'Composite keeps the preserved <td> as the active tab stop after sorting',
     );
   });
+
+  test('it unregisters the previous selectionKey when a row is reused under @identityKey="@index"', async function (assert) {
+    const rowA = { id: 'row-a', name: 'Row A' };
+    const rowB = { id: 'row-b', name: 'Row B' };
+    const context = new TrackedObject({
+      model: [rowA, rowB],
+    });
+    let latestSelectedKeys: string[] = [];
+
+    const onSelectionChange = ({
+      selectedRowsKeys,
+    }: {
+      selectedRowsKeys: string[];
+    }) => {
+      latestSelectedKeys = selectedRowsKeys;
+    };
+
+    await render(
+      <template>
+        <HdsAdvancedTable
+          id="index-keyed-selectable-table"
+          @isSelectable={{true}}
+          @onSelectionChange={{onSelectionChange}}
+          @model={{context.model}}
+          @columns={{array (hash key="name" label="Name")}}
+          @identityKey="@index"
+        >
+          <:body as |B|>
+            <B.Tr @selectionKey={{get B.data "id"}}>
+              <B.Td>{{get B.data "name"}}</B.Td>
+            </B.Tr>
+          </:body>
+        </HdsAdvancedTable>
+      </template>,
+    );
+
+    context.model = [rowB];
+    await settled();
+
+    await click(
+      '#index-keyed-selectable-table .hds-advanced-table__tbody .hds-advanced-table__checkbox',
+    );
+
+    assert.deepEqual(
+      latestSelectedKeys,
+      ['row-b'],
+      'only the remaining row key is reported after filtering out the first row',
+    );
+  });
 });
