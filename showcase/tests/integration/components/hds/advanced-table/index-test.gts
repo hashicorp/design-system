@@ -577,8 +577,9 @@ module('Integration | Component | hds/advanced-table/index', function (hooks) {
     );
   });
 
-  test('it preserves orderedCells DOM nodes and focus across column reorder and sort', async function (assert) {
+  test('it preserves orderedCells DOM nodes and focus across column reorder, sort, and data updates', async function (assert) {
     const context = new TrackedObject({
+      model: DEFAULT_BASIC_MODEL.map((row) => ({ ...row })),
       columnOrder: ['name', 'age', 'country'],
       sortBy: 'name',
       sortOrder: 'asc' as 'asc' | 'desc',
@@ -588,7 +589,7 @@ module('Integration | Component | hds/advanced-table/index', function (hooks) {
       <template>
         <HdsAdvancedTable
           id="ordered-cells-table"
-          @model={{DEFAULT_BASIC_MODEL}}
+          @model={{context.model}}
           @columns={{array
             (hash key="name" label="Name" isSortable=true)
             (hash key="age" label="Age" isSortable=true)
@@ -635,6 +636,29 @@ module('Integration | Component | hds/advanced-table/index', function (hooks) {
       document.activeElement,
       ageCell,
       'focus stays on the <td> after column reorder',
+    );
+
+    context.model = context.model.map((row) => ({
+      ...row,
+      age: row.age + 100,
+    }));
+    await settled();
+
+    assert.strictEqual(
+      find(
+        '#ordered-cells-table .hds-advanced-table__tbody .hds-advanced-table__tr [data-column-key="age"]',
+      ),
+      ageCell,
+      'orderedCells reuses the same <td> DOM node when row data updates immutably',
+    );
+    assert.strictEqual(
+      document.activeElement,
+      ageCell,
+      'focus stays on the <td> when row data updates immutably',
+    );
+    assert.ok(
+      Number(ageCell.textContent.trim()) >= 100,
+      'orderedCells content getter reflects updated row data',
     );
 
     context.sortOrder = 'desc';

@@ -14,11 +14,11 @@ export function getRowIdentity(
   indexPath: string
 ): string {
   if (identityKey === undefined || identityKey === '@identity') {
-    return guidFor(item);
+    return `guid:${guidFor(item)}`;
   }
 
   if (identityKey === '@index') {
-    return indexPath;
+    return `index:${indexPath}`;
   }
 
   let current: unknown = item;
@@ -39,10 +39,10 @@ export function getRowIdentity(
     typeof current === 'number' ||
     typeof current === 'boolean'
   ) {
-    return String(current);
+    return `${typeof current}:${String(current)}`;
   }
 
-  return guidFor(item);
+  return `guid:${guidFor(item)}`;
 }
 
 const waiter = buildWaiter('raf-waiter');
