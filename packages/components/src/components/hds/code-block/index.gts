@@ -134,8 +134,8 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
     const code = this.args.value;
 
     assert(
-      '@code for "Hds::CodeBlock" must have a valid value',
-      code !== undefined
+      '@value for "Hds::CodeBlock" must have a valid value',
+      code !== undefined && code !== null
     );
 
     return code;
@@ -189,8 +189,35 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
     const code = this.code;
     const language = this.language;
 
-    if (code) {
+    if (code.length > 0) {
       void waitForPromise(this._highlightCode(element, code, language));
+    } else if (this._prismCode.toString().length > 0) {
+      void waitForPromise(this._clearCode(element));
+    }
+  };
+
+  private _clearCode = async (element: HTMLElement): Promise<void> => {
+    await Promise.resolve();
+
+    if (this._isTornDown || this.code.length > 0) {
+      return;
+    }
+
+    this._prismCode = htmlSafe('');
+
+    const lineNumbers = element.querySelector('.line-numbers-rows');
+    if (lineNumbers !== null) {
+      element.removeChild(lineNumbers);
+    }
+
+    this._preCodeElement
+      ?.querySelectorAll('.line-highlight')
+      .forEach((node) => node.remove());
+
+    await renderSettled();
+
+    if (!this._isTornDown) {
+      this._updateCodeHeights();
     }
   };
 
@@ -202,7 +229,7 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
     try {
       const prism = await loadPrism();
 
-      if (this._isTornDown) {
+      if (this._isTornDown || this.code !== code) {
         return;
       }
 
@@ -249,7 +276,7 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
       this._updatePrismPlugins();
     } catch {
       // e.g. a prism chunk failed to download
-      if (this._isTornDown) {
+      if (this._isTornDown || this.code !== code) {
         return;
       }
 
@@ -278,8 +305,8 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
   private _updatePrismPlugins = (): void => {
     const prism = getPrism();
 
-    // the resize observer can fire before prism has loaded
-    if (prism === undefined) {
+    // the resize observer can fire before prism has loaded or while the code is empty
+    if (prism === undefined || this.code.length === 0) {
       return;
     }
 
@@ -410,7 +437,7 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
         <pre
           class="hds-code-block__code"
           {{style maxHeight=this.maxHeight}}
-          data-line={{@highlightLines}}
+          data-line={{if this.code @highlightLines}}
           data-start={{@lineNumberStart}}
           id={{this._preCodeId}}
           aria-label={{@ariaLabel}}
