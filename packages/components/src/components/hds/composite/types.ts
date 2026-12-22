@@ -21,6 +21,7 @@ export interface HdsCompositeItem {
   element: HTMLElement;
   groupId?: string;
   disabled: boolean;
+  selected: boolean;
 }
 
 export interface HdsCompositeGroup {

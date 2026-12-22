@@ -9,6 +9,7 @@ import {
   click,
   focus,
   render,
+  settled,
   setupOnerror,
   triggerKeyEvent,
 } from '@ember/test-helpers';
@@ -150,6 +151,26 @@ module('Integration | Component | hds/stepper/nav', function (hooks) {
       .hasClass('hds-stepper-nav__step--active');
   });
 
+  test('it sets the step provided to the @currentStep argument as the tab stop', async function (assert) {
+    await createStepperNav({ currentStep: 1 });
+    assert
+      .dom('[data-test="step-1"] .hds-stepper-nav__step-button')
+      .hasAttribute('tabindex', '-1');
+    assert
+      .dom('[data-test="step-2"] .hds-stepper-nav__step-button')
+      .hasAttribute('tabindex', '0');
+  });
+
+  test('it sets the first step as the tab stop when all steps are complete', async function (assert) {
+    await createStepperNav({ currentStep: 2 });
+    assert
+      .dom('[data-test="step-1"] .hds-stepper-nav__step-button')
+      .hasAttribute('tabindex', '0');
+    assert
+      .dom('[data-test="step-2"] .hds-stepper-nav__step-button')
+      .hasAttribute('tabindex', '-1');
+  });
+
   // ISINTERACTIVE
 
   test('it sets the steps to interactive when the @isInteractive argument is not provided', async function (assert) {
@@ -162,6 +183,11 @@ module('Integration | Component | hds/stepper/nav', function (hooks) {
     await createStepperNav({ isInteractive: false });
     assert.dom('.hds-stepper-nav__list').hasNoAttribute('role');
     assert.dom('.hds-stepper-nav__panel').hasNoAttribute('role');
+  });
+
+  test('it does not make the step list focusable when the @isInteractive argument is false', async function (assert) {
+    await createStepperNav({ isInteractive: false });
+    assert.dom('.hds-stepper-nav__list').hasNoAttribute('tabindex');
   });
 
   // ARIA LABEL
@@ -215,7 +241,7 @@ module('Integration | Component | hds/stepper/nav', function (hooks) {
     // navigate to the previous (1st) step using right arrow key:
     await triggerKeyEvent(
       '[data-test="step-2"] .hds-stepper-nav__step-button',
-      'keyup',
+      'keydown',
       rightArrowKey,
     );
     // test that the navigated to step is now focused:
@@ -226,13 +252,192 @@ module('Integration | Component | hds/stepper/nav', function (hooks) {
     // navigate back to the next (2nd) step using left arrow key:
     await triggerKeyEvent(
       '[data-test="step-1"] .hds-stepper-nav__step-button',
-      'keyup',
+      'keydown',
       leftArrowKey,
     );
     // test that the navigated to step is now focused:
     assert
       .dom('[data-test="step-2"] .hds-stepper-nav__step-button')
       .isFocused();
+  });
+
+  test('it should skip incomplete steps when navigating with arrow keys', async function (assert) {
+    const rightArrowKey = 39;
+    await render(
+      <template>
+        <HdsStepperNav @currentStep={{1}} @ariaLabel="Label" as |S|>
+          <S.Step data-test="step-1" />
+          <S.Step data-test="step-2" />
+          <S.Step data-test="step-3" />
+          <S.Panel />
+          <S.Panel />
+          <S.Panel />
+        </HdsStepperNav>
+      </template>,
+    );
+
+    // test that the incomplete (3rd) step is disabled:
+    assert
+      .dom('[data-test="step-3"] .hds-stepper-nav__step-button')
+      .hasAttribute('disabled')
+      .hasAttribute('aria-disabled', 'true');
+
+    // focus the active (2nd) step:
+    await focus('[data-test="step-2"] .hds-stepper-nav__step-button');
+    // navigate using right arrow key, skipping the incomplete (3rd) step:
+    await triggerKeyEvent(
+      '[data-test="step-2"] .hds-stepper-nav__step-button',
+      'keydown',
+      rightArrowKey,
+    );
+    // test that focus looped back to the 1st step:
+    assert
+      .dom('[data-test="step-1"] .hds-stepper-nav__step-button')
+      .isFocused();
+  });
+
+  test('it should focus the first and last interactive non-incomplete steps using the Home and End keys', async function (assert) {
+    const homeKey = 'Home';
+    const endKey = 'End';
+    await render(
+      <template>
+        <HdsStepperNav @currentStep={{1}} @ariaLabel="Label" as |S|>
+          <S.Step data-test="step-1" />
+          <S.Step data-test="step-2" />
+          <S.Step data-test="step-3" />
+          <S.Panel />
+          <S.Panel />
+          <S.Panel />
+        </HdsStepperNav>
+      </template>,
+    );
+
+    // focus 1st step:
+    await focus('[data-test="step-1"] .hds-stepper-nav__step-button');
+    // navigate to the last interactive (2nd) step using the end key:
+    await triggerKeyEvent(
+      '[data-test="step-1"] .hds-stepper-nav__step-button',
+      'keydown',
+      endKey,
+    );
+    // test that the active (2nd) step is focused, not the incomplete (3rd) step:
+    assert
+      .dom('[data-test="step-2"] .hds-stepper-nav__step-button')
+      .isFocused();
+
+    // navigate back to the 1st step using the home key:
+    await triggerKeyEvent(
+      '[data-test="step-2"] .hds-stepper-nav__step-button',
+      'keydown',
+      homeKey,
+    );
+    // test that the 1st step is focused:
+    assert
+      .dom('[data-test="step-1"] .hds-stepper-nav__step-button')
+      .isFocused();
+  });
+
+  test('it should make the active step the tab stop when focus leaves the step list', async function (assert) {
+    const leftArrowKey = 37;
+    await render(
+      <template>
+        <HdsStepperNav @currentStep={{1}} @ariaLabel="Label" as |S|>
+          <S.Step data-test="step-1" />
+          <S.Step data-test="step-2" />
+          <S.Panel />
+          <S.Panel />
+        </HdsStepperNav>
+        <button id="outside-button" type="button">Outside</button>
+      </template>,
+    );
+
+    // focus the active (2nd) step:
+    await focus('[data-test="step-2"] .hds-stepper-nav__step-button');
+    // navigate to the 1st step using left arrow key, without activating it:
+    await triggerKeyEvent(
+      '[data-test="step-2"] .hds-stepper-nav__step-button',
+      'keydown',
+      leftArrowKey,
+    );
+    // with composite roving tabindex, focused first tab gets 0 temporarily
+    assert
+      .dom('[data-test="step-1"] .hds-stepper-nav__step-button')
+      .hasAttribute('tabindex', '0');
+    assert
+      .dom('[data-test="step-2"] .hds-stepper-nav__step-button')
+      .hasAttribute('tabindex', '-1');
+    // move focus outside the step list:
+    await focus('#outside-button');
+
+    // test that focus stayed outside and the active (2nd) step is the tab stop again:
+    assert.dom('#outside-button').isFocused();
+    assert
+      .dom('[data-test="step-1"] .hds-stepper-nav__step-button')
+      .hasAttribute('tabindex', '-1');
+    assert
+      .dom('[data-test="step-2"] .hds-stepper-nav__step-button')
+      .hasAttribute('tabindex', '0');
+  });
+
+  test('it should make the active step the tab stop when the @currentStep argument changes', async function (assert) {
+    const context = new TrackedObject({
+      currentStep: 0,
+    });
+
+    await render(
+      <template>
+        <HdsStepperNav
+          @currentStep={{context.currentStep}}
+          @ariaLabel="Label"
+          as |S|
+        >
+          <S.Step data-test="step-1" />
+          <S.Step data-test="step-2" />
+          <S.Panel />
+          <S.Panel />
+        </HdsStepperNav>
+      </template>,
+    );
+
+    assert
+      .dom('[data-test="step-1"] .hds-stepper-nav__step-button')
+      .hasAttribute('tabindex', '0');
+
+    context.currentStep = 1;
+    await settled();
+
+    assert
+      .dom('[data-test="step-1"] .hds-stepper-nav__step-button')
+      .hasAttribute('tabindex', '-1');
+    assert
+      .dom('[data-test="step-2"] .hds-stepper-nav__step-button')
+      .hasAttribute('tabindex', '0');
+  });
+
+  test('it should navigate steps provided with the @steps argument using arrow keys', async function (assert) {
+    const leftArrowKey = 37;
+    const rightArrowKey = 39;
+    await createStepperNavArray({ currentStep: 1 });
+
+    const firstStepButtonSelector =
+      '.hds-stepper-nav__step:nth-of-type(1) .hds-stepper-nav__step-button';
+    const secondStepButtonSelector =
+      '.hds-stepper-nav__step:nth-of-type(2) .hds-stepper-nav__step-button';
+
+    // focus 1st step:
+    await focus(firstStepButtonSelector);
+    // test that the navigated to step is now focused:
+    assert.dom(firstStepButtonSelector).isFocused();
+
+    // navigate to the 2nd step using right arrow key:
+    await triggerKeyEvent(firstStepButtonSelector, 'keydown', rightArrowKey);
+    // test that the navigated to step is now focused:
+    assert.dom(secondStepButtonSelector).isFocused();
+
+    // navigate back to the 1st step using left arrow key:
+    await triggerKeyEvent(secondStepButtonSelector, 'keydown', leftArrowKey);
+    // test that the navigated to step is now focused:
+    assert.dom(firstStepButtonSelector).isFocused();
   });
 
   // ASSERTIONS

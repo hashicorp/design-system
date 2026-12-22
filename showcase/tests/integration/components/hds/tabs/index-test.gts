@@ -308,7 +308,7 @@ module('Integration | Component | hds/tabs/index', function (hooks) {
     // navigate to the previous (1st) tab using right arrow key:
     await triggerKeyEvent(
       '[data-test="tab-2"] .hds-tabs__tab-button',
-      'keyup',
+      'keydown',
       rightArrowKey,
     );
     // test that the navigated to tab is now focused:
@@ -317,7 +317,7 @@ module('Integration | Component | hds/tabs/index', function (hooks) {
     // navigate back to the next (2nd) tab using left arrow key:
     await triggerKeyEvent(
       '[data-test="tab-1"] .hds-tabs__tab-button',
-      'keyup',
+      'keydown',
       leftArrowKey,
     );
     // test that the navigated to tab is now focused:
@@ -357,6 +357,107 @@ module('Integration | Component | hds/tabs/index', function (hooks) {
       .dom('[data-test="tab-1"] .hds-tabs__tab-button')
       .hasAttribute('aria-selected', 'true');
     assert.dom('[data-test="panel-1"]').doesNotHaveAttribute('hidden');
+  });
+
+  test('it should focus the first and last tabs using the Home and End keys', async function (assert) {
+    const homeKey = 'Home';
+    const endKey = 'End';
+    await createTabs({});
+    // focus 1st tab:
+    await focus('[data-test="tab-1"] .hds-tabs__tab-button');
+    // navigate to the last aka 2nd tab using the end key:
+    await triggerKeyEvent(
+      '[data-test="tab-1"] .hds-tabs__tab-button',
+      'keydown',
+      endKey,
+    );
+    // test that the last tab is now focused:
+    assert.dom('[data-test="tab-2"] .hds-tabs__tab-button').isFocused();
+    // test that the selected tab did not change (last tab is not active, just focused):
+    assert.dom('[data-test="tab-1"]').hasClass('hds-tabs__tab--is-selected');
+    // navigate back to the first tab using the home key:
+    await triggerKeyEvent(
+      '[data-test="tab-2"] .hds-tabs__tab-button',
+      'keydown',
+      homeKey,
+    );
+    // test that the first tab is now focused:
+    assert.dom('[data-test="tab-1"] .hds-tabs__tab-button').isFocused();
+  });
+
+  test('it should make the selected tab the tab stop when focus leaves the tablist', async function (assert) {
+    const rightArrowKey = 39;
+    await render(
+      <template>
+        <HdsTabs id="test-tabs" as |T|>
+          <T.Tab data-test="tab-1">One</T.Tab>
+          <T.Tab data-test="tab-2">Two</T.Tab>
+          <T.Panel>Content 1</T.Panel>
+          <T.Panel>Content 2</T.Panel>
+        </HdsTabs>
+        <button id="outside" type="button">Outside</button>
+      </template>,
+    );
+    // focus 1st tab:
+    await focus('[data-test="tab-1"] .hds-tabs__tab-button');
+    // navigate to the 2nd tab using right arrow key:
+    await triggerKeyEvent(
+      '[data-test="tab-1"] .hds-tabs__tab-button',
+      'keydown',
+      rightArrowKey,
+    );
+    // with composite roving tabindex, focused second tab gets 0 temporarily
+    assert
+      .dom('[data-test="tab-1"] .hds-tabs__tab-button')
+      .hasAttribute('tabindex', '-1');
+    assert
+      .dom('[data-test="tab-2"] .hds-tabs__tab-button')
+      .hasAttribute('tabindex', '0');
+    // move focus outside the tablist:
+    await focus('#outside');
+    // when focus leaves tab, make sure selected or first tab becomes the tab stop
+    assert.dom('#outside').isFocused();
+    assert
+      .dom('[data-test="tab-1"] .hds-tabs__tab-button')
+      .hasAttribute('tabindex', '0');
+    assert
+      .dom('[data-test="tab-2"] .hds-tabs__tab-button')
+      .hasAttribute('tabindex', '-1');
+  });
+
+  test('it should make the selected tab the tab stop when @selectedTabIndex changes', async function (assert) {
+    const context = new TrackedObject({
+      selectedTabIndex: 0,
+    });
+
+    await render(
+      <template>
+        <HdsTabs
+          id="test-tabs"
+          @selectedTabIndex={{context.selectedTabIndex}}
+          as |T|
+        >
+          <T.Tab data-test="tab-1">One</T.Tab>
+          <T.Tab data-test="tab-2">Two</T.Tab>
+          <T.Panel>Content 1</T.Panel>
+          <T.Panel>Content 2</T.Panel>
+        </HdsTabs>
+      </template>,
+    );
+
+    assert
+      .dom('[data-test="tab-1"] .hds-tabs__tab-button')
+      .hasAttribute('tabindex', '0');
+
+    context.selectedTabIndex = 1;
+    await settled();
+
+    assert
+      .dom('[data-test="tab-1"] .hds-tabs__tab-button')
+      .hasAttribute('tabindex', '-1');
+    assert
+      .dom('[data-test="tab-2"] .hds-tabs__tab-button')
+      .hasAttribute('tabindex', '0');
   });
 
   // ATTRIBUTES
@@ -566,7 +667,7 @@ module('Integration | Component | hds/tabs/index', function (hooks) {
     // navigate back to the previous (1st) tab using left arrow key:
     await triggerKeyEvent(
       '[data-test="tab-2"] .hds-tabs__tab-button',
-      'keyup',
+      'keydown',
       leftArrowKey,
     );
     // test that the navigated to tab is now focused:

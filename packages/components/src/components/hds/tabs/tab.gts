@@ -18,9 +18,11 @@ import type { HdsIconSignature } from '../icon/index.gts';
 import HdsBadgeCount from '../badge-count/index.gts';
 
 import type { HdsTabsTabIds, HdsTabsPanelIds } from './types.ts';
+import type { HdsCompositeSignature } from '../composite/index.gts';
 
 export interface HdsTabsTabSignature {
   Args: {
+    compositeItem?: HdsCompositeSignature['Blocks']['default'][0]['item'];
     tabIds?: HdsTabsTabIds;
     panelIds?: HdsTabsPanelIds;
     selectedTabIndex?: number;
@@ -128,7 +130,7 @@ export default class HdsTabsTab extends Component<HdsTabsTabSignature> {
         id={{this._tabId}}
         aria-controls={{this.coupledPanelId}}
         aria-selected={{if this.isSelected "true" "false"}}
-        tabindex={{unless this.isSelected "-1"}}
+        {{@compositeItem selected=this.isSelected}}
         {{didInsert this.didInsertNode @isSelected}}
         {{didUpdate this.didUpdateNode @count @isSelected}}
         {{willDestroy this.willDestroyNode}}

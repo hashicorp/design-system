@@ -168,9 +168,6 @@ module('Integration | Component | hds/filter-bar/tabs/tab', function (hooks) {
     assert
       .dom('.hds-filter-bar__tabs__tab .hds-filter-bar__tabs__tab__button')
       .hasAttribute('aria-selected', 'false');
-    assert
-      .dom('.hds-filter-bar__tabs__tab .hds-filter-bar__tabs__tab__button')
-      .hasAttribute('tabindex', '-1');
   });
 
   test('it sets the tab to selected when the @selectedTabIndex argument does match the tab index in the @tabIds argument', async function (assert) {
@@ -204,9 +201,6 @@ module('Integration | Component | hds/filter-bar/tabs/tab', function (hooks) {
     assert
       .dom('.hds-filter-bar__tabs__tab .hds-filter-bar__tabs__tab__button')
       .hasAttribute('aria-selected', 'true');
-    assert
-      .dom('.hds-filter-bar__tabs__tab .hds-filter-bar__tabs__tab__button')
-      .doesNotHaveAttribute('tabindex');
   });
 
   // NUM FILTERS

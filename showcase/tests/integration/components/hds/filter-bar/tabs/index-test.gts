@@ -46,6 +46,20 @@ module('Integration | Component | hds/filter-bar/tabs/index', function (hooks) {
       .hasClass('hds-filter-bar__tabs__tab--is-selected');
   });
 
+  test('it sets the tab provided to the @selectedTabIndex argument as the tab stop', async function (assert) {
+    await createTabs({ selectedTabIndex: 1 });
+    assert
+      .dom(
+        '.hds-filter-bar__tabs__tab:nth-of-type(1) .hds-filter-bar__tabs__tab__button',
+      )
+      .hasAttribute('tabindex', '-1');
+    assert
+      .dom(
+        '.hds-filter-bar__tabs__tab:nth-of-type(2) .hds-filter-bar__tabs__tab__button',
+      )
+      .hasAttribute('tabindex', '0');
+  });
+
   // TAB SELECTION
 
   test('it should select a tab when clicked', async function (assert) {
@@ -159,5 +173,68 @@ module('Integration | Component | hds/filter-bar/tabs/index', function (hooks) {
     );
     // test that the navigated to tab is now focused:
     assert.dom(secondTabButtonSelector).isFocused();
+  });
+
+  test('it should focus the first and last tabs using the Home and End keys', async function (assert) {
+    const homeKey = 'Home';
+    const endKey = 'End';
+    await createTabs({});
+
+    const firstTabButtonSelector =
+      '.hds-filter-bar__tabs__tab:nth-of-type(1) .hds-filter-bar__tabs__tab__button';
+    const secondTabButtonSelector =
+      '.hds-filter-bar__tabs__tab:nth-of-type(2) .hds-filter-bar__tabs__tab__button';
+
+    // focus 1st tab:
+    await focus(firstTabButtonSelector);
+
+    // navigate to the last (2nd) tab using the end key:
+    await triggerKeyEvent(firstTabButtonSelector, 'keydown', endKey);
+    // test that last tab is now focused:
+    assert.dom(secondTabButtonSelector).isFocused();
+    // test that the selected tab did not change (last tab is not active, just focused):
+    assert
+      .dom('.hds-filter-bar__tabs__tab:nth-of-type(1)')
+      .hasClass('hds-filter-bar__tabs__tab--is-selected');
+
+    // navigate back to the first (1st) tab using the home key:
+    await triggerKeyEvent(secondTabButtonSelector, 'keydown', homeKey);
+    // test that the first tab is now focused:
+    assert.dom(firstTabButtonSelector).isFocused();
+  });
+
+  test('it should make the selected tab the tab stop when focus leaves the tablist', async function (assert) {
+    const downArrowKey = 40;
+    await render(
+      <template>
+        <HdsFilterBarTabs as |T|>
+          <T.Tab>Tab 1</T.Tab>
+          <T.Tab>Tab 2</T.Tab>
+          <T.Panel />
+          <T.Panel />
+        </HdsFilterBarTabs>
+        <button id="outside-button" type="button">Outside</button>
+      </template>,
+    );
+
+    const firstTabButtonSelector =
+      '.hds-filter-bar__tabs__tab:nth-of-type(1) .hds-filter-bar__tabs__tab__button';
+    const secondTabButtonSelector =
+      '.hds-filter-bar__tabs__tab:nth-of-type(2) .hds-filter-bar__tabs__tab__button';
+
+    // focus 1st tab:
+    await focus(firstTabButtonSelector);
+    // navigate to the 2nd tab using down arrow key, without selecting it:
+    await triggerKeyEvent(firstTabButtonSelector, 'keydown', downArrowKey);
+    // with composite roving tabindex, focused second tab gets 0 temporarily
+    assert.dom(firstTabButtonSelector).hasAttribute('tabindex', '-1');
+    assert.dom(secondTabButtonSelector).hasAttribute('tabindex', '0');
+    // move focus outside the tablist:
+    await focus('#outside-button');
+
+    // test that focus stayed outside and the selected (1st) tab is the tab stop again:
+    assert.dom('#outside-button').isFocused();
+    assert.dom(firstTabButtonSelector).hasAttribute('tabindex', '0');
+    assert.dom(secondTabButtonSelector).hasAttribute('tabindex', '-1');
   });
 });

@@ -88,6 +88,7 @@ interface HdsCompositeItemModifierSignature {
   Args: {
     Named: {
       disabled?: boolean;
+      selected?: boolean;
     };
   };
 }
@@ -98,7 +99,10 @@ interface HdsCompositeGroupModifierSignature {
 
 interface HdsCompositeItemRegistry {
   registerItem: (item: HdsCompositeItem) => void;
-  updateItem: (id: string, disabled: boolean) => void;
+  updateItem: (
+    id: string,
+    state: Pick<HdsCompositeItem, 'disabled' | 'selected'>
+  ) => void;
   unregisterItem: (id: string) => void;
   focusItem: (id: string) => void;
 }
@@ -127,11 +131,14 @@ function createItemModifier(
       named: HdsCompositeItemModifierSignature['Args']['Named']
     ): void {
       const disabled = named.disabled ?? false;
+      // marks item the consumer selected to be used as the entry point when focus re-enters
+      // doesn't set `aria-selected`, which remains the responsibility of the consumer/consuming component
+      const selected = named.selected ?? false;
 
       // arguments re-evaluate whenever the surrounding data changes (e.g. a sorted row list),
       // so the item is updated in place rather than re-registered, which would lose the current item
       if (this._id !== null) {
-        registry.updateItem(this._id, disabled);
+        registry.updateItem(this._id, { disabled, selected });
 
         return;
       }
@@ -144,7 +151,7 @@ function createItemModifier(
       this._element = element;
       this._id = id;
 
-      registry.registerItem({ id, element, disabled });
+      registry.registerItem({ id, element, disabled, selected });
     }
 
     private _onFocus = (): void => {
@@ -286,20 +293,73 @@ export default class Composite extends Component<HdsCompositeSignature> {
     ]);
 
     this._syncAllElements();
+    this._syncCurrentToSelectedItem();
   }
 
-  private _updateItem(id: string, disabled: boolean): void {
+  private _updateItem(
+    id: string,
+    { disabled, selected }: Pick<HdsCompositeItem, 'disabled' | 'selected'>
+  ): void {
     const existingItem = this._items.find((item) => item.id === id);
 
-    if (existingItem === undefined || existingItem.disabled === disabled) {
+    if (
+      existingItem === undefined ||
+      (existingItem.disabled === disabled && existingItem.selected === selected)
+    ) {
       return;
     }
 
     this._items = this._items.map((item) =>
-      item.id === id ? { ...item, disabled } : item
+      item.id === id ? { ...item, disabled, selected } : item
     );
 
     this._syncAllElements();
+    this._syncCurrentToSelectedItem();
+  }
+
+  private get _selectedItem(): HdsCompositeItem | undefined {
+    return this._items.find(
+      (item) => item.selected === true && item.disabled === false
+    );
+  }
+
+  // when focus is outside, the selected item is made the entry point instead of the first item by default
+  private _syncCurrentToSelectedItem(): void {
+    const selectedItem = this._selectedItem;
+
+    if (
+      selectedItem === undefined ||
+      this._hasFocusWithin ||
+      this._currentId === selectedItem.id
+    ) {
+      return;
+    }
+
+    this._currentId = selectedItem.id;
+    this._syncAllElements();
+  }
+
+  // enables keys the current orientation doesn't navigate with to keep their native behavior
+  private _isManagedKey(key: string): boolean {
+    const { orientation } = this.args;
+    const isGrid = this._groups.length > 0 && orientation === undefined;
+
+    switch (key) {
+      case 'Home':
+      case 'End':
+        return true;
+      case 'ArrowLeft':
+      case 'ArrowRight':
+        return orientation !== 'vertical';
+      case 'ArrowUp':
+      case 'ArrowDown':
+        return orientation !== 'horizontal';
+      case 'PageUp':
+      case 'PageDown':
+        return isGrid;
+      default:
+        return false;
+    }
   }
 
   private _unregisterItem(id: string): void {
@@ -485,20 +545,11 @@ export default class Composite extends Component<HdsCompositeSignature> {
       this._syncCompositeElement();
 
       const onKeyDown = (event: KeyboardEvent): void => {
-        const managedKeys = [
-          'ArrowUp',
-          'ArrowDown',
-          'ArrowLeft',
-          'ArrowRight',
-          'Home',
-          'End',
-          'PageUp',
-          'PageDown',
-        ];
-
-        if (managedKeys.includes(event.key)) {
-          event.preventDefault();
+        if (!this._isManagedKey(event.key)) {
+          return;
         }
+
+        event.preventDefault();
 
         this._resortRegisteredElements();
 
@@ -525,6 +576,7 @@ export default class Composite extends Component<HdsCompositeSignature> {
         // focus moved to a known element outside the composite
         if (relatedTarget instanceof Node && !element.contains(relatedTarget)) {
           this._hasFocusWithin = false;
+          this._syncCurrentToSelectedItem();
 
           return;
         }
@@ -542,6 +594,7 @@ export default class Composite extends Component<HdsCompositeSignature> {
           }
 
           this._hasFocusWithin = element.contains(activeElement);
+          this._syncCurrentToSelectedItem();
         });
       };
 
@@ -582,8 +635,8 @@ export default class Composite extends Component<HdsCompositeSignature> {
     registerItem: (item) => {
       this._registerItem(item);
     },
-    updateItem: (id, disabled) => {
-      this._updateItem(id, disabled);
+    updateItem: (id, state) => {
+      this._updateItem(id, state);
     },
     unregisterItem: (id) => {
       this._unregisterItem(id);

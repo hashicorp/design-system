@@ -17,6 +17,7 @@ import type { WithBoundArgs } from '@glint/template';
 import type HdsThemingService from '../../../../services/hds-theming.ts';
 
 import { HdsStepperTitleTagValues } from '../types.ts';
+import HdsComposite from '../../composite/index.gts';
 import HdsStepperNavStep from './step.gts';
 import HdsStepperNavPanel from './panel.gts';
 
@@ -45,6 +46,7 @@ export interface HdsStepperNavSignature {
       {
         Step?: WithBoundArgs<
           typeof HdsStepperNavStep,
+          | 'compositeItem'
           | 'currentStep'
           | 'isNavInteractive'
           | 'titleTag'
@@ -53,7 +55,6 @@ export interface HdsStepperNavSignature {
           | 'didInsertNode'
           | 'willDestroyNode'
           | 'onStepChange'
-          | 'onKeyUp'
         >;
         Panel?: WithBoundArgs<
           typeof HdsStepperNavPanel,
@@ -192,25 +193,6 @@ export default class HdsStepperNav extends Component<HdsStepperNavSignature> {
     });
   };
 
-  onKeyUp = (currentStepIndex: number, event: KeyboardEvent): void => {
-    const leftArrow = 'ArrowLeft';
-    const rightArrow = 'ArrowRight';
-
-    if (event.key === rightArrow) {
-      const nextStepIndex = this.findNextInteractiveStepIndex(
-        currentStepIndex,
-        1
-      );
-      this.focusStep(nextStepIndex, event);
-    } else if (event.key === leftArrow) {
-      const prevStepIndex = this.findNextInteractiveStepIndex(
-        currentStepIndex,
-        this._stepIds.length - 1
-      );
-      this.focusStep(prevStepIndex, event);
-    }
-  };
-
   // Update the step arrays based on how they are ordered in the DOM
   private updateSteps = (): void => {
     const steps = this._element.querySelectorAll(STEP_ELEMENT_SELECTOR);
@@ -237,25 +219,6 @@ export default class HdsStepperNav extends Component<HdsStepperNavSignature> {
     this._panelNodes = newPanelNodes;
   };
 
-  // Find the next interactive step to focus based on keyboard input
-  private findNextInteractiveStepIndex = (
-    currentStepIndex: number,
-    increment: number
-  ): number => {
-    let newStepIndex = (currentStepIndex + increment) % this._stepIds.length;
-    while (newStepIndex > this.currentStep) {
-      newStepIndex = (newStepIndex + increment) % this._stepIds.length;
-    }
-    return newStepIndex;
-  };
-
-  // Focus step for keyboard & mouse nav
-  private focusStep = (stepIndex: number, event: KeyboardEvent): void => {
-    event.preventDefault();
-    const step = this._stepNodes[stepIndex];
-    step?.focus();
-  };
-
   get classNames() {
     const classes = ['hds-stepper-nav'];
 
@@ -274,47 +237,51 @@ export default class HdsStepperNav extends Component<HdsStepperNavSignature> {
       {{this._setUpStepperNav}}
     >
       <div class="hds-stepper-nav__progress-bar"></div>
-      <ol
-        class="hds-stepper-nav__list"
-        aria-label={{@ariaLabel}}
-        role={{if this.isInteractive "tablist"}}
-      >
-        {{#if @steps}}
-          {{#each @steps as |step|}}
-            <HdsStepperNavStep
-              @currentStep={{this.currentStep}}
-              @isNavInteractive={{this.isInteractive}}
-              @titleTag={{this.titleTag}}
-              @didInsertNode={{this.didInsertStep}}
-              @willDestroyNode={{this.willDestroyStep}}
-              @stepIds={{this._stepIds}}
-              @panelIds={{this._panelIds}}
-              @onStepChange={{@onStepChange}}
-              @onKeyUp={{this.onKeyUp}}
-            >
-              <:title>{{step.title}}</:title>
-              <:description>{{step.description}}</:description>
-            </HdsStepperNavStep>
-          {{/each}}
-        {{else}}
-          {{yield
-            (hash
-              Step=(component
-                HdsStepperNavStep
-                currentStep=this.currentStep
-                isNavInteractive=this.isInteractive
-                titleTag=this.titleTag
-                stepIds=this._stepIds
-                panelIds=this._panelIds
-                didInsertNode=this.didInsertStep
-                willDestroyNode=this.willDestroyStep
-                onStepChange=@onStepChange
-                onKeyUp=this.onKeyUp
+      <HdsComposite @orientation="horizontal" @loop={{true}} as |C|>
+        {{! noninteractive variant has no focusable steps, so keyboard navigation isn't applied to it }}
+        <ol
+          class="hds-stepper-nav__list"
+          aria-label={{@ariaLabel}}
+          role={{if this.isInteractive "tablist"}}
+          {{(if this.isInteractive C.composite)}}
+        >
+          {{#if @steps}}
+            {{#each @steps as |step|}}
+              <HdsStepperNavStep
+                @compositeItem={{C.item}}
+                @currentStep={{this.currentStep}}
+                @isNavInteractive={{this.isInteractive}}
+                @titleTag={{this.titleTag}}
+                @didInsertNode={{this.didInsertStep}}
+                @willDestroyNode={{this.willDestroyStep}}
+                @stepIds={{this._stepIds}}
+                @panelIds={{this._panelIds}}
+                @onStepChange={{@onStepChange}}
+              >
+                <:title>{{step.title}}</:title>
+                <:description>{{step.description}}</:description>
+              </HdsStepperNavStep>
+            {{/each}}
+          {{else}}
+            {{yield
+              (hash
+                Step=(component
+                  HdsStepperNavStep
+                  compositeItem=C.item
+                  currentStep=this.currentStep
+                  isNavInteractive=this.isInteractive
+                  titleTag=this.titleTag
+                  stepIds=this._stepIds
+                  panelIds=this._panelIds
+                  didInsertNode=this.didInsertStep
+                  willDestroyNode=this.willDestroyStep
+                  onStepChange=@onStepChange
+                )
               )
-            )
-          }}
-        {{/if}}
-      </ol>
+            }}
+          {{/if}}
+        </ol>
+      </HdsComposite>
       {{#if (and @steps (has-block "body"))}}
         {{#each @steps}}
           <HdsStepperNavPanel

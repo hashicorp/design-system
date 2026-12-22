@@ -8,6 +8,7 @@ import { render, focus, settled, triggerKeyEvent } from '@ember/test-helpers';
 import { run } from '@ember/runloop';
 import { setupRenderingTest } from 'showcase/tests/helpers';
 import { TrackedObject } from 'tracked-built-ins';
+import { eq } from 'ember-truth-helpers';
 
 import {
   HdsButton,
@@ -1155,5 +1156,297 @@ module('Integration | Component | hds/composite/index', function (hooks) {
 
     assert.dom('[data-active-item]').hasAttribute('id', 'item-a');
     assert.dom('#item-a').isFocused();
+  });
+
+  test('it sets the selected item as active by default', async function (assert) {
+    await render(
+      <template>
+        <HdsComposite @orientation="horizontal" as |c|>
+          <div {{c.composite}} id="composite-root">
+            <HdsButton {{c.item}} id="item-1" @text="Item 1" />
+            <HdsButton {{c.item selected=true}} id="item-2" @text="Item 2" />
+          </div>
+        </HdsComposite>
+      </template>,
+    );
+
+    assert.dom('[data-active-item]').hasAttribute('id', 'item-2');
+    assert.dom('#item-1').hasAttribute('tabindex', '-1');
+    assert.dom('#item-2').hasAttribute('tabindex', '0');
+  });
+
+  test('when focus leaves the composite, it sets the selected item as active without moving focus', async function (assert) {
+    await render(
+      <template>
+        <HdsComposite @orientation="horizontal" as |c|>
+          <div {{c.composite}} id="composite-root">
+            <HdsButton {{c.item selected=true}} id="item-1" @text="Item 1" />
+            <HdsButton {{c.item}} id="item-2" @text="Item 2" />
+          </div>
+        </HdsComposite>
+        <HdsButton id="outside" @text="Outside" />
+      </template>,
+    );
+
+    await focus('#item-1');
+    await triggerKeyEvent('#composite-root', 'keydown', 'ArrowRight');
+    assert.dom('[data-active-item]').hasAttribute('id', 'item-2');
+
+    await focus('#outside');
+
+    assert.dom('#outside').isFocused();
+    assert.dom('[data-active-item]').hasAttribute('id', 'item-1');
+    assert.dom('#item-1').hasAttribute('tabindex', '0');
+    assert.dom('#item-2').hasAttribute('tabindex', '-1');
+  });
+
+  test('when an item becomes selected while focus is outside the composite, it sets it as active without moving focus', async function (assert) {
+    const context = new TrackedObject<{ selectedId: string }>({
+      selectedId: 'item-1',
+    });
+
+    await render(
+      <template>
+        <HdsComposite @orientation="horizontal" as |c|>
+          <div {{c.composite}} id="composite-root">
+            <HdsButton
+              {{c.item selected=(eq context.selectedId "item-1")}}
+              id="item-1"
+              @text="Item 1"
+            />
+            <HdsButton
+              {{c.item selected=(eq context.selectedId "item-2")}}
+              id="item-2"
+              @text="Item 2"
+            />
+          </div>
+        </HdsComposite>
+        <HdsButton id="outside" @text="Outside" />
+      </template>,
+    );
+
+    await focus('#outside');
+
+    context.selectedId = 'item-2';
+    await settled();
+
+    assert.dom('#outside').isFocused();
+    assert.dom('[data-active-item]').hasAttribute('id', 'item-2');
+    assert.dom('#item-2').hasAttribute('tabindex', '0');
+  });
+
+  test('when an item becomes selected while focus is inside the composite, it keeps the focused item active', async function (assert) {
+    const context = new TrackedObject<{ selectedId: string }>({
+      selectedId: 'item-1',
+    });
+
+    await render(
+      <template>
+        <HdsComposite @orientation="horizontal" as |c|>
+          <div {{c.composite}} id="composite-root">
+            <HdsButton
+              {{c.item selected=(eq context.selectedId "item-1")}}
+              id="item-1"
+              @text="Item 1"
+            />
+            <HdsButton
+              {{c.item selected=(eq context.selectedId "item-2")}}
+              id="item-2"
+              @text="Item 2"
+            />
+            <HdsButton {{c.item}} id="item-3" @text="Item 3" />
+          </div>
+        </HdsComposite>
+      </template>,
+    );
+
+    await focus('#item-3');
+
+    // because focus is inside composite, active element is not set to whatever item is selected
+    context.selectedId = 'item-2';
+    await settled();
+
+    assert.dom('#item-3').isFocused();
+    assert.dom('[data-active-item]').hasAttribute('id', 'item-3');
+  });
+
+  test('when the selected item is disabled, it falls back to the first enabled item as active', async function (assert) {
+    await render(
+      <template>
+        <HdsComposite @orientation="horizontal" as |c|>
+          <div {{c.composite}} id="composite-root">
+            <HdsButton {{c.item}} id="item-1" @text="Item 1" />
+            <HdsButton
+              {{c.item selected=true disabled=true}}
+              id="item-2"
+              @text="Item 2"
+            />
+          </div>
+        </HdsComposite>
+      </template>,
+    );
+
+    assert.dom('[data-active-item]').hasAttribute('id', 'item-1');
+    assert.dom('#item-2').hasAttribute('tabindex', '-1');
+  });
+
+  test('in a horizontal orientation it does not prevent default browser behavior for up and down arrow keys', async function (assert) {
+    assert.expect(4);
+
+    await render(
+      <template>
+        <div id="wrapper-root">
+          <HdsComposite @orientation="horizontal" as |c|>
+            <div {{c.composite}} id="composite-root">
+              <HdsButton {{c.item}} id="item-1" @text="Item 1" />
+              <HdsButton {{c.item}} id="item-2" @text="Item 2" />
+            </div>
+          </HdsComposite>
+        </div>
+      </template>,
+    );
+
+    const wrapperRoot = document.getElementById('wrapper-root')!;
+    const navigationKeys = ['ArrowRight', 'ArrowLeft'];
+
+    const keydownHandler = (event: KeyboardEvent) => {
+      if (navigationKeys.includes(event.key)) {
+        assert.true(
+          event.defaultPrevented,
+          `${event.key} prevented default for navigation`,
+        );
+      } else {
+        assert.false(
+          event.defaultPrevented,
+          `${event.key} did not prevent default, allowing native scrolling`,
+        );
+      }
+    };
+
+    wrapperRoot.addEventListener('keydown', keydownHandler);
+
+    await focus('#item-1');
+    await triggerKeyEvent('#composite-root', 'keydown', 'ArrowRight');
+    await triggerKeyEvent('#composite-root', 'keydown', 'ArrowLeft');
+    await triggerKeyEvent('#composite-root', 'keydown', 'ArrowUp');
+    await triggerKeyEvent('#composite-root', 'keydown', 'ArrowDown');
+
+    wrapperRoot.removeEventListener('keydown', keydownHandler);
+  });
+
+  test('in a vertical orientation it does not prevent default browser behavior for left and right arrow keys', async function (assert) {
+    assert.expect(4);
+
+    await render(
+      <template>
+        <div id="wrapper-root">
+          <HdsComposite @orientation="vertical" as |c|>
+            <div {{c.composite}} id="composite-root">
+              <HdsButton {{c.item}} id="item-1" @text="Item 1" />
+              <HdsButton {{c.item}} id="item-2" @text="Item 2" />
+            </div>
+          </HdsComposite>
+        </div>
+      </template>,
+    );
+
+    const wrapperRoot = document.getElementById('wrapper-root')!;
+    const navigationKeys = ['ArrowDown', 'ArrowUp'];
+
+    const keydownHandler = (event: KeyboardEvent) => {
+      if (navigationKeys.includes(event.key)) {
+        assert.true(
+          event.defaultPrevented,
+          `${event.key} prevented default for navigation`,
+        );
+      } else {
+        assert.false(
+          event.defaultPrevented,
+          `${event.key} did not prevent default, allowing native scrolling`,
+        );
+      }
+    };
+
+    wrapperRoot.addEventListener('keydown', keydownHandler);
+
+    await focus('#item-1');
+    await triggerKeyEvent('#composite-root', 'keydown', 'ArrowDown');
+    await triggerKeyEvent('#composite-root', 'keydown', 'ArrowUp');
+    await triggerKeyEvent('#composite-root', 'keydown', 'ArrowLeft');
+    await triggerKeyEvent('#composite-root', 'keydown', 'ArrowRight');
+
+    wrapperRoot.removeEventListener('keydown', keydownHandler);
+  });
+
+  test('without groups it does not prevent default browser behavior for PageUp and PageDown', async function (assert) {
+    assert.expect(2);
+
+    await render(
+      <template>
+        <div id="wrapper-root">
+          <HdsComposite as |c|>
+            <div {{c.composite}} id="composite-root">
+              <HdsButton {{c.item}} id="item-1" @text="Item 1" />
+              <HdsButton {{c.item}} id="item-2" @text="Item 2" />
+            </div>
+          </HdsComposite>
+        </div>
+      </template>,
+    );
+
+    const wrapperRoot = document.getElementById('wrapper-root')!;
+
+    const keydownHandler = (event: KeyboardEvent) => {
+      assert.false(
+        event.defaultPrevented,
+        `${event.key} did not prevent default, allowing native scrolling`,
+      );
+    };
+
+    wrapperRoot.addEventListener('keydown', keydownHandler);
+
+    await focus('#item-1');
+    await triggerKeyEvent('#composite-root', 'keydown', 'PageUp');
+    await triggerKeyEvent('#composite-root', 'keydown', 'PageDown');
+
+    wrapperRoot.removeEventListener('keydown', keydownHandler);
+  });
+
+  test('in a 2D grid it prevents default browser behavior for PageUp and PageDown', async function (assert) {
+    assert.expect(2);
+
+    await render(
+      <template>
+        <div id="wrapper-root">
+          <HdsComposite as |c|>
+            <div role="grid" {{c.composite}} id="composite-grid">
+              <div role="row" {{c.group}}>
+                <HdsButton {{c.item}} id="A1" @text="A1" />
+              </div>
+              <div role="row" {{c.group}}>
+                <HdsButton {{c.item}} id="B1" @text="B1" />
+              </div>
+            </div>
+          </HdsComposite>
+        </div>
+      </template>,
+    );
+
+    const wrapperRoot = document.getElementById('wrapper-root')!;
+
+    const keydownHandler = (event: KeyboardEvent) => {
+      assert.true(
+        event.defaultPrevented,
+        `${event.key} prevented default for grid navigation`,
+      );
+    };
+
+    wrapperRoot.addEventListener('keydown', keydownHandler);
+
+    await focus('#A1');
+    await triggerKeyEvent('#composite-grid', 'keydown', 'PageDown');
+    await triggerKeyEvent('#composite-grid', 'keydown', 'PageUp');
+
+    wrapperRoot.removeEventListener('keydown', keydownHandler);
   });
 });

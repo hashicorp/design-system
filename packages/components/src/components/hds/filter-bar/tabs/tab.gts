@@ -13,6 +13,8 @@ import hdsT from '../../../../helpers/hds-t.ts';
 import HdsTextBody from '../../text/body.gts';
 import HdsIcon from '../../icon/index.gts';
 
+import type { HdsCompositeSignature } from '../../composite/index.gts';
+
 export interface HdsFilterBarTabsTabModifierSignature {
   Args: {
     insertCallbackFunction?: (element: HTMLButtonElement) => void;
@@ -23,6 +25,7 @@ export interface HdsFilterBarTabsTabModifierSignature {
 
 export interface HdsFilterBarTabsTabSignature {
   Args: {
+    compositeItem?: HdsCompositeSignature['Blocks']['default'][0]['item'];
     selectedTabIndex?: number;
     tabIds?: string[];
     panelIds?: string[];
@@ -129,7 +132,7 @@ export default class HdsFilterBarTabsTab extends Component<HdsFilterBarTabsTabSi
         role="tab"
         aria-controls={{this.coupledPanelId}}
         aria-selected={{if this.isSelected "true" "false"}}
-        tabindex={{unless this.isSelected "-1"}}
+        {{@compositeItem selected=this.isSelected}}
         {{on "click" this.onClick}}
         {{on "keydown" this.onKeydown}}
         {{this._setUpTab
