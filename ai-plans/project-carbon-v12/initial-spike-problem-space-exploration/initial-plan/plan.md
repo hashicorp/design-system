@@ -22,13 +22,17 @@ Because Carbon v12 `next` theming is still a preview (`tokens/next` defines 71 f
     - `@carbon/themes`: `12.0.0-beta.2`
     - `@carbon/type`: `12.0.0-beta.2`
     - (`@carbon/web-components`: `3.0.0-beta.18`)
-  - **Decision**: Consume **`v12-beta`** pinned to exact versions via pnpm `npm:` aliases in `packages/tokens/package.json`.
-- **Exact v11 → v12 diffs across the 5 Carbon token packages (verified via `git diff main..remotes/origin/next` & `src/`/`tokens/` inspection)**:
-  - **`@carbon/colors`**: Now generated from DTCG `tokens/colors.tokens.json`; JS `colors` palette keys and hex values are identical to v11.
-  - **`@carbon/layout`**: Now generated from DTCG `tokens/layout.tokens.json`; adds **`borderRadius`** (`border-radius-00`, `02`, `04`, `08`, `16`, `24`, `max`) and `2XLarge` (`size-2xl`) compared to HDS's currently extracted v11 set (`^11.56.0`). All v12 component shape updates in `docs/migration/v12.md` rely on these `border-radius-*` tokens.
-  - **`@carbon/motion`**: Only package with a breaking v11 → v12 diff on `origin/next`: removes deprecated v10 aliases (`fast01`..`slow02`), adds new durations (`durationFast00`, `durationModerate03`, `durationSlow03`), and introduces `surfaces` (`tokens/surfaces.tokens.json`).
-  - **`@carbon/type`**: Unchanged between `main` (v11) and `origin/next` (v12-beta); still authored in `src/*.ts` (no `tokens/` DTCG folder yet).
+  - **Versioning lifecycle strategy**: Consume **`v12-beta`** (pinned to exact versions) for now, keeping the setup ready to switch to **`v12-rc`** (or equivalent pre-release tag) later, and upon Carbon v12 GA point `v12` to `latest` while keeping `v11` pinned to a fixed `11.x` version.
+- **Exact v11 → v12 diffs across the 5 Carbon token packages (verified via `git diff main..remotes/origin/next` & tarball inspection)**:
+  - **`@carbon/colors`**: Ships `tokens/colors.tokens.json` in tarball; JS `colors` palette keys and hex values are identical to v11. *(Note: in `colors.tokens.json`, `black` and `white` are top-level tokens rather than `black.100` / `white.0`, and `*Hover` swatches are colocated inside each color family.)*
+  - **`@carbon/layout`**: Ships `tokens/layout.tokens.json` in tarball; adds **`borderRadius`** (`border-radius-00`, `02`, `04`, `08`, `16`, `24`, `max`) and `2XLarge` (`size-2xl`) compared to HDS's currently extracted v11 set (`^11.56.0`). All v12 component shape updates in `docs/migration/v12.md` rely on these `border-radius-*` tokens. *(Note: `layout.tokens.json` omits `breakpoints` and `base-unit`, which remain in JS `src/index.ts`, and uses `rem` `{ value, unit }` objects + `spacing-01` / `size-xs` key names.)*
+  - **`@carbon/motion`**: Ships `tokens/motion.tokens.json` and `tokens/surfaces.tokens.json` in tarball; only package with breaking v11 → v12 changes on `origin/next`:
+    - Removes deprecated v10 JS/Sass aliases (`fast01`..`slow02`).
+    - Adds new durations (`fast.00` = `40ms`, `moderate.03` = `300ms`, `slow.03` = `660ms`).
+    - **Updates existing duration & easing values in v12**: `fast.01` (`70ms` → `80ms`), `fast.02` (`110ms` → `120ms`), `moderate.01` (`150ms` → `160ms`), `moderate.02` (`240ms` → `220ms`), `slow.02` (`700ms` → `520ms`), and updates easing cubic-bezier curves (e.g. `standard.productive` `[0.2, 0, 0.38, 0.9]` → `[0.4, 0, 0.2, 1]`).
+  - **`@carbon/type`**: **Ships NO `tokens/` folder in `12.0.0-beta.2`** (still 100% authored in `src/*.ts`, unchanged between `main` and `origin/next`). HDS currently has 132+ `{carbon.typography.*}` alias references across 13 files.
   - **`@carbon/themes`**:
+    - Ships `tokens/next/themes/{light,dark}/theme.tokens.json` (plus `themes.resolver.json` and classic `tokens/themes/**`) in tarball.
     - `tokens/next/themes/{light,dark}/theme.tokens.json` contains **71 foundational tokens** per theme in DTCG 2025.10 format:
       ```json
       "layer-01": {
@@ -42,7 +46,43 @@ Because Carbon v12 `next` theming is still a preview (`tokens/next` defines 71 f
     - Per `docs/migration/v12.md` and `tasks/builders/generate-color-fallbacks.js`, every token's `$value.hex` is **already gamut-mapped and contrast-nudged** to pass WCAG AA (4.5:1 / 3:1) in 8-bit sRGB; when `alpha < 1`, Carbon computes the fallback directly from `(hex, alpha)` → `rgba(r, g, b, alpha)`.
     - No git submodule of `carbon-design-system/carbon` is needed: published `@carbon/themes@12.0.0-beta.2` ships `tokens/next/themes/{light,dark}/theme.tokens.json` with precomputed `hex`, and any HDS `alpha` override can derive its fallback directly from that `hex` (plus `colorjs.io@0.5.2` is already installed via `style-dictionary@5.5.0` if ever needed).
 
-### 2.2 Verified in `hashicorp/design-system` (`packages/tokens`)
+### 2.2 Investigation: Can HDS Consume Carbon v12's DTCG `.tokens.json` Files Directly Without Extraction?
+
+Inspecting the published `12.0.0-beta.*` tarballs and testing their structure against HDS's `build.ts` reveals **why raw direct consumption from `node_modules` into Style Dictionary `source` is not plug-and-play**, while also showing how DTCG can dramatically simplify v12 extraction:
+
+#### Blockers for raw `node_modules/@carbon-v12/*/tokens/*.tokens.json` consumption (no extraction step)
+1. **Incomplete DTCG coverage across the 5 packages**:
+   - `@carbon/type@12.0.0-beta.2` has **no `.tokens.json` files at all** (JS-only), and `@carbon/layout`'s `layout.tokens.json` omits `breakpoints` and `base-unit`. We would still need an extraction step for `typography` (and `breakpoints`/`base-unit`) regardless.
+2. **Un-namespaced root keys & file collisions in Style Dictionary**:
+   - Carbon's `.tokens.json` files have no `"carbon-v12"` or category root wrapper (`colors.tokens.json` starts at `"black"`, `"blue"`, ...; `layout.tokens.json` starts at `"spacing"`, `"size"`, `"border-radius"` — risking direct collisions with HDS's own top-level namespaces).
+   - `next/themes/light/theme.tokens.json` and `next/themes/dark/theme.tokens.json` share the exact same top-level keys (`"layer-01"`, `"border-strong-01"`, ...). Feeding both into Style Dictionary `source` causes `dark` to overwrite `light` (Carbon's own `sd.config.js` runs separate SD instances per theme via `themes.resolver.json` and uses a custom parser to strip root `$schema` / `$description`).
+3. **Missing `"private": true` flags**:
+   - HDS relies on `"private": true` on every Carbon token so `excludePrivateTokens` keeps raw Carbon tokens out of `dist/` CSS/JSON and `shouldOutputReferences` resolves Carbon aliases to literal values instead of `var(--hds-...)`. Raw files in `node_modules` lack `"private": true`.
+4. **Unit & transform differences with HDS `build.ts`**:
+   - `layout.tokens.json` uses `rem` (`{ "value": 1, "unit": "rem" }`), whereas HDS converts Carbon layout dimensions to `px` (`16px`) during extraction (`build.ts`'s `dimension/unit` outputs `${rawValue}${unit}` without `rem → px` conversion).
+   - `motion.tokens.json` uses DTCG duration objects in `ms` (`{ "value": 80, "unit": "ms" }`), whereas `build.ts`'s `time/duration` transform currently expects scalar `$value` + sibling `unit` (`"s"`).
+5. **Loss of git diff auditability on beta bumps**:
+   - Because `v12-beta` and `tokens/next` are preview APIs that may rename/remove tokens between betas, committing `src/carbon-v12-extracted/` surfaces exact token diffs in PRs instead of hiding them inside `node_modules`.
+
+#### Three Architectural Options for Carbon v12 Ingestion (Detailed Trade-Off Matrix)
+
+Exact HDS codebase alias counts informing this comparison:
+- `{carbon.themes.*}`: **~1,400+ refs** (must come from DTCG `tokens/next` in v12 regardless, so `hex` fallback and `status` metadata are preserved).
+- `{carbon.color.*}`: **~370+ refs**, including **26 refs to `{carbon.color.white.0}`** across 5 files (`core-neutrals.json`, `dropdown.json`, `advanced-table.json`, `card.json`, `code-block.json`) and **0 refs to `black.100`**.
+- `{carbon.typography.*}`: **148 refs across 13 files** (`@carbon/type` has **no** DTCG `.tokens.json` yet, so JS extraction is required under all options).
+- `{carbon.layout.*}`: **only 8 mode lines (2 tokens)** in the entire repo — both `{carbon.layout.spacing.05}` in `products/shared/tooltip.json` (**0** refs to `breakpoints` or `base-unit`).
+- `{carbon.motion.*}`: **0 refs** currently in HDS.
+
+| Dimension | Option A: Hybrid Extraction (JS for `colors`/`layout`/`motion`/`type` + DTCG for `themes/next`) | Option B: DTCG-First Extraction (`.tokens.json` for `colors`/`layout`/`motion`/`themes`, JS only for `type`) | Option C: Direct `node_modules` via Custom SD Parser in `build.ts` (+ extracted `type`) |
+|---|---|---|---|
+| **Committed files in `src/carbon-v12-extracted/`** | Yes (all 5 groups) | Yes (all 5 groups) | Only `typography` (4 DTCG groups read from `node_modules` at build time) |
+| **Git diff visibility when bumping `v12-beta`** | Full PR diff of any changed/removed Carbon tokens | Full PR diff of any changed/removed Carbon tokens + upstream `$description`s | Hidden in `pnpm-lock.yaml` (except `typography`) |
+| **Extractor maintenance & future v11 removal** | Shares JS extractors with v11; still maintains hardcoded JS import lists (`spacing01..13`, `borderRadius`, `durationFast00..Slow03`) and CSS-string regexes | Leaves v11 JS extractors untouched/frozen; v12 uses **one ~40-line generic DTCG normalizer** (strip `$schema`/`$description`, wrap under `carbon-v12.<group>`, add `private: true`). Deleting v11 later deletes all legacy JS-scraping code cleanly | Moves wrapping + `private: true` mutation into a path-sensitive custom SD parser executed 7× per `pnpm build`; splits v12 across `node_modules` and `src/` |
+| **Token key shapes in `carbon-v12`** | Matches v11 JS shapes (`color.white.0`, `layout.spacing.05`) except `themes.light.border-strong-01` (`kebab-case`) | Consistent native Carbon DTCG shapes everywhere (`color.white`, `layout.spacing.spacing-05`, `layout.border-radius.border-radius-08`, `themes.light.border-strong-01`) + includes `*Hover` colors & `fluid-spacing` automatically | Same as Option B |
+| **Units & `build.ts` impact** | Converts `rem → px` and `ms → s` in JS extractors (no change to `dimension/unit` or `time/duration` in `build.ts`) | Uses DTCG `{ value, unit }` objects (`build.ts` `dimension/unit` *already* supports `{ value, unit }`; `time/duration` needs a 5-line `{ value, unit }` check; `rem → px` for `layout` can be normalized in the DTCG wrapper in ~5 lines so HDS stays in `px`) | Same as Option B, plus custom parser registration in `build.ts` |
+| **Alias remapping impact in Phase 3** | 1:1 path swap `carbon-v11.* → carbon-v12.*` for non-theme tokens | Same, plus 2 trivial rules in the Phase 3 remapper: `color.white.0 → color.white` (26 refs) and `layout.spacing.05 → layout.spacing.spacing-05` (2 tokens in `tooltip.json`) | Same as Option B |
+
+### 2.3 Verified in `hashicorp/design-system` (`packages/tokens`)
 - **Current extraction (`packages/tokens/scripts/extract-carbon-tokens.ts` & `extract-carbon-parts/*`)**:
   - Imports directly from bare specifiers `@carbon/colors`, `@carbon/motion`, `@carbon/layout`, `@carbon/type`, and `@carbon/themes` (including `{ baseFontSize } from '@carbon/layout'` inside `convertObjectToDtcgFormat.ts`).
   - `saveCarbonDtcgTokensAsJsonFile.ts` hardcodes top-level key `"carbon"` and `destinationCarbonFolder`.
@@ -62,15 +102,19 @@ Because Carbon v12 `next` theming is still a preview (`tokens/next` defines 71 f
 ## 3. Confirmed Architectural Decisions
 
 1. **Git submodule**: Do **not** add `carbon-design-system/carbon` as a git submodule; rely on pinned npm packages + precomputed `$value.hex` from `@carbon/themes` (and inspect `~/src/ibm/carbon` locally during exploration).
-2. **Target Carbon v12 dist-tag**: Use **`v12-beta`** (`12.0.0-beta.*`, pinned to exact versions) via pnpm `npm:` aliases in `packages/tokens/package.json`.
+2. **Target Carbon v12 dist-tag & version lifecycle**: Use **`v12-beta`** (`12.0.0-beta.*`, pinned to exact versions) via pnpm `npm:` aliases in `packages/tokens/package.json` for now, keeping the pipeline ready to transition to **`v12-rc`** (or equivalent) later, and upon v12 GA point `v12` to `latest` while keeping `v11` pinned.
 3. **Symmetrical folder & root-key naming**:
    - Rename `packages/tokens/src/carbon-extracted/` → `packages/tokens/src/carbon-v11-extracted/` with top-level JSON key `"carbon-v11"` (updating existing `{carbon.*}` references across the 47 token files to `{carbon-v11.*}`).
    - Create `packages/tokens/src/carbon-v12-extracted/` with top-level JSON key `"carbon-v12"`.
 4. **Scope of `carbon-v12-extracted/`**:
    - Extract **all 5 Carbon packages** at v12 (`color`, `motion`, `layout`, `typography`, `themes`), with `themes/` containing **only** the `next` themes (`light` and `dark`, no classic `white/g10/g90/g100` or v11 component token sets).
-5. **Key casing for `next` theme tokens**:
-   - Preserve the exact key casing used in Carbon's `tokens/next` source (`kebab-case`, e.g. `{carbon-v12.themes.light.border-strong-01}`).
-6. **Deferred decisions (to be made incrementally as we reach each phase)**:
+5. **Key casing & native DTCG naming in `v12`**:
+   - Preserve the exact key names and casing used in Carbon's DTCG `.tokens.json` sources (e.g. `kebab-case` `{carbon-v12.themes.light.border-strong-01}`, `{carbon-v12.layout.border-radius.border-radius-08}`, `{carbon-v12.layout.spacing.spacing-05}`, `{carbon-v12.color.white}`).
+6. **DTCG-first normalization for `v12` (Option B)**:
+   - Keep `src/carbon-v11-extracted/` produced by the existing v11 JS extractors (frozen for v11, updated only to write under `"carbon-v11"` into `carbon-v11-extracted/`).
+   - Produce `src/carbon-v12-extracted/` using a thin generic DTCG normalizer that reads Carbon's published `.tokens.json` files directly for **`colors`**, **`layout`**, **`motion`**, and **`themes/next`** (`light` and `dark`), strips root `$schema`/`$description`, wraps under `"carbon-v12.<category>"`, and marks leaf tokens `"private": true` + `"group"` — reusing JS extraction (`extractTypography`) **only** for `@carbon/type` (which does not ship DTCG `.tokens.json` yet).
+7. **Deferred decisions (to be made incrementally as we reach each phase)**:
+   - **Phase 1 gate**: Confirm whether `layout.tokens.json`'s `rem` dimensions (`{ value: 1, unit: "rem" }`) should be converted to `px` (`{ value: 16, unit: "px" }`) inside the v12 DTCG normalizer to match HDS's `px` convention for non-font dimensions.
    - **Phase 3 gate**: How to handle unmigrated classic/component theme tokens and numbered `next` tokens (`textHelper` vs `text-helper-01..03`, `textPlaceholder` vs `text-placeholder-01..03`) once all `$modes` are seeded and we have the concrete alias inventory in front of us.
    - **Phase 4 gate**: Where `v12-light` and `v12-dark` CSS bundles should be emitted in `generateThemingCssFiles.ts` (`with-root-selector/v12-{light,dark}/` only vs also `with-css-selectors--advanced` and `with-scss-mixins`).
 
@@ -78,19 +122,20 @@ Because Carbon v12 `next` theming is still a preview (`tokens/next` defines 71 f
 
 ## 4. Incremental Exploration & Execution Plan
 
-### Phase 1 — Deep-Dive Inspection of `v12-beta` Package Tarballs & Extraction Inputs
-- Inspect the published tarballs/exports of the pinned `v12-beta` packages (`@carbon/colors@12.0.0-beta.2`, `@carbon/layout@12.0.0-beta.2`, `@carbon/motion@12.0.0-beta.3`, `@carbon/themes@12.0.0-beta.2`, `@carbon/type@12.0.0-beta.2`).
-- Compare JS exports vs new DTCG `tokens/*.tokens.json` files shipped in `@carbon/{colors,layout,motion,themes}`:
-  - Understand whether `extractColors`, `extractLayout`, `extractMotion`, and `extractTypography` can share the exact same JS-module extraction path for both v11 and v12 (extending `extractLayout` for `borderRadius`/`2XLarge` and `extractMotion` for `durationFast00`/`durationModerate03`/`durationSlow03`), or whether reading DTCG `.tokens.json` where available in v12 is cleaner.
-  - Confirm exact DTCG structure of `tokens/next/themes/{light,dark}/theme.tokens.json` for `extractThemes` in v12: preserving `kebab-case` keys, `$type: "color"`, DTCG OKLCH `$value` (`{ colorSpace: "oklch", components, alpha?, hex }`), `private: true`, `group: "cds-themes"`, and `$extensions.com.ibm.carbon` (`status`, `source`).
-- **Checkpoint**: Update this plan with the exact file/schema design for `carbon-v12-extracted/` and confirm any extractor choices before modifying `packages/tokens`.
+### Phase 1 — Finalize `carbon-v12-extracted` DTCG Normalizer Schema
+- Inspect all 4 DTCG `.tokens.json` inputs shipped in `v12-beta` (`@carbon/colors/tokens/colors.tokens.json`, `@carbon/layout/tokens/layout.tokens.json`, `@carbon/motion/tokens/motion.tokens.json`, `@carbon/themes/tokens/next/themes/{light,dark}/theme.tokens.json`) alongside `@carbon/type@12.0.0-beta.2`:
+  - Confirm exact output file layout under `packages/tokens/src/carbon-v12-extracted/{color,layout,motion,themes,typography}/`.
+  - Confirm metadata injected per leaf token (`"private": true`, `"group": "cds-*"`, preserving Carbon's `$description` and `$extensions.com.ibm.carbon`).
+  - **Decision Gate**: Confirm `rem → px` handling for `layout.tokens.json` dimensions (e.g. converting `{ value: 1, unit: "rem" }` → `{ value: 16, unit: "px" }` with `cds-original-value` preserved, matching HDS's `px` convention).
+- **Checkpoint**: Update this plan with the exact target file tree & token schema for `carbon-v12-extracted/` before modifying `packages/tokens`.
 
 ### Phase 2 — Dual v11 + v12 Extraction Pipeline (`packages/tokens`)
-- Add pinned `v12-beta` devDependencies in `packages/tokens/package.json` using pnpm `npm:` aliases alongside v11 packages.
-- Refactor `packages/tokens/scripts/extract-carbon-tokens.ts` and `scripts/extract-carbon-parts/*` to support parameterized targets (`rootKey`, `destFolder`, injected Carbon modules including `baseFontSize`) without duplicating shared conversion/saving logic:
-  - Target 1 (`v11`): writes `packages/tokens/src/carbon-v11-extracted/` under root key `"carbon-v11"`.
-  - Target 2 (`v12`): writes `packages/tokens/src/carbon-v12-extracted/` under root key `"carbon-v12"` (with `themes/` populated from `tokens/next` `light` and `dark` in `kebab-case`).
-- Remove old `packages/tokens/src/carbon-extracted/`, update existing `{carbon.*}` references across the 47 files in `packages/tokens/src/{global,products}` to `{carbon-v11.*}`, and update `source` globs in `getStyleDictionaryConfig.ts`.
+- Add pinned `v12-beta` devDependencies in `packages/tokens/package.json` using pnpm `npm:` aliases (`@carbon-v12/{colors,layout,motion,themes,type}`) alongside pinned v11 packages.
+- Update `packages/tokens/scripts/extract-carbon-tokens.ts` and `scripts/extract-carbon-parts/*`:
+  - Parameterize `saveCarbonDtcgTokensAsJsonFile` (`destFolder`, `rootKey`) and `extractTypography` (accepting `@carbon/type` or `@carbon-v12/type` module + target config) without duplicating code.
+  - Keep existing v11 JS extractors focused on `packages/tokens/src/carbon-v11-extracted/` under root key `"carbon-v11"`.
+  - Add a concise generic DTCG normalizer for v12 that reads the 4 `.tokens.json` packages (`colors`, `layout`, `motion`, `themes/next` `light` & `dark`) and writes `packages/tokens/src/carbon-v12-extracted/` under root key `"carbon-v12"` (plus `extractTypography` for `@carbon-v12/type`).
+- Remove old `packages/tokens/src/carbon-extracted/`, update existing `{carbon.*}` references across the 47 files in `packages/tokens/src/{global,products}` to `{carbon-v11.*}`, and update `source` globs in `getStyleDictionaryConfig.ts` (plus the 5-line DTCG `{ value, unit }` check in `time/duration` and `srgb` DTCG object support so Style Dictionary parses all private `carbon-v12` tokens cleanly).
 - **Verification & Checkpoint**:
   - Verify `carbon-v11-extracted/` matches the previous `carbon-extracted/` token-for-token (aside from root key `"carbon"` → `"carbon-v11"`).
   - Run `pnpm build`, `pnpm lint`, and `pnpm typecheck` in `packages/tokens` and confirm **zero diff** in `dist/` CSS output.
@@ -101,7 +146,7 @@ Because Carbon v12 `next` theming is still a preview (`tokens/next` defines 71 f
   - Add `"v12-light"` (seeded with the token's `"cds-g0"` value) and `"v12-dark"` (seeded with the token's `"cds-g100"` value) to every token carrying `$modes` in `packages/tokens/src/{global,products}` (~788 tokens across 64 files).
 - **Sub-step 3b (Inventory & decision gate on alias mapping)**:
   - Generate an exact report from the codebase of all `{carbon-v11.*}` references appearing in `v12-light` / `v12-dark`, grouped into:
-    1. Non-theme Carbon tokens (`color`, `layout`, `motion`, `typography`) → 1:1 `{carbon-v12.*}` candidates.
+    1. Non-theme Carbon tokens (`color`, `layout`, `motion`, `typography`) → `{carbon-v12.*}` candidates (including the 2 DTCG path updates: `color.white.0 → color.white` across 26 refs, and `layout.spacing.05 → layout.spacing.spacing-05` across 2 tokens in `tooltip.json`).
     2. Theme tokens with an exact `next` match (~25 tokens, accounting for `white|g10` → `light` and `g90|g100` → `dark`, including cross-theme cases like `alert.json`) → `{carbon-v12.themes.<light|dark>.<kebab-name>}`.
     3. Numbered/split `next` candidates (`textHelper` → `text-helper-01..03`, `textPlaceholder` → `text-placeholder-01..03`) and `status` metadata (`confirmed` vs `experimental` vs `unresolved`).
     4. Unmigrated classic theme tokens (~22) and component tokens (~32: `buttonTokens`, `tagTokens`, `notificationTokens`, `statusTokens`).
@@ -113,9 +158,10 @@ Because Carbon v12 `next` theming is still a preview (`tokens/next` defines 71 f
     - Add `'v12-light'` and `'v12-dark'` to `modes` in `getStyleDictionaryConfig.ts`.
     - Decide whether `generateThemingCssFiles.ts` should expose `v12-light`/`v12-dark` in `with-css-selectors--advanced` + `with-scss-mixins`, a separate experimental bundle, or keep them in `with-root-selector/v12-{light,dark}/` only.
     - Check `postbuild` copy behavior into `showcase/public/assets/styles/@hashicorp/themed-tokens/` and keep `packages/components`, `showcase`, `website`, and `packages/mcp` untouched unless decided otherwise.
-  - **OKLCH value preservation & `alpha` transform handling**:
-    - Design an OKLCH-aware color + alpha transform pipeline in `build.ts` so:
-      - DTCG OKLCH `$value` objects emit `oklch(l c h)` / `oklch(l c h / a)` instead of being converted to hex by Style Dictionary's built-in `color/css`.
+  - **DTCG color (`srgb` + `oklch`) & `alpha` transform handling**:
+    - Design a DTCG-aware color + alpha transform pipeline in `build.ts` (modeled on Carbon's `color-flatten.js` + HDS's `alpha` override semantics) so:
+      - DTCG `srgb` objects (`colors.tokens.json`) resolve to `#hex` / `rgba(...)` (and work seamlessly with HDS `"alpha"` overrides).
+      - DTCG `oklch` objects (`themes/next`) emit `oklch(l c h)` / `oklch(l c h / a)` instead of being converted to hex by Style Dictionary's built-in `color/css`.
       - Tokens applying HDS `"alpha"` overrides on top of OKLCH aliases (such as `alert.json`) produce `oklch(l c h / <alpha>)` (and fix the `!color.isValid()` bug in `color/with-alpha`).
       - Each transformed OKLCH token retains its sRGB fallback (`$value.hex` when opaque, or `rgba(r, g, b, alpha)` / `#rrggbbaa` when `alpha < 1`, matching Carbon's `generate-color-fallbacks.js`).
   - **Post-processing `@supports not (color: oklch(0 0 0))` fallbacks**:
