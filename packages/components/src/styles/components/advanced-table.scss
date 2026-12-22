@@ -126,14 +126,16 @@ $hds-advanced-table-densities: ("short", "medium", "tall");
       text-align: left;
       background-color: var(--hds-surface-color-strong);
 
-      // The reorder should be visible on hover or focus of the header cell, but not on hover or focus of the resize handle
-      &:hover,
-      &.mock-hover,
-      &:focus-within {
-        &:not(:has(.hds-advanced-table__th-resize-handle:hover, .hds-advanced-table__th-resize-handle:focus))
-          .hds-advanced-table__th-reorder-handle {
-          visibility: visible;
-          opacity: 1;
+      // The reorder should be visible on hover or focus of the header cell, but not on hover or focus of the resize handle or while resizing
+      .hds-advanced-table:not(:has(.hds-advanced-table__th-resize-handle--resizing)) & {
+        &:hover,
+        &.mock-hover,
+        &:focus-within {
+          &:not(:has(.hds-advanced-table__th-resize-handle:hover, .hds-advanced-table__th-resize-handle:focus))
+            .hds-advanced-table__th-reorder-handle {
+            visibility: visible;
+            opacity: 1;
+          }
         }
       }
 
@@ -270,6 +272,13 @@ $hds-advanced-table-densities: ("short", "medium", "tall");
       &:hover::after,
       &.mock-hover::after {
         background-color: var(--hds-advanced-table-resize-handle-surface-color-hover);
+      }
+
+      // the pointer can pass over other handles while dragging one
+      .hds-advanced-table:has(.hds-advanced-table__th-resize-handle--resizing)
+        &:not(.hds-advanced-table__th-resize-handle--resizing, :focus):hover::after {
+        width: 0;
+        background-color: transparent;
       }
 
       &:active::after,
