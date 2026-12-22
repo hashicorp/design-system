@@ -17,6 +17,7 @@ import type { WithBoundArgs } from '@glint/template';
 import type Owner from '@ember/owner';
 
 import { HdsTabsSizeValues } from './types.ts';
+import HdsComposite from '../composite/index.gts';
 import HdsTabsTab from './tab.gts';
 import HdsTabsPanel from './panel.gts';
 
@@ -38,6 +39,7 @@ export interface HdsTabsSignature {
       {
         Tab?: WithBoundArgs<
           typeof HdsTabsTab,
+          | 'compositeItem'
           | 'selectedTabIndex'
           | 'tabIds'
           | 'panelIds'
@@ -206,19 +208,11 @@ export default class HdsTabs extends Component<HdsTabsSignature> {
   };
 
   onKeyUp = (tabIndex: number, event: KeyboardEvent): void => {
-    const leftArrow = 'ArrowLeft';
-    const rightArrow = 'ArrowRight';
     const enterKey = 'Enter';
     const spaceKey = ' ';
 
-    if (event.key === rightArrow) {
-      const nextTabIndex = (tabIndex + 1) % this._tabIds.length;
-      this.focusTab(nextTabIndex, event);
-    } else if (event.key === leftArrow) {
-      const prevTabIndex =
-        (tabIndex + this._tabIds.length - 1) % this._tabIds.length;
-      this.focusTab(prevTabIndex, event);
-    } else if (event.key === enterKey || event.key === spaceKey) {
+    // directional arrow keys and the boundary keys (home, end, pageup, pagedow) are handled by composite component
+    if (event.key === enterKey || event.key === spaceKey) {
       this.selectedTabIndex = tabIndex;
     }
     // scroll selected tab into view (it may be out of view when activated using a keyboard with `prev/next`)
@@ -230,12 +224,6 @@ export default class HdsTabs extends Component<HdsTabsSignature> {
         inline: 'nearest',
       });
     }
-  };
-
-  // Focus tab for keyboard & mouse navigation:
-  focusTab = (tabIndex: number, event: KeyboardEvent): void => {
-    event.preventDefault();
-    this._tabNodes[tabIndex]?.focus();
   };
 
   setTabIndicator = (): void => {
@@ -297,24 +285,27 @@ export default class HdsTabs extends Component<HdsTabsSignature> {
       ...attributes
     >
       <div class="hds-tabs__tablist-wrapper">
-        <ul class="hds-tabs__tablist" role="tablist">
-          {{yield
-            (hash
-              Tab=(component
-                HdsTabsTab
-                didInsertNode=this.didInsertTab
-                didUpdateNode=this.didUpdateTab
-                willDestroyNode=this.willDestroyTab
-                tabIds=this._tabIds
-                panelIds=this._panelIds
-                selectedTabIndex=this.selectedTabIndex
-                onClick=this.onClick
-                onKeyUp=this.onKeyUp
+        <HdsComposite @orientation="horizontal" @loop={{true}} as |C|>
+          <ul class="hds-tabs__tablist" role="tablist" {{C.composite}}>
+            {{yield
+              (hash
+                Tab=(component
+                  HdsTabsTab
+                  compositeItem=C.item
+                  didInsertNode=this.didInsertTab
+                  didUpdateNode=this.didUpdateTab
+                  willDestroyNode=this.willDestroyTab
+                  tabIds=this._tabIds
+                  panelIds=this._panelIds
+                  selectedTabIndex=this.selectedTabIndex
+                  onClick=this.onClick
+                  onKeyUp=this.onKeyUp
+                )
               )
-            )
-          }}
-          <li class="hds-tabs__tab-indicator" role="presentation"></li>
-        </ul>
+            }}
+            <li class="hds-tabs__tab-indicator" role="presentation"></li>
+          </ul>
+        </HdsComposite>
       </div>
 
       {{yield
