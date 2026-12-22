@@ -12,6 +12,7 @@ import { hash } from '@ember/helper';
 import type { WithBoundArgs } from '@glint/template';
 
 import hdsT from '../../../../helpers/hds-t.ts';
+import HdsComposite from '../../composite/index.gts';
 import HdsFilterBarTabsTab from './tab.gts';
 import HdsFilterBarTabsPanel from './panel.gts';
 
@@ -24,6 +25,7 @@ export interface HdsFilterBarTabsSignature {
       {
         Tab?: WithBoundArgs<
           typeof HdsFilterBarTabsTab,
+          | 'compositeItem'
           | 'selectedTabIndex'
           | 'tabIds'
           | 'panelIds'
@@ -110,26 +112,12 @@ export default class HdsFilterBarTabs extends Component<HdsFilterBarTabsSignatur
   };
 
   onKeydown = (event: KeyboardEvent, tabIndex: number): void => {
-    const leftArrow = 'ArrowLeft';
-    const rightArrow = 'ArrowRight';
-    const upArrow = 'ArrowUp';
-    const downArrow = 'ArrowDown';
     const enterKey = 'Enter';
     const spaceKey = ' ';
-    const tabKey = 'Tab';
 
-    if (event.key !== tabKey) {
+    // directional arrow keys and the boundary keys (home, end, pageup, pagedown) are handled by composite component
+    if (event.key === enterKey || event.key === spaceKey) {
       event.preventDefault();
-    }
-
-    if (event.key === rightArrow || event.key === downArrow) {
-      const nextTabIndex = (tabIndex + 1) % this._tabIds.length;
-      this._focusTab(nextTabIndex, event);
-    } else if (event.key === leftArrow || event.key === upArrow) {
-      const prevTabIndex =
-        (tabIndex + this._tabIds.length - 1) % this._tabIds.length;
-      this._focusTab(prevTabIndex, event);
-    } else if (event.key === enterKey || event.key === spaceKey) {
       this._selectedTabIndex = tabIndex;
     }
     // scroll selected tab into view (it may be out of view when activated using a keyboard with `prev/next`)
@@ -143,41 +131,39 @@ export default class HdsFilterBarTabs extends Component<HdsFilterBarTabsSignatur
     }
   };
 
-  // Focus tab for keyboard & mouse navigation:
-  private _focusTab = (tabIndex: number, event: KeyboardEvent): void => {
-    event.preventDefault();
-    this._tabNodes[tabIndex]?.focus();
-  };
-
   <template>
     <div
       class="hds-filter-bar__tabs"
       ...attributes
       {{this._setUpFilterBarTabs}}
     >
-      <ol
-        class="hds-filter-bar__tabs__list"
-        aria-label={{hdsT
-          "hds.components.filter-bar.tabs.aria-label"
-          default="Filter bar tabs"
-        }}
-        role="tablist"
-      >
-        {{yield
-          (hash
-            Tab=(component
-              HdsFilterBarTabsTab
-              selectedTabIndex=this._selectedTabIndex
-              tabIds=this._tabIds
-              panelIds=this._panelIds
-              didInsertNode=this.didInsertTab
-              willDestroyNode=this.willDestroyTab
-              onClick=this.onClick
-              onKeydown=this.onKeydown
+      <HdsComposite @loop={{true}} as |C|>
+        <ol
+          class="hds-filter-bar__tabs__list"
+          aria-label={{hdsT
+            "hds.components.filter-bar.tabs.aria-label"
+            default="Filter bar tabs"
+          }}
+          role="tablist"
+          {{C.composite}}
+        >
+          {{yield
+            (hash
+              Tab=(component
+                HdsFilterBarTabsTab
+                compositeItem=C.item
+                selectedTabIndex=this._selectedTabIndex
+                tabIds=this._tabIds
+                panelIds=this._panelIds
+                didInsertNode=this.didInsertTab
+                willDestroyNode=this.willDestroyTab
+                onClick=this.onClick
+                onKeydown=this.onKeydown
+              )
             )
-          )
-        }}
-      </ol>
+          }}
+        </ol>
+      </HdsComposite>
       {{yield
         (hash
           Panel=(component
