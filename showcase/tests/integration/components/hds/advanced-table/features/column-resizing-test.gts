@@ -2268,5 +2268,63 @@ module('Integration | Component | hds/advanced-table/index', function (hooks) {
         `the first column then shrinks by one step (start ${startFirst}, actual ${columnWidth('#repeat-table', 0)})`,
       );
     });
+
+    test('reorder handles stay hidden while a column is being resized', async function (assert) {
+      await render(
+        <template>
+          <HdsAdvancedTable
+            @model={{DEFAULT_RESIZABLE_MODEL}}
+            @columns={{DEFAULT_RESIZABLE_COLUMNS}}
+            @hasResizableColumns={{true}}
+            @hasReorderableColumns={{true}}
+            id="resize-hover-table"
+          >
+            <:body as |B|>
+              <B.Tr>
+                <B.Td>Cell 1</B.Td>
+                <B.Td>Cell 2</B.Td>
+                <B.Td>Cell 3</B.Td>
+              </B.Tr>
+            </:body>
+          </HdsAdvancedTable>
+        </template>,
+      );
+
+      const headers = findAll('#resize-hover-table .hds-advanced-table__th');
+      const firstResizeHandle = findOrThrow(
+        '#resize-hover-table .hds-advanced-table__th-resize-handle',
+      );
+      const secondHeader = headers[1] as HTMLElement;
+      const secondReorderHandle = secondHeader.querySelector(
+        '.hds-advanced-table__th-reorder-handle',
+      ) as HTMLElement;
+
+      secondHeader.classList.add('mock-hover');
+      assert.strictEqual(
+        getComputedStyle(secondReorderHandle).visibility,
+        'visible',
+        'reorder handle is visible on header hover when not resizing',
+      );
+
+      await triggerEvent(firstResizeHandle, 'pointerdown', {
+        clientX: POINTER_DRAG_START_X,
+        button: 0,
+      });
+
+      assert.strictEqual(
+        getComputedStyle(secondReorderHandle).visibility,
+        'hidden',
+        'reorder handle stays hidden while another column is being resized',
+      );
+
+      window.dispatchEvent(new PointerEvent('pointerup', { button: 0 }));
+      await settled();
+
+      assert.strictEqual(
+        getComputedStyle(secondReorderHandle).visibility,
+        'visible',
+        'reorder handle is visible again after resizing finishes',
+      );
+    });
   });
 });
