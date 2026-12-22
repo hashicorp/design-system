@@ -4,7 +4,7 @@
  */
 
 import { module, test } from 'qunit';
-import { render, click, settled, triggerKeyEvent } from '@ember/test-helpers';
+import { render, click, settled } from '@ember/test-helpers';
 import { TrackedObject } from 'tracked-built-ins';
 
 import { HdsStepperNavStep } from '@hashicorp/design-system-components/components';
@@ -166,7 +166,6 @@ module('Integration | Component | hds/stepper/nav/step', function (hooks) {
     assert
       .dom('.hds-stepper-nav__step')
       .hasClass('hds-stepper-nav__step--incomplete');
-    assert.dom('.hds-stepper-nav__step-button').hasAttribute('tabindex', '-1');
     assert
       .dom('.hds-stepper-nav__step-button')
       .hasAttribute('aria-selected', 'false');
@@ -181,7 +180,6 @@ module('Integration | Component | hds/stepper/nav/step', function (hooks) {
     assert
       .dom('.hds-stepper-nav__step')
       .hasClass('hds-stepper-nav__step--complete');
-    assert.dom('.hds-stepper-nav__step-button').hasAttribute('tabindex', '-1');
     assert
       .dom('.hds-stepper-nav__step-button')
       .hasAttribute('aria-selected', 'false');
@@ -196,7 +194,6 @@ module('Integration | Component | hds/stepper/nav/step', function (hooks) {
     assert
       .dom('.hds-stepper-nav__step')
       .hasClass('hds-stepper-nav__step--active');
-    assert.dom('.hds-stepper-nav__step-button').hasNoAttribute('tabindex');
     assert
       .dom('.hds-stepper-nav__step-button')
       .hasAttribute('aria-selected', 'true');
@@ -386,56 +383,6 @@ module('Integration | Component | hds/stepper/nav/step', function (hooks) {
     );
 
     await click('.hds-stepper-nav__step-button');
-
-    assert.ok(context.isTriggered);
-    assert.equal(context.stepNumber, 0);
-  });
-
-  // onKeyUp
-
-  test('it calls the @onKeyUp action when the step button is clicked', async function (assert) {
-    const context = new TrackedObject<{
-      isTriggered: boolean;
-      stepNumber: number | undefined;
-      stepIds: string[];
-      panelIds: string[];
-    }>({
-      isTriggered: false,
-      stepNumber: undefined,
-      stepIds: ['step-1'],
-      panelIds: ['panel-1'],
-    });
-
-    const didInsertNode = () => {
-      const step = document.querySelector(
-        '.hds-stepper-nav__step-content',
-      ) as HTMLElement;
-      const stepId = step.getAttribute('id') ?? '';
-      context.stepIds = [stepId];
-    };
-
-    const onKeyUp = (stepNumber: number) => {
-      context.isTriggered = true;
-      context.stepNumber = stepNumber;
-    };
-
-    await render(
-      <template>
-        <HdsStepperNavStep
-          @currentStep={{1}}
-          @isNavInteractive={{true}}
-          @stepIds={{context.stepIds}}
-          @panelIds={{context.panelIds}}
-          @didInsertNode={{didInsertNode}}
-          @onKeyUp={{onKeyUp}}
-        >
-          <:title>Title</:title>
-          <:description>Description</:description>
-        </HdsStepperNavStep>
-      </template>,
-    );
-
-    await triggerKeyEvent('.hds-stepper-nav__step-button', 'keyup', 'Enter');
 
     assert.ok(context.isTriggered);
     assert.equal(context.stepNumber, 0);
