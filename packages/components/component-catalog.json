@@ -5934,7 +5934,7 @@
           "yields": [
             {
               "name": "Tab",
-              "type": "WithBoundArgs<typeof HdsFilterBarTabsTab, 'selectedTabIndex' | 'tabIds' | 'panelIds' | 'didInsertNode' | 'willDestroyNode' | 'onClick' | 'onKeydown'>"
+              "type": "WithBoundArgs<typeof HdsFilterBarTabsTab, 'compositeItem' | 'selectedTabIndex' | 'tabIds' | 'panelIds' | 'didInsertNode' | 'willDestroyNode' | 'onClick' | 'onKeydown'>"
             },
             {
               "name": "Panel",
@@ -5989,6 +5989,11 @@
       "docsPath": "components/filter-bar",
       "element": "HTMLLIElement",
       "args": [
+        {
+          "name": "compositeItem",
+          "type": "ModifierLike<HdsCompositeItemModifierSignature>",
+          "required": false
+        },
         {
           "name": "didInsertNode",
           "type": "(element: HTMLElement, tabId: string) => void",
@@ -11937,7 +11942,7 @@
           "yields": [
             {
               "name": "Step",
-              "type": "WithBoundArgs<typeof HdsStepperNavStep, 'currentStep' | 'isNavInteractive' | 'titleTag' | 'stepIds' | 'panelIds' | 'didInsertNode' | 'willDestroyNode' | 'onStepChange' | 'onKeyUp'>"
+              "type": "WithBoundArgs<typeof HdsStepperNavStep, 'compositeItem' | 'currentStep' | 'isNavInteractive' | 'titleTag' | 'stepIds' | 'panelIds' | 'didInsertNode' | 'willDestroyNode' | 'onStepChange'>"
             },
             {
               "name": "Panel",
@@ -11998,6 +12003,11 @@
       "element": "HTMLElement",
       "args": [
         {
+          "name": "compositeItem",
+          "type": "ModifierLike<HdsCompositeItemModifierSignature>",
+          "required": false
+        },
+        {
           "name": "currentStep",
           "type": "number",
           "required": true
@@ -12010,11 +12020,6 @@
         {
           "name": "isNavInteractive",
           "type": "boolean",
-          "required": false
-        },
-        {
-          "name": "onKeyUp",
-          "type": "(nodeIndex: number, event: KeyboardEvent) => void",
           "required": false
         },
         {
@@ -12568,7 +12573,7 @@
           "yields": [
             {
               "name": "Tab",
-              "type": "WithBoundArgs<typeof HdsTabsTab, 'selectedTabIndex' | 'tabIds' | 'panelIds' | 'onClick' | 'onKeyUp' | 'didInsertNode' | 'didUpdateNode' | 'willDestroyNode'>"
+              "type": "WithBoundArgs<typeof HdsTabsTab, 'compositeItem' | 'selectedTabIndex' | 'tabIds' | 'panelIds' | 'onClick' | 'onKeyUp' | 'didInsertNode' | 'didUpdateNode' | 'willDestroyNode'>"
             },
             {
               "name": "Panel",
@@ -12628,6 +12633,11 @@
       "docsPath": "components/tabs",
       "element": "HTMLLIElement",
       "args": [
+        {
+          "name": "compositeItem",
+          "type": "ModifierLike<HdsCompositeItemModifierSignature>",
+          "required": false
+        },
         {
           "name": "count",
           "type": "string",
