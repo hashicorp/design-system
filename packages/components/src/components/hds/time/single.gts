@@ -4,10 +4,7 @@
  */
 
 import type { TemplateOnlyComponent } from '@ember/component/template-only';
-// eslint-disable-next-line ember/no-at-ember-render-modifiers
-import didInsert from '@ember/render-modifiers/modifiers/did-insert';
-// eslint-disable-next-line ember/no-at-ember-render-modifiers
-import willDestroy from '@ember/render-modifiers/modifiers/will-destroy';
+import { modifier } from 'ember-modifier';
 
 import hdsFormatDate from '../../../helpers/hds-format-date.ts';
 import hdsFormatRelative from '../../../helpers/hds-format-relative.ts';
@@ -19,11 +16,27 @@ export interface HdsTimeSingleSignature {
     date?: Date;
     display: DisplayType;
     isoUtcString?: string;
-    register: () => void;
-    unregister: () => void;
+    register: (element: HTMLTimeElement) => void;
+    unregister: (element: HTMLTimeElement) => void;
   };
   Element: HTMLTimeElement;
 }
+
+const registerTime = modifier(
+  (
+    element: HTMLTimeElement,
+    [register, unregister]: [
+      HdsTimeSingleSignature['Args']['register'],
+      HdsTimeSingleSignature['Args']['unregister'],
+    ]
+  ) => {
+    register(element);
+
+    return () => {
+      unregister(element);
+    };
+  }
+);
 
 const HdsTimeSingleComponent: TemplateOnlyComponent<HdsTimeSingleSignature> =
   <template>
@@ -32,8 +45,7 @@ const HdsTimeSingleComponent: TemplateOnlyComponent<HdsTimeSingleSignature> =
       class="hds-time hds-time--single"
       datetime={{@isoUtcString}}
       ...attributes
-      {{didInsert @register}}
-      {{willDestroy @unregister}}
+      {{registerTime @register @unregister}}
     >
       {{~#if @display.options.showFriendly~}}
         {{~#if @display.options.displayFormat~}}

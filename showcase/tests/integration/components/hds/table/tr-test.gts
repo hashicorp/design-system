@@ -4,7 +4,7 @@
  */
 
 import { module, test } from 'qunit';
-import { render, click, setupOnerror } from '@ember/test-helpers';
+import { render, click, settled, setupOnerror } from '@ember/test-helpers';
 import { tracked } from 'tracked-built-ins';
 
 import { HdsTableTr } from '@hashicorp/design-system-components/components';
@@ -203,6 +203,46 @@ module('Integration | Component | hds/table/tr', function (hooks) {
       <template><HdsTableTr id="data-test-table-tr" lang="es" /></template>,
     );
     assert.dom('#data-test-table-tr').hasAttribute('lang', 'es');
+  });
+
+  test('it should call `@willDestroy` once per `@didInsert`, even when the callbacks are removed', async function (assert) {
+    const calls: string[] = [];
+    const didInsert = (_checkbox: HTMLInputElement, selectionKey?: string) =>
+      calls.push(`insert ${selectionKey}`);
+    const willDestroy = (selectionKey?: string) =>
+      calls.push(`destroy ${selectionKey}`);
+    const state = tracked<{
+      didInsert?: typeof didInsert;
+      willDestroy?: typeof willDestroy;
+      isVisible: boolean;
+    }>({ didInsert, willDestroy, isVisible: true });
+
+    await render(
+      <template>
+        {{#if state.isVisible}}
+          <HdsTableTr
+            @isSelectable={{true}}
+            @selectionScope="row"
+            @selectionKey="row1"
+            @didInsert={{state.didInsert}}
+            @willDestroy={{state.willDestroy}}
+          />
+        {{/if}}
+      </template>,
+    );
+
+    assert.deepEqual(calls, ['insert row1']);
+
+    state.didInsert = undefined;
+    state.willDestroy = undefined;
+    await settled();
+
+    assert.deepEqual(calls, ['insert row1', 'destroy row1']);
+
+    state.isVisible = false;
+    await settled();
+
+    assert.deepEqual(calls, ['insert row1', 'destroy row1']);
   });
 
   // ASSERTIONS
