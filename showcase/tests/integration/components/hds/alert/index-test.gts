@@ -15,6 +15,7 @@ import { TrackedObject } from 'tracked-built-ins';
 import { registerDeprecationHandler } from '@ember/debug';
 
 import { HdsAlert } from '@hashicorp/design-system-components/components';
+import type { HdsAlertColors } from '@hashicorp/design-system-components/components/hds/alert/types';
 
 import { setupRenderingTest } from 'showcase/tests/helpers';
 import NOOP from 'showcase/utils/noop';
@@ -299,7 +300,7 @@ module('Integration | Component | hds/alert/index', function (hooks) {
   });
 
   test('it should update the role and aria-live attributes when the @color argument changes', async function (assert) {
-    const state = new TrackedObject<{ color: 'neutral' | 'critical' }>({
+    const state = new TrackedObject<{ color: HdsAlertColors }>({
       color: 'neutral',
     });
 
@@ -356,7 +357,7 @@ module('Integration | Component | hds/alert/index', function (hooks) {
 
   test('it should clear `aria-labelledby` when the label is removed and `@color` changes', async function (assert) {
     const state = new TrackedObject<{
-      color: 'neutral' | 'critical';
+      color: HdsAlertColors;
       hasTitle: boolean;
     }>({
       color: 'neutral',
@@ -383,7 +384,7 @@ module('Integration | Component | hds/alert/index', function (hooks) {
 
   test('it should assign distinct IDs when a title is added to a description-only alert and `@color` changes', async function (assert) {
     const state = new TrackedObject<{
-      color: 'neutral' | 'critical';
+      color: HdsAlertColors;
       hasTitle: boolean;
     }>({
       color: 'neutral',
