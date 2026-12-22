@@ -210,6 +210,10 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
       element.removeChild(lineNumbers);
     }
 
+    this._preCodeElement
+      ?.querySelectorAll('.line-highlight')
+      .forEach((node) => node.remove());
+
     await renderSettled();
 
     if (!this._isTornDown) {
@@ -272,7 +276,7 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
       this._updatePrismPlugins();
     } catch {
       // e.g. a prism chunk failed to download
-      if (this._isTornDown) {
+      if (this._isTornDown || this.code !== code) {
         return;
       }
 
@@ -301,8 +305,8 @@ export default class HdsCodeBlock extends Component<HdsCodeBlockSignature> {
   private _updatePrismPlugins = (): void => {
     const prism = getPrism();
 
-    // the resize observer can fire before prism has loaded
-    if (prism === undefined) {
+    // the resize observer can fire before prism has loaded or while the code is empty
+    if (prism === undefined || this.code.length === 0) {
       return;
     }
 

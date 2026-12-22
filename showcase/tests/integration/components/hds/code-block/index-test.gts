@@ -811,22 +811,26 @@ end"
         <HdsCodeBlock
           @value={{context.value}}
           @language="json"
+          @highlightLines="1"
           id="test-code-block"
         />
       </template>,
     );
     assert.dom('#test-code-block pre code').hasText('');
     assert.dom('#test-code-block .line-numbers-rows').doesNotExist();
+    assert.dom('#test-code-block .line-highlight').doesNotExist();
 
     context.value = '{ "foo": 1 }';
     await settled();
     assert.dom('#test-code-block .token.property').hasText('"foo"');
     assert.dom('#test-code-block .line-numbers-rows').exists();
+    assert.dom('#test-code-block .line-highlight').exists();
 
     context.value = '';
     await settled();
     assert.dom('#test-code-block pre code').hasText('');
     assert.dom('#test-code-block .token').doesNotExist();
     assert.dom('#test-code-block .line-numbers-rows').doesNotExist();
+    assert.dom('#test-code-block .line-highlight').doesNotExist();
   });
 });
