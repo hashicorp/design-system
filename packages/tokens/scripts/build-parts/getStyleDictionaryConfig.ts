@@ -43,7 +43,7 @@ export function getStyleDictionaryConfig({ target, mode }: { target: Target, mod
       return {
         ...baseConfig,
         source: [
-          `src/carbon-extracted/**/*.json`,
+          `src/carbon-extracted/v11/**/*.json`,
           `src/global/**/*.json`,
           `src/products/shared/**/*.json`
         ],
@@ -80,7 +80,7 @@ export function getStyleDictionaryConfig({ target, mode }: { target: Target, mod
       return {
         ...baseConfig,
         source: [
-          `src/carbon-extracted/**/*.json`,
+          `src/carbon-extracted/v11/**/*.json`,
           `src/global/**/*.json`,
           `src/products/shared/**/*.json`
         ],
@@ -131,7 +131,7 @@ export function getStyleDictionaryConfig({ target, mode }: { target: Target, mod
       ...baseConfig,
       // we need only foundational tokens (colors, typography, etc)
       'source': [
-        `src/carbon-extracted/**/*.json`,
+        `src/carbon-extracted/v11/**/*.json`,
         `src/global/**/*.json`,
         `src/products/shared/color/**/*.json`,
         `src/products/shared/typography.json`,

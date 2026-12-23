@@ -15,7 +15,7 @@ import { extractThemes } from './extractThemes.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-export const destinationCarbonFolder = path.resolve(__dirname, '../../../src/carbon-extracted');
+export const destinationCarbonFolder = path.resolve(__dirname, '../../../src/carbon-extracted/v11');
 
 export async function extractCarbonV11Tokens(): Promise<void> {
   console.log('\n------------------');

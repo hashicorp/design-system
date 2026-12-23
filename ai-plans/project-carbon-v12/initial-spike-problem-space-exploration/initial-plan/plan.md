@@ -3,7 +3,7 @@
 ## 1. Problem Statement & Exploration Approach
 
 We want to extend `@hashicorp/design-system-tokens` (`packages/tokens`) to:
-1. Extract Carbon `v12` (`v12-beta`) tokens alongside Carbon `v11` tokens into symmetrical folders (`packages/tokens/src/carbon-v11-extracted/` under root key `"carbon-v11"` and `packages/tokens/src/carbon-v12-extracted/` under root key `"carbon-v12"`) without duplicating pipeline logic.
+1. Extract Carbon `v12` (`v12-beta`) tokens alongside Carbon `v11` tokens into version-specific folders (currently `packages/tokens/src/carbon-extracted/v11/`; the v12 destination path is still to be decided) without duplicating pipeline logic.
 2. Add two new modes — `v12-light` and `v12-dark` — to every HDS token carrying a `$modes` object, initially seeded from `cds-g0` and `cds-g100` respectively, and repoint Carbon v11 aliases to Carbon v12 equivalents where available.
 3. Understand and design the `packages/tokens/scripts/build.ts` updates needed to build `v12-light` and `v12-dark` while **preserving `oklch(...)` color values** and **generating sRGB fallbacks via post-processing**.
 
@@ -106,15 +106,15 @@ Exact HDS codebase alias counts informing this comparison:
    - Use symmetrical pnpm `npm:` aliases in `packages/tokens/package.json` for **both** versions (`@carbon-v11/{colors,layout,motion,themes,type}` pinned to `11.x` and `@carbon-v12/{colors,layout,motion,themes,type}` pinned to exact `12.0.0-beta.*` versions) so bare `@carbon/*` imports cannot be used ambiguously.
    - Keep `@carbon-v12/*` ready to transition from `v12-beta` → `v12-rc` → `latest` upon v12 GA while `@carbon-v11/*` remains pinned.
 3. **Symmetrical folder & root-key naming**:
-   - Rename `packages/tokens/src/carbon-extracted/` → `packages/tokens/src/carbon-v11-extracted/` with top-level JSON key `"carbon-v11"` (updating existing `{carbon.*}` references across the 47 token files to `{carbon-v11.*}`).
-   - Create `packages/tokens/src/carbon-v12-extracted/` with top-level JSON key `"carbon-v12"`.
+   - Store generated Carbon v11 inputs in `packages/tokens/src/carbon-extracted/v11/`.
+   - The Carbon v12 output folder and top-level JSON key remain to be decided; the earlier `carbon-v12-extracted/` + `"carbon-v12"` proposal should be reconsidered alongside the new version-subfolder structure.
 4. **Scope of `carbon-v12-extracted/`**:
    - Extract **all 5 Carbon packages** at v12 (`color`, `motion`, `layout`, `typography`, `themes`), with `themes/` containing **only** the `next` themes (`light` and `dark`, no classic `white/g10/g90/g100` or v11 component token sets).
 5. **Key casing & native DTCG naming in `v12`**:
    - Preserve the exact key names and casing used in Carbon's DTCG `.tokens.json` sources (e.g. `kebab-case` `{carbon-v12.themes.light.border-strong-01}`, `{carbon-v12.layout.border-radius.border-radius-08}`, `{carbon-v12.layout.spacing.spacing-05}`, `{carbon-v12.color.white}`).
 6. **DTCG-first normalization for `v12` (Option B)**:
-   - Keep `src/carbon-v11-extracted/` produced by the existing v11 JS extractors (frozen for v11, updated only to write under `"carbon-v11"` into `carbon-v11-extracted/`).
-   - Produce `src/carbon-v12-extracted/` using a thin DTCG normalizer that reads Carbon's published `.tokens.json` files directly for **`colors`**, **`layout`**, **`motion`**, and **`themes/next`** (`light` and `dark`), strips root `$schema`/`$description`, wraps under `"carbon-v12.<category>"`, and marks leaf tokens `"private": true` + `"group"` — plus a self-contained JS extractor for `@carbon-v12/type` (confirmed via `carbon-design-system/carbon#24153` to remain JS-based in v12).
+   - Keep v11 extraction using the existing JS extractors, writing to `src/carbon-extracted/v11/`.
+   - Produce v12 inputs using a thin DTCG normalizer that reads Carbon's published `.tokens.json` files directly for **`colors`**, **`layout`**, **`motion`**, and **`themes/next`** (`light` and `dark`), strips root `$schema`/`$description`, and marks leaf tokens `"private": true` + `"group"` — plus a self-contained JS extractor for `@carbon-v12/type` (confirmed via `carbon-design-system/carbon#24153` to remain JS-based in v12). The v12 output location/root key is an open decision.
 7. **Pure `v11/` and `v12/` script isolation (no `shared/` folder)**:
    - Because `v11` (legacy JS-to-DTCG scraping) and `v12` (native DTCG normalization + self-contained `type` extraction) are distinct pipelines, split `packages/tokens/scripts/extract-carbon-parts/` strictly into **`v11/`** and **`v12/`** subfolders with **zero cross-imports** (allowing small, intentional duplication such as the ~20-line JSON file writer rather than premature coupling).
    - Keep **all file and function names inside `v11/` and `v12/` clean and version-free** (the parent folder already qualifies the version, and when `v11/` is eventually removed, `v12/*` can be lifted up with zero file/function renames):
@@ -122,7 +122,7 @@ Exact HDS codebase alias counts informing this comparison:
      packages/tokens/scripts/
      ├── extract-carbon-tokens.ts                  # Imports { extractCarbonTokens as extractCarbonV11Tokens } from v11/index.ts (and v12/index.ts)
      └── extract-carbon-parts/
-         ├── v11/                                  # Self-contained legacy JS extraction -> src/carbon-v11-extracted
+         ├── v11/                                  # Self-contained legacy JS extraction -> src/carbon-extracted/v11
          │   ├── @types/
          │   │   └── CarbonDesignTokens.d.ts
          │   ├── index.ts                          # Exports extractCarbonTokens() + destinationCarbonFolder
@@ -155,13 +155,13 @@ Exact HDS codebase alias counts informing this comparison:
 
 ## 4. Incremental Exploration & Execution Plan
 
-### Phase 1 — Isolate `v11/` Extraction Pipeline & Rename to `carbon-v11-extracted`
-- Move all existing files in `packages/tokens/scripts/extract-carbon-parts/` into `packages/tokens/scripts/extract-carbon-parts/v11/`, preserving their clean file and function names, and add `v11/index.ts` exporting `extractCarbonTokens()` + `destinationCarbonFolder` (`../src/carbon-v11-extracted`).
+### Phase 1 — Isolate `v11/` Extraction Pipeline & Place Output in `carbon-extracted/v11`
+- Move all existing files in `packages/tokens/scripts/extract-carbon-parts/` into `packages/tokens/scripts/extract-carbon-parts/v11/`, preserving their clean file and function names, and add `v11/extractCarbonV11Tokens.ts` exporting `extractCarbonV11Tokens()` + `destinationCarbonFolder` (`../../../src/carbon-extracted/v11`).
 - Alias v11 Carbon dependencies in `packages/tokens/package.json` as `@carbon-v11/{colors,layout,motion,themes,type}` (`npm:@carbon/<pkg>@...`) and update imports inside `extract-carbon-parts/v11/`.
-- Update `v11/saveCarbonDtcgTokensAsJsonFile.ts` to write root key `"carbon-v11"`, replace `packages/tokens/src/carbon-extracted/` with `packages/tokens/src/carbon-v11-extracted/`, update `{carbon.*}` → `{carbon-v11.*}` across the 47 token files in `packages/tokens/src/{global,products}`, and update `source` globs in `getStyleDictionaryConfig.ts`.
+- Update `v11/saveCarbonDtcgTokensAsJsonFile.ts` to write the extracted files under `packages/tokens/src/carbon-extracted/v11/` and update all Style Dictionary source globs in `getStyleDictionaryConfig.ts` to `src/carbon-extracted/v11/**/*.json`. Preserve the existing `"carbon"` token root and aliases in this step.
 - **Verification & Checkpoint**:
   - Run `pnpm extract-carbon-tokens`, `pnpm build`, `pnpm lint`, and `pnpm typecheck` in `packages/tokens`.
-  - Confirm `carbon-v11-extracted/` matches the previous `carbon-extracted/` token-for-token (aside from root key `"carbon"` → `"carbon-v11"`) and `dist/` has **zero diff**.
+  - Confirm the files under `carbon-extracted/v11/` match the previous `carbon-extracted/` files token-for-token (same contents, paths moved only) and `dist/` has **zero diff**.
 
 ### Phase 2 — Add `v12/` DTCG Normalizer & Generate `carbon-v12-extracted`
 - Inspect the exact schemas of the 4 DTCG `.tokens.json` inputs (`colors`, `layout`, `motion`, `themes/next` `light` & `dark`) and `@carbon-v12/type`:
