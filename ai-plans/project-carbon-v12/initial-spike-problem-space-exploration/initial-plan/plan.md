@@ -62,7 +62,7 @@ Inspecting the published `12.0.0-beta.*` tarballs and testing their structure ag
    - `layout.tokens.json` uses `rem` (`{ "value": 1, "unit": "rem" }`), whereas HDS converts Carbon layout dimensions to `px` (`16px`) during extraction (`build.ts`'s `dimension/unit` outputs `${rawValue}${unit}` without `rem → px` conversion).
    - `motion.tokens.json` uses DTCG duration objects in `ms` (`{ "value": 80, "unit": "ms" }`), whereas `build.ts`'s `time/duration` transform currently expects scalar `$value` + sibling `unit` (`"s"`).
 5. **Loss of git diff auditability on beta bumps**:
-   - Because `v12-beta` and `tokens/next` are preview APIs that may rename/remove tokens between betas, committing `src/carbon-v12-extracted/` surfaces exact token diffs in PRs instead of hiding them inside `node_modules`.
+   - Because `v12-beta` and `tokens/next` are preview APIs that may rename/remove tokens between betas, committing `src/carbon-extracted/v12/` surfaces exact token diffs in PRs instead of hiding them inside `node_modules`.
 
 #### Three Architectural Options for Carbon v12 Ingestion (Detailed Trade-Off Matrix)
 
@@ -75,7 +75,7 @@ HDS codebase alias counts at the time of the initial investigation (before the `
 
 | Dimension | Option A: Hybrid Extraction (JS for `colors`/`layout`/`motion`/`type` + DTCG for `themes/next`) | Option B: DTCG-First Extraction (`.tokens.json` for `colors`/`layout`/`motion`/`themes`, JS only for `type`) | Option C: Direct `node_modules` via Custom SD Parser in `build.ts` (+ extracted `type`) |
 |---|---|---|---|
-| **Committed files in `src/carbon-v12-extracted/`** | Yes (all 5 groups) | Yes (all 5 groups) | Only `typography` (4 DTCG groups read from `node_modules` at build time) |
+| **Committed files in `src/carbon-extracted/v12/`** | Yes (all 5 groups) | Yes (all 5 groups) | Only `typography` (4 DTCG groups read from `node_modules` at build time) |
 | **Git diff visibility when bumping `v12-beta`** | Full PR diff of any changed/removed Carbon tokens | Full PR diff of any changed/removed Carbon tokens + upstream `$description`s | Hidden in `pnpm-lock.yaml` (except `typography`) |
 | **Extractor maintenance & future v11 removal** | Shares JS extractors with v11; still maintains hardcoded JS import lists (`spacing01..13`, `borderRadius`, `durationFast00..Slow03`) and CSS-string regexes | Leaves v11 JS extractors untouched/frozen; v12 uses **one ~40-line generic DTCG normalizer** (strip `$schema`/`$description`, wrap under `carbon-v12.<group>`, add `private: true`). Deleting v11 later deletes all legacy JS-scraping code cleanly | Moves wrapping + `private: true` mutation into a path-sensitive custom SD parser executed 7× per `pnpm build`; splits v12 across `node_modules` and `src/` |
 | **Token key shapes in `carbon-v12`** | Matches v11 JS shapes (`color.white.0`, `layout.spacing.05`) except `themes.light.border-strong-01` (`kebab-case`) | Consistent native Carbon DTCG shapes everywhere (`color.white`, `layout.spacing.spacing-05`, `layout.border-radius.border-radius-08`, `themes.light.border-strong-01`) + includes `*Hover` colors & `fluid-spacing` automatically | Same as Option B |
@@ -107,14 +107,14 @@ HDS codebase alias counts at the time of the initial investigation (before the `
    - Keep `@carbon-v12/*` ready to transition from `v12-beta` → `v12-rc` → `latest` upon v12 GA while `@carbon-v11/*` remains pinned.
 3. **Symmetrical folder & root-key naming**:
    - Store generated Carbon v11 inputs in `packages/tokens/src/carbon-extracted/v11/` under the `"carbon-v11"` root key.
-   - The Carbon v12 output folder and top-level JSON key remain to be decided; the earlier `carbon-v12-extracted/` + `"carbon-v12"` proposal should be reconsidered alongside the new version-subfolder structure.
-4. **Scope of `carbon-v12-extracted/`**:
+   - Store generated Carbon v12 inputs in `packages/tokens/src/carbon-extracted/v12/` under the `"carbon-v12"` root key.
+4. **Scope of `carbon-extracted/v12/`**:
    - Extract **all 5 Carbon packages** at v12 (`color`, `motion`, `layout`, `typography`, `themes`), with `themes/` containing **only** the `next` themes (`light` and `dark`, no classic `white/g10/g90/g100` or v11 component token sets).
 5. **Key casing & native DTCG naming in `v12`**:
    - Preserve the exact key names and casing used in Carbon's DTCG `.tokens.json` sources (e.g. `kebab-case` `{carbon-v12.themes.light.border-strong-01}`, `{carbon-v12.layout.border-radius.border-radius-08}`, `{carbon-v12.layout.spacing.spacing-05}`, `{carbon-v12.color.white}`).
 6. **DTCG-first normalization for `v12` (Option B)**:
    - Keep v11 extraction using the existing JS extractors, writing to `src/carbon-extracted/v11/`.
-   - Produce v12 inputs using a thin DTCG normalizer that reads Carbon's published `.tokens.json` files directly for **`colors`**, **`layout`**, **`motion`**, and **`themes/next`** (`light` and `dark`), strips root `$schema`/`$description`, and marks leaf tokens `"private": true` + `"group"` — plus a self-contained JS extractor for `@carbon-v12/type`, which did not ship DTCG token files in the inspected beta. The v12 output location/root key is an open decision.
+   - Produce v12 inputs using a thin DTCG normalizer that reads Carbon's published `.tokens.json` files directly for **`colors`**, **`layout`**, **`motion`**, and **`themes/next`** (`light` and `dark`), strips root `$schema`/`$description`, and marks leaf tokens `"private": true` + `"group"` — plus a self-contained JS extractor for `@carbon-v12/type`, which did not ship DTCG token files in the inspected beta.
 7. **Pure `v11/` and `v12/` script isolation (no `shared/` folder)**:
    - Because `v11` (legacy JS-to-DTCG scraping) and `v12` (native DTCG normalization + self-contained `type` extraction) are distinct pipelines, split `packages/tokens/scripts/extract-carbon-parts/` strictly into **`v11/`** and **`v12/`** subfolders with **zero cross-imports** (allowing small, intentional duplication such as the ~20-line JSON file writer rather than premature coupling).
    - Keep internal file and function names version-free; the v11 entrypoint is explicitly named `extractCarbonV11Tokens.ts` and exports `extractCarbonV11Tokens`. The v12 entrypoint naming remains to be decided:
@@ -134,7 +134,7 @@ HDS codebase alias counts at the time of the initial investigation (before the `
          │   ├── extractThemes.ts                  # Imports @carbon-v11/themes
          │   ├── extractTypography.ts              # Imports @carbon-v11/type
          │   └── saveCarbonDtcgTokensAsJsonFile.ts # Writes { 'carbon-v11': { [group]: ... } }
-         └── v12/                                  # Self-contained DTCG v12 pipeline -> src/carbon-v12-extracted
+         └── v12/                                  # Self-contained DTCG v12 pipeline -> src/carbon-extracted/v12
              ├── @types/
              │   └── CarbonDesignTokens.d.ts
              ├── index.ts                          # Exports extractCarbonTokens() + destinationCarbonFolder
@@ -163,15 +163,15 @@ HDS codebase alias counts at the time of the initial investigation (before the `
   - Run `pnpm extract-carbon-tokens`, `pnpm build`, `pnpm lint`, and `pnpm typecheck` in `packages/tokens`.
   - Confirm the files under `carbon-extracted/v11/` retain their token contents apart from the root-key rename, and build outputs retain their resolved values; documentation metadata may contain renamed source aliases.
 
-### Phase 2 — Add `v12/` DTCG Normalizer & Generate `carbon-v12-extracted`
+### Phase 2 — Add `v12/` DTCG Normalizer & Generate `carbon-extracted/v12`
 - Inspect the exact schemas of the 4 DTCG `.tokens.json` inputs (`colors`, `layout`, `motion`, `themes/next` `light` & `dark`) and `@carbon-v12/type`:
-  - **Decision Gate**: Confirm `rem → px` handling for `layout.tokens.json` dimensions and exact output file layout under `packages/tokens/src/carbon-v12-extracted/{color,layout,motion,themes,typography}/`.
+  - **Decision Gate**: Confirm `rem → px` handling for `layout.tokens.json` dimensions and exact output file layout under `packages/tokens/src/carbon-extracted/v12/{color,layout,motion,themes,typography}/`.
 - Add pinned `v12-beta` devDependencies in `packages/tokens/package.json` (`@carbon-v12/{colors,layout,motion,themes,type}` via `npm:@carbon/<pkg>@12.0.0-beta.*`).
 - Implement `packages/tokens/scripts/extract-carbon-parts/v12/` (`index.ts`, `normalizeCarbonDtcgTokens.ts`, `saveCarbonDtcgTokensAsJsonFile.ts`, `extractColors.ts`, `extractLayout.ts`, `extractMotion.ts`, `extractThemes.ts`, `extractTypography.ts`) and wire `extractCarbonV12Tokens` into `extract-carbon-tokens.ts`.
-- Add `src/carbon-v12-extracted/**/*.json` to `getStyleDictionaryConfig.ts` `source` globs (plus the 5-line DTCG `{ value, unit }` check in `time/duration` and `srgb` DTCG object support so Style Dictionary parses all private `carbon-v12` tokens cleanly).
+- Add `src/carbon-extracted/v12/**/*.json` to `getStyleDictionaryConfig.ts` `source` globs (plus the 5-line DTCG `{ value, unit }` check in `time/duration` and `srgb` DTCG object support so Style Dictionary parses all private `carbon-v12` tokens cleanly).
 - **Verification & Checkpoint**:
   - Run `pnpm extract-carbon-tokens`, `pnpm build`, `pnpm lint`, and `pnpm typecheck` in `packages/tokens` and confirm **zero diff** in `dist/` CSS output (since all `carbon-v12` tokens are `private: true` and not yet aliased).
-  - Inspect generated `carbon-v12-extracted/` files together and update this plan.
+  - Inspect generated `carbon-extracted/v12/` files together and update this plan.
 
 ### Phase 3 — `v12-light` / `v12-dark` Mode Seeding & Alias Exploration
 - **Sub-step 3a (Baseline seeding)**:
