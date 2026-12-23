@@ -54,6 +54,14 @@ Fields are equal width by default. Use the Field’s `@width` argument to custom
 
 [[code-snippets/key-value-inputs-field-width]]
 
+### Key only
+
+Each row typically includes two inputs, but there may be cases where only a single input is necessary. To render a single input per row, yield only one `[R].Field` inside the `:row` named block.
+
+If a row contains a read-only or required value that cannot be removed, omit the yielded `[R].DeleteRowButton` component using conditional logic rather than rendering a disabled button.
+
+[[code-snippets/key-value-inputs-key-only]]
+
 ## Component interaction
 
 !!! Info
