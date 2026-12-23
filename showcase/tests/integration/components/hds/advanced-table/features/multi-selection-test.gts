@@ -4,7 +4,7 @@
  */
 
 import { module, test } from 'qunit';
-import { click, findAll, render } from '@ember/test-helpers';
+import { click, findAll, render, settled } from '@ember/test-helpers';
 import { get } from '@ember/helper';
 import { TrackedObject } from 'tracked-built-ins';
 
@@ -184,6 +184,60 @@ module('Integration | Component | hds/advanced-table/index', function (hooks) {
       assert.deepEqual(context.keys, ['1', '2', '3']);
       await click(selectAllCheckboxSelector);
       assert.deepEqual(context.keys, []);
+    });
+
+    test("it uses a row's current @selectionKey after it changes", async function (assert) {
+      const context = new TrackedObject<{
+        firstRowKey: string;
+        keys: string[];
+      }>({
+        firstRowKey: '1',
+        keys: [],
+      });
+
+      const getSelectionKey = (id: unknown) =>
+        id === '1' ? context.firstRowKey : String(id);
+
+      const onSelectionChange = ({
+        selectedRowsKeys,
+      }: HdsAdvancedTableOnSelectionChangeSignature) => {
+        context.keys = selectedRowsKeys;
+      };
+
+      await render(
+        <template>
+          <HdsAdvancedTable
+            @model={{DEFAULT_SELECTABLE_MODEL}}
+            @columns={{DEFAULT_SELECTABLE_COLUMNS}}
+            id="data-test-selectable-advanced-table"
+            @onSelectionChange={{onSelectionChange}}
+            @isSelectable={{true}}
+          >
+            <:body as |B|>
+              <B.Tr @selectionKey={{getSelectionKey (get B.data "id")}}>
+                <B.Td>{{get B.data "artist"}}</B.Td>
+                <B.Td>{{get B.data "album"}}</B.Td>
+                <B.Td>{{get B.data "year"}}</B.Td>
+              </B.Tr>
+            </:body>
+          </HdsAdvancedTable>
+        </template>,
+      );
+
+      context.firstRowKey = '1-updated';
+      await settled();
+
+      const firstRowCheckbox = findAll(rowCheckboxesSelector)[0];
+
+      assert.ok(firstRowCheckbox, 'the first row checkbox is rendered');
+
+      if (firstRowCheckbox !== undefined) {
+        await click(firstRowCheckbox);
+        assert.deepEqual(context.keys, ['1-updated']);
+      }
+
+      await click(selectAllCheckboxSelector);
+      assert.deepEqual(context.keys, ['1-updated', '2', '3']);
     });
 
     test('it renders the expected `aria-label` values for "select all" and rows by default', async function (assert) {

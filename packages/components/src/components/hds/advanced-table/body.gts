@@ -5,8 +5,9 @@
 
 import Component from '@glimmer/component';
 import { cached } from '@glimmer/tracking';
-import { guidFor } from '@ember/object/internals';
 import { hash } from '@ember/helper';
+
+import { getRowIdentity } from './utils.ts';
 
 type HdsAdvancedTableRowWrapper<T> = {
   id: string;
@@ -21,6 +22,7 @@ export interface HdsAdvancedTableBodySignature<T> {
   Args: {
     childrenKey: string;
     expandedRowIds: Set<string>;
+    identityKey?: string;
     sortedModel: T[];
   };
   Blocks: {
@@ -39,16 +41,19 @@ export default class HdsAdvancedTableBody<
 > extends Component<HdsAdvancedTableBodySignature<T>> {
   @cached
   get rows(): HdsAdvancedTableRowWrapper<T>[] {
-    const { sortedModel, childrenKey, expandedRowIds } = this.args;
+    const { sortedModel, childrenKey, expandedRowIds, identityKey } = this.args;
     const rows: HdsAdvancedTableRowWrapper<T>[] = [];
 
     const traverse = (
       items: T[],
       depth: number,
-      ancestorsExpanded: boolean
+      ancestorsExpanded: boolean,
+      parentPath: string
     ) => {
-      for (const item of items) {
-        const id = guidFor(item);
+      items.forEach((item, index) => {
+        const indexPath =
+          parentPath.length > 0 ? `${parentPath}.${index}` : String(index);
+        const id = getRowIdentity(item, identityKey, indexPath);
         const isExpanded = expandedRowIds.has(id);
         const children = item[childrenKey] as T[] | undefined;
         const hasChildren = Array.isArray(children) && children.length > 0;
@@ -64,12 +69,12 @@ export default class HdsAdvancedTableBody<
         });
 
         if (hasChildren) {
-          traverse(children, depth + 1, isVisible && isExpanded);
+          traverse(children, depth + 1, isVisible && isExpanded, indexPath);
         }
-      }
+      });
     };
 
-    traverse(sortedModel, 0, false);
+    traverse(sortedModel, 0, false, '');
 
     return rows;
   }

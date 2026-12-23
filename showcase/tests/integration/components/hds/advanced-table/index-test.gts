@@ -5,7 +5,15 @@
 
 import { module, test } from 'qunit';
 import { array, hash, get } from '@ember/helper';
-import { findAll, render, settled, resetOnerror } from '@ember/test-helpers';
+import {
+  click,
+  find,
+  findAll,
+  focus,
+  render,
+  settled,
+  resetOnerror,
+} from '@ember/test-helpers';
 import { TrackedObject } from 'tracked-built-ins';
 
 import { HdsAdvancedTable } from '@hashicorp/design-system-components/components';
@@ -486,5 +494,233 @@ module('Integration | Component | hds/advanced-table/index', function (hooks) {
         '#data-test-advanced-table .hds-advanced-table__scroll-indicator-bottom',
       )
       .doesNotExist('bottom scroll indicator hidden when table is empty');
+  });
+
+  test('it preserves row DOM nodes, focus, and expanded state across immutable model updates when @identityKey is set', async function (assert) {
+    const context = new TrackedObject({
+      model: [
+        {
+          id: 'row-1',
+          name: 'Parent 1',
+          children: [{ id: 'child-1', name: 'Child 1' }],
+        },
+        {
+          id: 'row-2',
+          name: 'Parent 2',
+          children: [],
+        },
+      ],
+    });
+
+    await render(
+      <template>
+        <HdsAdvancedTable
+          id="identity-key-table"
+          @model={{context.model}}
+          @columns={{array (hash key="name" label="Name" isExpandable=true)}}
+          @identityKey="id"
+        >
+          <:body as |B|>
+            <B.Tr>
+              <B.Th>{{get B.data "name"}}</B.Th>
+            </B.Tr>
+          </:body>
+        </HdsAdvancedTable>
+      </template>,
+    );
+
+    const expandButton = find(
+      '#identity-key-table .hds-advanced-table__th-button--expand',
+    );
+    assert.ok(expandButton, 'expand button exists');
+    await click(expandButton as HTMLElement);
+    await focus(expandButton as HTMLElement);
+
+    const initialFirstRow = find(
+      '#identity-key-table .hds-advanced-table__tbody .hds-advanced-table__tr',
+    );
+    assert.strictEqual(
+      findAll(
+        '#identity-key-table .hds-advanced-table__tbody .hds-advanced-table__tr:not(.hds-advanced-table__tr--hidden)',
+      ).length,
+      3,
+      'child row is visible after expanding',
+    );
+
+    // immutable model update replaces every row object
+    context.model = context.model.map((row) => ({
+      ...row,
+      name: `${row.name} updated`,
+      children: row.children.map((child) => ({ ...child })),
+    }));
+    await settled();
+
+    const updatedFirstRow = find(
+      '#identity-key-table .hds-advanced-table__tbody .hds-advanced-table__tr',
+    );
+    assert.strictEqual(
+      updatedFirstRow,
+      initialFirstRow,
+      'first row DOM node is preserved across immutable model update',
+    );
+    assert.strictEqual(
+      document.activeElement,
+      expandButton,
+      'focus stays on the expand button after immutable model update',
+    );
+    assert.strictEqual(
+      findAll(
+        '#identity-key-table .hds-advanced-table__tbody .hds-advanced-table__tr:not(.hds-advanced-table__tr--hidden)',
+      ).length,
+      3,
+      'expanded state is preserved across immutable model update',
+    );
+  });
+
+  test('it preserves orderedCells DOM nodes and focus across column reorder, sort, and data updates', async function (assert) {
+    const context = new TrackedObject({
+      model: DEFAULT_BASIC_MODEL.map((row) => ({ ...row })),
+      columnOrder: ['name', 'age', 'country'],
+      sortBy: 'name',
+      sortOrder: 'asc' as 'asc' | 'desc',
+    });
+
+    await render(
+      <template>
+        <HdsAdvancedTable
+          id="ordered-cells-table"
+          @model={{context.model}}
+          @columns={{array
+            (hash key="name" label="Name" isSortable=true)
+            (hash key="age" label="Age" isSortable=true)
+            (hash key="country" label="Country")
+          }}
+          @hasReorderableColumns={{true}}
+          @columnOrder={{context.columnOrder}}
+          @sortBy={{context.sortBy}}
+          @sortOrder={{context.sortOrder}}
+          @identityKey="id"
+        >
+          <:body as |B|>
+            <B.Tr as |R|>
+              {{#each R.orderedCells as |cell|}}
+                <B.Td data-column-key={{cell.columnKey}}>
+                  {{cell.content}}
+                </B.Td>
+              {{/each}}
+            </B.Tr>
+          </:body>
+        </HdsAdvancedTable>
+      </template>,
+    );
+
+    const ageCell = find(
+      '#ordered-cells-table .hds-advanced-table__tbody .hds-advanced-table__tr [data-column-key="age"]',
+    ) as HTMLElement;
+    assert.ok(ageCell, 'age cell exists');
+    await focus(ageCell);
+    assert.strictEqual(document.activeElement, ageCell);
+
+    context.columnOrder = ['country', 'age', 'name'];
+    await settled();
+
+    const ageCellAfterReorder = find(
+      '#ordered-cells-table .hds-advanced-table__tbody .hds-advanced-table__tr [data-column-key="age"]',
+    );
+    assert.strictEqual(
+      ageCellAfterReorder,
+      ageCell,
+      'orderedCells reuses the same <td> DOM node on column reorder',
+    );
+    assert.strictEqual(
+      document.activeElement,
+      ageCell,
+      'focus stays on the <td> after column reorder',
+    );
+
+    context.model = context.model.map((row) => ({
+      ...row,
+      age: row.age + 100,
+    }));
+    await settled();
+
+    assert.strictEqual(
+      find(
+        '#ordered-cells-table .hds-advanced-table__tbody .hds-advanced-table__tr [data-column-key="age"]',
+      ),
+      ageCell,
+      'orderedCells reuses the same <td> DOM node when row data updates immutably',
+    );
+    assert.strictEqual(
+      document.activeElement,
+      ageCell,
+      'focus stays on the <td> when row data updates immutably',
+    );
+    assert.ok(
+      Number(ageCell.textContent.trim()) >= 100,
+      'orderedCells content getter reflects updated row data',
+    );
+
+    context.sortOrder = 'desc';
+    await settled();
+
+    assert.true(
+      ageCell.isConnected,
+      'the <td> DOM node is preserved (not recreated) after sorting',
+    );
+    assert.strictEqual(
+      ageCell.getAttribute('tabindex'),
+      '0',
+      'Composite keeps the preserved <td> as the active tab stop after sorting',
+    );
+  });
+
+  test('it unregisters the previous selectionKey when a row is reused under @identityKey="@index"', async function (assert) {
+    const rowA = { id: 'row-a', name: 'Row A' };
+    const rowB = { id: 'row-b', name: 'Row B' };
+    const context = new TrackedObject({
+      model: [rowA, rowB],
+    });
+    let latestSelectedKeys: string[] = [];
+
+    const onSelectionChange = ({
+      selectedRowsKeys,
+    }: {
+      selectedRowsKeys: string[];
+    }) => {
+      latestSelectedKeys = selectedRowsKeys;
+    };
+
+    await render(
+      <template>
+        <HdsAdvancedTable
+          id="index-keyed-selectable-table"
+          @isSelectable={{true}}
+          @onSelectionChange={{onSelectionChange}}
+          @model={{context.model}}
+          @columns={{array (hash key="name" label="Name")}}
+          @identityKey="@index"
+        >
+          <:body as |B|>
+            <B.Tr @selectionKey={{get B.data "id"}}>
+              <B.Td>{{get B.data "name"}}</B.Td>
+            </B.Tr>
+          </:body>
+        </HdsAdvancedTable>
+      </template>,
+    );
+
+    context.model = [rowB];
+    await settled();
+
+    await click(
+      '#index-keyed-selectable-table .hds-advanced-table__tbody .hds-advanced-table__checkbox',
+    );
+
+    assert.deepEqual(
+      latestSelectedKeys,
+      ['row-b'],
+      'only the remaining row key is reported after filtering out the first row',
+    );
   });
 });

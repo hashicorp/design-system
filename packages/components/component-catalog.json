@@ -1162,6 +1162,11 @@
           "required": true
         },
         {
+          "name": "identityKey",
+          "type": "string",
+          "required": false
+        },
+        {
           "name": "sortedModel",
           "type": "T[]",
           "required": true
@@ -2200,7 +2205,7 @@
         },
         {
           "name": "willDestroy",
-          "type": "(selectionKey?: string | undefined) => void",
+          "type": "(selectionKey?: string | undefined, checkbox?: HTMLInputElement | undefined) => void",
           "required": false
         }
       ],

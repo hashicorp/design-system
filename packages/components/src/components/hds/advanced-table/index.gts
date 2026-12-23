@@ -22,7 +22,7 @@ import {
   HdsAdvancedTableDensityValues,
   HdsAdvancedTableVerticalAlignmentValues,
 } from './types.ts';
-import { requestAnimationFrameWaiter } from './utils.ts';
+import { getRowIdentity, requestAnimationFrameWaiter } from './utils.ts';
 import HdsFilterBar from '../filter-bar/index.gts';
 import HdsApplicationState from '../application-state/index.gts';
 import HdsComposite from '../composite/index.gts';
@@ -240,6 +240,11 @@ export default class HdsAdvancedTable<
   @tracked private _isSelectAllCheckboxSelected?: boolean = undefined;
   @tracked private _tableHeight = 0;
   private _selectableRows: HdsAdvancedTableSelectableRow[] = [];
+  // a row's checkbox unregisters and registers again when its `@selectionKey` changes, so this keeps its position
+  private _lastRemovedRow?: {
+    checkbox: HdsFormCheckboxBaseSignature['Element'];
+    index: number;
+  };
   private _isBulkSelectionChange = false;
   private _captionId = 'caption-' + guidFor(this);
   private _scrollHandler!: (event: Event) => void;
@@ -475,21 +480,23 @@ export default class HdsAdvancedTable<
 
     const ids: string[] = [];
 
-    const collect = (items: Record<string, unknown>[]) => {
-      items.forEach((item) => {
+    const collect = (items: Record<string, unknown>[], parentPath: string) => {
+      items.forEach((item, index) => {
+        const indexPath =
+          parentPath.length > 0 ? `${parentPath}.${index}` : String(index);
         const children = item[this.childrenKey] as
           | Record<string, unknown>
           | undefined;
 
         if (Array.isArray(children) && children.length > 0) {
-          ids.push(guidFor(item));
+          ids.push(getRowIdentity(item, this.identityKey, indexPath));
 
-          collect(children);
+          collect(children, indexPath);
         }
       });
     };
 
-    collect(model as Record<string, unknown>[]);
+    collect(model as Record<string, unknown>[], '');
 
     return ids;
   }
@@ -702,10 +709,14 @@ export default class HdsAdvancedTable<
   asTr = (comp: unknown) => comp as ComponentLike<YieldedHdsAdvancedTableTr<T>>;
 
   private _initializeExpandedRows(model: T[]) {
-    const traverse = (items: Record<string, unknown>[]) => {
-      items.forEach((item) => {
+    const traverse = (items: Record<string, unknown>[], parentPath: string) => {
+      items.forEach((item, index) => {
+        const indexPath =
+          parentPath.length > 0 ? `${parentPath}.${index}` : String(index);
         if (item['isOpen'] === true) {
-          this.expandedRowIds.add(guidFor(item));
+          this.expandedRowIds.add(
+            getRowIdentity(item, this.identityKey, indexPath)
+          );
         }
 
         const children = item[this.childrenKey] as
@@ -713,12 +724,12 @@ export default class HdsAdvancedTable<
           | undefined;
 
         if (Array.isArray(children) && children.length > 0) {
-          traverse(children);
+          traverse(children, indexPath);
         }
       });
     };
 
-    traverse(model as Record<string, unknown>[]);
+    traverse(model as Record<string, unknown>[], '');
   }
 
   private _runAssertions() {
@@ -891,26 +902,44 @@ export default class HdsAdvancedTable<
     selectionKey?: string
   ): void {
     if (selectionKey) {
-      this._selectableRows.push({ selectionKey, checkbox });
+      const row = { selectionKey, checkbox };
+
+      if (this._lastRemovedRow?.checkbox === checkbox) {
+        this._selectableRows.splice(this._lastRemovedRow.index, 0, row);
+      } else {
+        this._selectableRows.push(row);
+      }
     }
+
+    this._lastRemovedRow = undefined;
     this.setSelectAllState();
   }
 
   @action
-  willDestroyRowCheckbox(selectionKey?: string): void {
+  willDestroyRowCheckbox(
+    selectionKey?: string,
+    checkbox?: HdsFormCheckboxBaseSignature['Element']
+  ): void {
     if (selectionKey === undefined) {
       return;
     }
 
-    const index = this._selectableRows.findIndex(
-      (row) => row.selectionKey === selectionKey
+    // match the checkbox when available, since two rows can briefly share a key while a reused row is re-keyed
+    const index = this._selectableRows.findIndex((row) =>
+      checkbox !== undefined
+        ? row.checkbox === checkbox
+        : row.selectionKey === selectionKey
     );
 
     if (index === -1) {
       return;
     }
 
-    this._selectableRows.splice(index, 1);
+    const [removedRow] = this._selectableRows.splice(index, 1);
+
+    if (removedRow !== undefined) {
+      this._lastRemovedRow = { checkbox: removedRow.checkbox, index };
+    }
 
     this.setSelectAllState();
   }
@@ -1170,6 +1199,7 @@ export default class HdsAdvancedTable<
               <HdsAdvancedTableBody
                 @childrenKey={{this.childrenKey}}
                 @expandedRowIds={{this.expandedRowIds}}
+                @identityKey={{this.identityKey}}
                 {{! @glint-expect-error: [HDS-4380](https://hashicorp.atlassian.net/browse/HDS-4380) }}
                 @sortedModel={{sortBy this.sortCriteria @model}}
                 as |B|
@@ -1224,7 +1254,7 @@ export default class HdsAdvancedTable<
                           onClickToggle=(fn this.toggleRow row.id)
                           depth=row.depth
                           scope="row"
-                          newLabel=row.id
+                          newLabel=undefined
                           parentId=undefined
                           isStickyColumnPinned=this.isStickyColumnPinned
                         )

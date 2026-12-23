@@ -48,7 +48,10 @@ export interface HdsAdvancedTableThSelectableSignature {
     selectionKey?: string;
     selectionScope?: HdsAdvancedTableScope;
     sortBySelectedOrder?: HdsAdvancedTableThSortOrder;
-    willDestroy?: (selectionKey?: string) => void;
+    willDestroy?: (
+      selectionKey?: string,
+      checkbox?: HdsFormCheckboxBaseSignature['Element']
+    ) => void;
     isStickyColumn?: boolean;
     isStickyColumnPinned?: boolean;
   };
@@ -99,13 +102,18 @@ export default class HdsAdvancedTableThSelectable extends Component<HdsAdvancedT
   private _manageCheckbox = modifier(
     (checkbox: HdsFormCheckboxBaseSignature['Element']) => {
       const { didInsert, willDestroy } = this.args;
+      const hasCallbacks =
+        typeof didInsert === 'function' || typeof willDestroy === 'function';
+      // read only when a callback needs it, `AdvancedTable::Tr` asserts when the key is missing
+      const selectionKey = hasCallbacks ? this.args.selectionKey : undefined;
+
       if (typeof didInsert === 'function') {
-        didInsert(checkbox, this.args.selectionKey);
+        didInsert(checkbox, selectionKey);
       }
 
       return () => {
         if (typeof willDestroy === 'function') {
-          willDestroy(this.args.selectionKey);
+          willDestroy(selectionKey, checkbox);
         }
       };
     }
