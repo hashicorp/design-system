@@ -44,7 +44,7 @@ export interface HdsFormFieldsetSignature {
         >;
         HelperText?: WithBoundArgs<
           typeof HdsFormHelperText,
-          'contextualClass' | 'controlId' | 'onInsert'
+          'contextualClass' | 'controlId' | 'onInsert' | 'onRemove'
         >;
         Control?: typeof HdsYield;
         Error?: WithBoundArgs<
@@ -114,6 +114,7 @@ export default class HdsFormFieldset extends Component<HdsFormFieldsetSignature>
             HdsFormHelperText
             controlId=this.id
             onInsert=this.appendDescriptor
+            onRemove=this.removeDescriptor
             contextualClass="hds-form-group__helper-text"
           )
         )

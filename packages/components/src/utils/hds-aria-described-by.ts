@@ -79,9 +79,17 @@ export function ariaDescribedBy(
   return EnhancedComponent;
 }
 
+const compareDomOrder = (a: HTMLElement, b: HTMLElement): number =>
+  (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+    ? -1
+    : 1;
+
 function synchronizeDescriptors(component: AriaDescribedByComponent): void {
   if (component.isDestroying || component.isDestroyed) return;
-  const descriptors = ariaDescriptorMap.entries(component);
+  // elements can register in any order, but the descriptions should be read in the order they're displayed
+  const descriptors = ariaDescriptorMap
+    .entries(component)
+    .sort(compareDomOrder);
   component.__ARIA_DESCRIPTION_IDS__ = descriptors.map(
     (element): string => element.id
   );

@@ -46,12 +46,12 @@ export interface HdsFormFieldSignature {
         >;
         HelperText?: WithBoundArgs<
           typeof HdsFormHelperText,
-          'contextualClass' | 'controlId' | 'onInsert'
+          'contextualClass' | 'controlId' | 'onInsert' | 'onRemove'
         >;
         Control?: typeof HdsYield;
         CharacterCount?: WithBoundArgs<
           typeof HdsFormCharacterCount,
-          'contextualClass' | 'controlId' | 'onInsert'
+          'contextualClass' | 'controlId' | 'onInsert' | 'onRemove'
         >;
         Error?: WithBoundArgs<
           typeof HdsFormError,
@@ -172,6 +172,7 @@ export default class HdsFormField extends Component<HdsFormFieldSignature> {
               HdsFormHelperText
               controlId=this.id
               onInsert=this.appendDescriptor
+              onRemove=this.removeDescriptor
               contextualClass="hds-form-field__helper-text"
             )
           )
@@ -195,6 +196,7 @@ export default class HdsFormField extends Component<HdsFormFieldSignature> {
               HdsFormHelperText
               controlId=this.id
               onInsert=this.appendDescriptor
+              onRemove=this.removeDescriptor
               contextualClass="hds-form-field__helper-text"
             )
           )
@@ -215,6 +217,7 @@ export default class HdsFormField extends Component<HdsFormFieldSignature> {
             HdsFormCharacterCount
             controlId=this.id
             onInsert=this.appendDescriptor
+            onRemove=this.removeDescriptor
             contextualClass="hds-form-field__character-count"
           )
         )

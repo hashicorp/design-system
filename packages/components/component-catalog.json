@@ -6191,6 +6191,11 @@
           "required": false
         },
         {
+          "name": "onRemove",
+          "type": "(element: HTMLElement, ...args: any[]) => void",
+          "required": false
+        },
+        {
           "name": "value",
           "type": "string",
           "required": false
@@ -6473,7 +6478,7 @@
             },
             {
               "name": "HelperText",
-              "type": "WithBoundArgs<typeof HdsFormHelperText, 'contextualClass' | 'controlId' | 'onInsert'>"
+              "type": "WithBoundArgs<typeof HdsFormHelperText, 'contextualClass' | 'controlId' | 'onInsert' | 'onRemove'>"
             },
             {
               "name": "Control",
@@ -6481,7 +6486,7 @@
             },
             {
               "name": "CharacterCount",
-              "type": "WithBoundArgs<typeof HdsFormCharacterCount, 'contextualClass' | 'controlId' | 'onInsert'>"
+              "type": "WithBoundArgs<typeof HdsFormCharacterCount, 'contextualClass' | 'controlId' | 'onInsert' | 'onRemove'>"
             },
             {
               "name": "Error",
@@ -6542,7 +6547,7 @@
             },
             {
               "name": "HelperText",
-              "type": "WithBoundArgs<typeof HdsFormHelperText, 'contextualClass' | 'controlId' | 'onInsert'>"
+              "type": "WithBoundArgs<typeof HdsFormHelperText, 'contextualClass' | 'controlId' | 'onInsert' | 'onRemove'>"
             },
             {
               "name": "Control",
@@ -6745,6 +6750,11 @@
           "name": "onInsert",
           "type": "(element: HTMLElement, ...args: any[]) => void",
           "required": false
+        },
+        {
+          "name": "onRemove",
+          "type": "(element: HTMLElement, ...args: any[]) => void",
+          "required": false
         }
       ],
       "blocks": [
@@ -6827,7 +6837,7 @@
             },
             {
               "name": "HelperText",
-              "type": "WithBoundArgs<typeof HdsFormHelperText, 'contextualClass' | 'controlId' | 'onInsert'>"
+              "type": "WithBoundArgs<typeof HdsFormHelperText, 'contextualClass' | 'controlId' | 'onInsert' | 'onRemove'>"
             },
             {
               "name": "Generic",
@@ -6987,7 +6997,7 @@
             },
             {
               "name": "HelperText",
-              "type": "WithBoundArgs<typeof HdsFormHelperText, 'contextualClass' | 'controlId' | 'onInsert'>"
+              "type": "WithBoundArgs<typeof HdsFormHelperText, 'contextualClass' | 'controlId' | 'onInsert' | 'onRemove'>"
             },
             {
               "name": "FileInput",

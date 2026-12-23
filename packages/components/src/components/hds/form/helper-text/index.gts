@@ -5,6 +5,8 @@
 import Component from '@glimmer/component';
 // eslint-disable-next-line ember/no-at-ember-render-modifiers
 import didInsert from '@ember/render-modifiers/modifiers/did-insert';
+// eslint-disable-next-line ember/no-at-ember-render-modifiers
+import willDestroy from '@ember/render-modifiers/modifiers/will-destroy';
 
 import type { HdsTextBodySignature } from '../../text/body.gts';
 
@@ -18,6 +20,8 @@ export interface HdsFormHelperTextSignature {
     controlId?: string;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onInsert?: (element: HTMLElement, ...args: any[]) => void;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onRemove?: (element: HTMLElement, ...args: any[]) => void;
   };
   Blocks: {
     default: [];
@@ -46,6 +50,18 @@ export default class HdsFormHelperText extends Component<HdsFormHelperTextSignat
     }
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  get onRemove(): (element: HTMLElement, ...args: any[]) => void {
+    const { onRemove } = this.args;
+
+    // notice: this is a guard used to prevent triggering an error when the component is used as standalone element
+    if (typeof onRemove === 'function') {
+      return onRemove;
+    } else {
+      return NOOP;
+    }
+  }
+
   get classNames(): string {
     const classes = ['hds-form-helper-text'];
 
@@ -64,6 +80,7 @@ export default class HdsFormHelperText extends Component<HdsFormHelperTextSignat
       class={{this.classNames}}
       id={{this.id}}
       {{didInsert this.onInsert}}
+      {{willDestroy this.onRemove}}
       ...attributes
     >
       {{yield}}
