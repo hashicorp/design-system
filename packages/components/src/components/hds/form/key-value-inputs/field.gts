@@ -56,7 +56,7 @@ export interface HdsFormKeyValueInputsFieldSignature {
         >;
         HelperText?: WithBoundArgs<
           typeof HdsFormHelperText,
-          'contextualClass' | 'controlId' | 'onInsert'
+          'contextualClass' | 'controlId' | 'onInsert' | 'onRemove'
         >;
         FileInput?: WithBoundArgs<
           typeof HdsFormFileInputBase,
@@ -167,6 +167,7 @@ export default class HdsFormKeyValueInputsField extends Component<HdsFormKeyValu
               contextualClass="hds-form-key-value-inputs__field-helper-text"
               controlId=this.id
               onInsert=this.appendDescriptor
+              onRemove=this.removeDescriptor
             )
           )
         }}

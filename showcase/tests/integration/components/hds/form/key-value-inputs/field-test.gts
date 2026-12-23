@@ -330,5 +330,36 @@ module(
         });
       });
     });
+    test('it removes the helper text ID from aria-describedby when the helper text is removed, and restores it in DOM order when added again', async function (assert) {
+      const context = new TrackedObject({ showHelperText: true });
+
+      await render(
+        <template>
+          <HdsFormKeyValueInputsField @id="test-id" @rowIndex={{0}} as |F|>
+            <F.Label>Label</F.Label>
+            {{#if context.showHelperText}}
+              <F.HelperText>Helper text</F.HelperText>
+            {{/if}}
+            <F.TextInput />
+            <F.Error>Error text</F.Error>
+          </HdsFormKeyValueInputsField>
+        </template>,
+      );
+      assert
+        .dom('.hds-form-text-input')
+        .hasAttribute('aria-describedby', 'helper-text-test-id error-test-id');
+
+      context.showHelperText = false;
+      await settled();
+      assert
+        .dom('.hds-form-text-input')
+        .hasAttribute('aria-describedby', 'error-test-id');
+
+      context.showHelperText = true;
+      await settled();
+      assert
+        .dom('.hds-form-text-input')
+        .hasAttribute('aria-describedby', 'helper-text-test-id error-test-id');
+    });
   },
 );

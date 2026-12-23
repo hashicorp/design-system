@@ -55,7 +55,7 @@ export interface HdsFormKeyValueInputsSignature<T = unknown> {
         >;
         HelperText?: WithBoundArgs<
           typeof HdsFormHelperText,
-          'contextualClass' | 'controlId' | 'onInsert'
+          'contextualClass' | 'controlId' | 'onInsert' | 'onRemove'
         >;
         Generic?: typeof HdsYield;
       },
@@ -224,6 +224,7 @@ export default class HdsFormKeyValueInputs<T = unknown> extends Component<
               contextualClass="hds-form-key-value-inputs__helper-text"
               controlId=this.glueId
               onInsert=this.appendDescriptor
+              onRemove=this.removeDescriptor
             )
             Generic=HdsYield
           )

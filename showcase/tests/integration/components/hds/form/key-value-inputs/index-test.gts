@@ -4,8 +4,9 @@
  */
 
 import { module, test } from 'qunit';
-import { render, find } from '@ember/test-helpers';
+import { render, find, settled } from '@ember/test-helpers';
 import { get } from '@ember/helper';
+import { TrackedObject } from 'tracked-built-ins';
 
 import { HdsFormKeyValueInputs } from '@hashicorp/design-system-components/components';
 
@@ -379,6 +380,47 @@ module(
           'describedby',
           `${helper?.id} ${error?.id} ${extraAriaDescribedBy}`,
         );
+    });
+    test('it removes the helper text ID from aria-describedby when the helper text is removed, and restores it in DOM order when added again', async function (assert) {
+      const context = new TrackedObject({ showHelperText: true });
+      const data: Record<string, unknown>[] = [];
+
+      await render(
+        <template>
+          <HdsFormKeyValueInputs id="test-form-key-value-inputs" @data={{data}}>
+            <:header as |H|>
+              <H.Legend>Legend</H.Legend>
+              {{#if context.showHelperText}}
+                <H.HelperText>Helper text</H.HelperText>
+              {{/if}}
+            </:header>
+            <:row as |R|>
+              <R.Generic>Generic content</R.Generic>
+            </:row>
+            <:footer as |F|>
+              <F.Error>Error text</F.Error>
+            </:footer>
+          </HdsFormKeyValueInputs>
+        </template>,
+      );
+      const helperTextId =
+        find('.hds-form-key-value-inputs__helper-text')?.id ?? '';
+      const errorId = find('.hds-form-key-value-inputs__error')?.id ?? '';
+      assert
+        .dom('#test-form-key-value-inputs')
+        .hasAttribute('aria-describedby', `${helperTextId} ${errorId}`);
+
+      context.showHelperText = false;
+      await settled();
+      assert
+        .dom('#test-form-key-value-inputs')
+        .hasAttribute('aria-describedby', errorId);
+
+      context.showHelperText = true;
+      await settled();
+      assert
+        .dom('#test-form-key-value-inputs')
+        .hasAttribute('aria-describedby', `${helperTextId} ${errorId}`);
     });
   },
 );

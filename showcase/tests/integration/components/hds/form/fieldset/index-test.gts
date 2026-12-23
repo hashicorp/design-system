@@ -4,7 +4,8 @@
  */
 
 import { module, test } from 'qunit';
-import { render, find } from '@ember/test-helpers';
+import { render, find, settled } from '@ember/test-helpers';
+import { TrackedObject } from 'tracked-built-ins';
 
 import { HdsFormFieldset } from '@hashicorp/design-system-components/components';
 
@@ -126,6 +127,39 @@ module('Integration | Component | hds/form/fieldset/index', function (hooks) {
     assert
       .dom('.hds-form-group__error')
       .hasAttribute('id', `error-${controlId}`);
+  });
+  test('it removes the helper text ID from aria-describedby when the helper text is removed, and restores it in DOM order when added again', async function (assert) {
+    const context = new TrackedObject({ showHelperText: true });
+
+    await render(
+      <template>
+        <HdsFormFieldset @layout="vertical" @id="test-id" as |F|>
+          <F.Legend>This is the legend</F.Legend>
+          {{#if context.showHelperText}}
+            <F.HelperText>This is the group helper text</F.HelperText>
+          {{/if}}
+          <F.Control><pre
+              aria-describedby={{F.ariaDescribedBy}}
+            >This is a mock control</pre></F.Control>
+          <F.Error>This is the group error</F.Error>
+        </HdsFormFieldset>
+      </template>,
+    );
+    assert
+      .dom('.hds-form-group__control-fields-wrapper pre')
+      .hasAttribute('aria-describedby', 'helper-text-test-id error-test-id');
+
+    context.showHelperText = false;
+    await settled();
+    assert
+      .dom('.hds-form-group__control-fields-wrapper pre')
+      .hasAttribute('aria-describedby', 'error-test-id');
+
+    context.showHelperText = true;
+    await settled();
+    assert
+      .dom('.hds-form-group__control-fields-wrapper pre')
+      .hasAttribute('aria-describedby', 'helper-text-test-id error-test-id');
   });
 
   // REQUIRED AND OPTIONAL
