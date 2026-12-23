@@ -81,6 +81,12 @@ To change this behavior, you can use the `@preserveContentInDom` argument so tha
 
 [[code-snippets/dropdown-preserve-content]]
 
+### External control
+
+Pass the `@forceState` argument to programmatically open or close the Dropdown. Since the Dropdown can still be opened and closed by the end user, use the `@onOpen` and `@onClose` callbacks to keep the value passed to `@forceState` in sync.
+
+[[code-snippets/dropdown-external-control]]
+
 ### ListItem::Interactive
 
 `ListItem::Interactive` renders the correct element based on the passing of a `@route`, `@href`, or the addition of a click event (e.g.,
