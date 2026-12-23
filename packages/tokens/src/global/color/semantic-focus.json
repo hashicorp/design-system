@@ -8,10 +8,10 @@
           "group": "semantic",
           "$modes": {
             "default": "{core.color.blue-300}",
-            "cds-g0": "{carbon.themes.white.focusInset}",
-            "cds-g10": "{carbon.themes.g10.focusInset}",
-            "cds-g90": "{carbon.themes.g90.focusInset}",
-            "cds-g100": "{carbon.themes.g100.focusInset}"
+            "cds-g0": "{carbon-v11.themes.white.focusInset}",
+            "cds-g10": "{carbon-v11.themes.g10.focusInset}",
+            "cds-g90": "{carbon-v11.themes.g90.focusInset}",
+            "cds-g100": "{carbon-v11.themes.g100.focusInset}"
           }
         },
         "external": {
@@ -21,10 +21,10 @@
           "comment": "this is a special color used only for the focus style, to pass color contrast for a11y purpose",
           "$modes": {
             "default": "#5990ff",
-            "cds-g0": "{carbon.themes.white.focus}",
-            "cds-g10": "{carbon.themes.g10.focus}",
-            "cds-g90": "{carbon.themes.g90.focus}",
-            "cds-g100": "{carbon.themes.g100.focus}"
+            "cds-g0": "{carbon-v11.themes.white.focus}",
+            "cds-g10": "{carbon-v11.themes.g10.focus}",
+            "cds-g90": "{carbon-v11.themes.g90.focus}",
+            "cds-g100": "{carbon-v11.themes.g100.focus}"
           }
         }
       },
@@ -35,10 +35,10 @@
           "group": "semantic",
           "$modes": {
             "default": "{core.color.red-300}",
-            "cds-g0": "{carbon.themes.white.focusInset}",
-            "cds-g10": "{carbon.themes.g10.focusInset}",
-            "cds-g90": "{carbon.themes.g90.focusInset}",
-            "cds-g100": "{carbon.themes.g100.focusInset}"
+            "cds-g0": "{carbon-v11.themes.white.focusInset}",
+            "cds-g10": "{carbon-v11.themes.g10.focusInset}",
+            "cds-g90": "{carbon-v11.themes.g90.focusInset}",
+            "cds-g100": "{carbon-v11.themes.g100.focusInset}"
           }
         },
         "external": {
@@ -48,10 +48,10 @@
           "comment": "this is a special color used only for the focus style, to pass color contrast for a11y purpose",
           "$modes": {
             "default": "#dd7578",
-            "cds-g0": "{carbon.themes.white.focus}",
-            "cds-g10": "{carbon.themes.g10.focus}",
-            "cds-g90": "{carbon.themes.g90.focus}",
-            "cds-g100": "{carbon.themes.g100.focus}"
+            "cds-g0": "{carbon-v11.themes.white.focus}",
+            "cds-g10": "{carbon-v11.themes.g10.focus}",
+            "cds-g90": "{carbon-v11.themes.g90.focus}",
+            "cds-g100": "{carbon-v11.themes.g100.focus}"
           }
         }
       }

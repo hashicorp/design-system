@@ -7,10 +7,10 @@
           "$value": "transparent",
           "$modes": {
             "default": "transparent",
-            "cds-g0": "{carbon.themes.white.borderSubtle01}",
-            "cds-g10": "{carbon.themes.g10.borderSubtle01}",
-            "cds-g90": "{carbon.themes.g90.borderSubtle01}",
-            "cds-g100": "{carbon.themes.g100.borderSubtle01}"
+            "cds-g0": "{carbon-v11.themes.white.borderSubtle01}",
+            "cds-g10": "{carbon-v11.themes.g10.borderSubtle01}",
+            "cds-g90": "{carbon-v11.themes.g90.borderSubtle01}",
+            "cds-g100": "{carbon-v11.themes.g100.borderSubtle01}"
           }
         }
       },
@@ -42,10 +42,10 @@
               "$value": "{foreground.color.action}",
               "$modes": {
                 "default": "{foreground.color.action}",
-                "cds-g0": "{carbon.themes.white.textPrimary}",
-                "cds-g10": "{carbon.themes.g10.textPrimary}",
-                "cds-g90": "{carbon.themes.g90.textPrimary}",
-                "cds-g100": "{carbon.themes.g100.textPrimary}"
+                "cds-g0": "{carbon-v11.themes.white.textPrimary}",
+                "cds-g10": "{carbon-v11.themes.g10.textPrimary}",
+                "cds-g90": "{carbon-v11.themes.g90.textPrimary}",
+                "cds-g100": "{carbon-v11.themes.g100.textPrimary}"
               }
             },
             "hover": {
@@ -53,10 +53,10 @@
               "$value": "{foreground.color.action-hover}",
               "$modes": {
                 "default": "{foreground.color.action-hover}",
-                "cds-g0": "{carbon.themes.white.textPrimary}",
-                "cds-g10": "{carbon.themes.g10.textPrimary}",
-                "cds-g90": "{carbon.themes.g90.textPrimary}",
-                "cds-g100": "{carbon.themes.g100.textPrimary}"
+                "cds-g0": "{carbon-v11.themes.white.textPrimary}",
+                "cds-g10": "{carbon-v11.themes.g10.textPrimary}",
+                "cds-g90": "{carbon-v11.themes.g90.textPrimary}",
+                "cds-g100": "{carbon-v11.themes.g100.textPrimary}"
               }
             },
             "active": {
@@ -64,10 +64,10 @@
               "$value": "{foreground.color.action-active}",
               "$modes": {
                 "default": "{foreground.color.action-active}",
-                "cds-g0": "{carbon.themes.white.textPrimary}",
-                "cds-g10": "{carbon.themes.g10.textPrimary}",
-                "cds-g90": "{carbon.themes.g90.textPrimary}",
-                "cds-g100": "{carbon.themes.g100.textPrimary}"
+                "cds-g0": "{carbon-v11.themes.white.textPrimary}",
+                "cds-g10": "{carbon-v11.themes.g10.textPrimary}",
+                "cds-g90": "{carbon-v11.themes.g90.textPrimary}",
+                "cds-g100": "{carbon-v11.themes.g100.textPrimary}"
               }
             }
           }
@@ -85,10 +85,10 @@
             "$value": "{typography.body-100.font-size}",
             "$modes": {
               "default": "{typography.body-100.font-size}",
-              "cds-g0": "{carbon.typography.bodyCompact01.font-size}",
-              "cds-g10": "{carbon.typography.bodyCompact01.font-size}",
-              "cds-g90": "{carbon.typography.bodyCompact01.font-size}",
-              "cds-g100": "{carbon.typography.bodyCompact01.font-size}"
+              "cds-g0": "{carbon-v11.typography.bodyCompact01.font-size}",
+              "cds-g10": "{carbon-v11.typography.bodyCompact01.font-size}",
+              "cds-g90": "{carbon-v11.typography.bodyCompact01.font-size}",
+              "cds-g100": "{carbon-v11.typography.bodyCompact01.font-size}"
             }
           },
           "font-weight": {
@@ -97,10 +97,10 @@
               "$value": "{typography.font-weight.medium}",
               "$modes": {
                 "default": "{typography.font-weight.medium}",
-                "cds-g0": "{carbon.typography.font-weight.semibold}",
-                "cds-g10": "{carbon.typography.font-weight.semibold}",
-                "cds-g90": "{carbon.typography.font-weight.semibold}",
-                "cds-g100": "{carbon.typography.font-weight.semibold}"
+                "cds-g0": "{carbon-v11.typography.font-weight.semibold}",
+                "cds-g10": "{carbon-v11.typography.font-weight.semibold}",
+                "cds-g90": "{carbon-v11.typography.font-weight.semibold}",
+                "cds-g100": "{carbon-v11.typography.font-weight.semibold}"
               }
             }
           }
@@ -132,10 +132,10 @@
             "$value": "transparent",
             "$modes": {
               "default": "transparent",
-              "cds-g0": "{carbon.themes.white.backgroundHover}",
-              "cds-g10": "{carbon.themes.g10.backgroundHover}",
-              "cds-g90": "{carbon.themes.g90.backgroundHover}",
-              "cds-g100": "{carbon.themes.g100.backgroundHover}"
+              "cds-g0": "{carbon-v11.themes.white.backgroundHover}",
+              "cds-g10": "{carbon-v11.themes.g10.backgroundHover}",
+              "cds-g90": "{carbon-v11.themes.g90.backgroundHover}",
+              "cds-g100": "{carbon-v11.themes.g100.backgroundHover}"
             }
           }
         }
@@ -148,10 +148,10 @@
           "$value": "{typography.body-100.font-size}",
           "$modes": {
             "default": "{typography.body-100.font-size}",
-            "cds-g0": "{carbon.typography.bodyCompact01.font-size}",
-            "cds-g10": "{carbon.typography.bodyCompact01.font-size}",
-            "cds-g90": "{carbon.typography.bodyCompact01.font-size}",
-            "cds-g100": "{carbon.typography.bodyCompact01.font-size}"
+            "cds-g0": "{carbon-v11.typography.bodyCompact01.font-size}",
+            "cds-g10": "{carbon-v11.typography.bodyCompact01.font-size}",
+            "cds-g90": "{carbon-v11.typography.bodyCompact01.font-size}",
+            "cds-g100": "{carbon-v11.typography.bodyCompact01.font-size}"
           }
         }
       }
@@ -163,10 +163,10 @@
           "$value": "{typography.body-100.font-size}",
           "$modes": {
             "default": "{typography.body-100.font-size}",
-            "cds-g0": "{carbon.typography.bodyCompact01.font-size}",
-            "cds-g10": "{carbon.typography.bodyCompact01.font-size}",
-            "cds-g90": "{carbon.typography.bodyCompact01.font-size}",
-            "cds-g100": "{carbon.typography.bodyCompact01.font-size}"
+            "cds-g0": "{carbon-v11.typography.bodyCompact01.font-size}",
+            "cds-g10": "{carbon-v11.typography.bodyCompact01.font-size}",
+            "cds-g90": "{carbon-v11.typography.bodyCompact01.font-size}",
+            "cds-g100": "{carbon-v11.typography.bodyCompact01.font-size}"
           }
         }
       }

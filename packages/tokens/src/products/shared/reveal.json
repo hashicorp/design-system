@@ -7,10 +7,10 @@
           "$value": "{button.foreground.color.tertiary.default}",
           "$modes": {
             "default": "{button.foreground.color.tertiary.default}",
-            "cds-g0": "{carbon.themes.white.linkPrimary}",
-            "cds-g10": "{carbon.themes.g10.linkPrimary}",
-            "cds-g90": "{carbon.themes.g90.linkPrimary}",
-            "cds-g100": "{carbon.themes.g100.linkPrimary}"
+            "cds-g0": "{carbon-v11.themes.white.linkPrimary}",
+            "cds-g10": "{carbon-v11.themes.g10.linkPrimary}",
+            "cds-g90": "{carbon-v11.themes.g90.linkPrimary}",
+            "cds-g100": "{carbon-v11.themes.g100.linkPrimary}"
           }
         },
         "hover": {
@@ -18,10 +18,10 @@
           "$value": "{button.foreground.color.tertiary.hover}",
           "$modes": {
             "default": "{button.foreground.color.tertiary.hover}",
-            "cds-g0": "{carbon.themes.white.linkPrimaryHover}",
-            "cds-g10": "{carbon.themes.g10.linkPrimaryHover}",
-            "cds-g90": "{carbon.themes.g90.linkPrimaryHover}",
-            "cds-g100": "{carbon.themes.g100.linkPrimaryHover}"
+            "cds-g0": "{carbon-v11.themes.white.linkPrimaryHover}",
+            "cds-g10": "{carbon-v11.themes.g10.linkPrimaryHover}",
+            "cds-g90": "{carbon-v11.themes.g90.linkPrimaryHover}",
+            "cds-g100": "{carbon-v11.themes.g100.linkPrimaryHover}"
           }
         },
         "active": {
@@ -29,10 +29,10 @@
           "$value": "{button.foreground.color.tertiary.active}",
           "$modes": {
             "default": "{button.foreground.color.tertiary.active}",
-            "cds-g0": "{carbon.themes.white.linkPrimaryHover}",
-            "cds-g10": "{carbon.themes.g10.linkPrimaryHover}",
-            "cds-g90": "{carbon.themes.g90.linkPrimaryHover}",
-            "cds-g100": "{carbon.themes.g100.linkPrimaryHover}"
+            "cds-g0": "{carbon-v11.themes.white.linkPrimaryHover}",
+            "cds-g10": "{carbon-v11.themes.g10.linkPrimaryHover}",
+            "cds-g90": "{carbon-v11.themes.g90.linkPrimaryHover}",
+            "cds-g100": "{carbon-v11.themes.g100.linkPrimaryHover}"
           }
         }
       }
@@ -44,10 +44,10 @@
           "$value": "{button.surface.color.tertiary.hover}",
           "$modes": {
             "default": "{button.surface.color.tertiary.hover}",
-            "cds-g0": "{carbon.themes.white.backgroundHover}",
-            "cds-g10": "{carbon.themes.g10.backgroundHover}",
-            "cds-g90": "{carbon.themes.g90.backgroundHover}",
-            "cds-g100": "{carbon.themes.g100.backgroundHover}"
+            "cds-g0": "{carbon-v11.themes.white.backgroundHover}",
+            "cds-g10": "{carbon-v11.themes.g10.backgroundHover}",
+            "cds-g90": "{carbon-v11.themes.g90.backgroundHover}",
+            "cds-g100": "{carbon-v11.themes.g100.backgroundHover}"
           }
         },
         "focus": {
@@ -66,10 +66,10 @@
           "$value": "{button.surface.color.tertiary.active}",
           "$modes": {
             "default": "{button.surface.color.tertiary.active}",
-            "cds-g0": "{carbon.themes.white.backgroundActive}",
-            "cds-g10": "{carbon.themes.g10.backgroundActive}",
-            "cds-g90": "{carbon.themes.g90.backgroundActive}",
-            "cds-g100": "{carbon.themes.g100.backgroundActive}"
+            "cds-g0": "{carbon-v11.themes.white.backgroundActive}",
+            "cds-g10": "{carbon-v11.themes.g10.backgroundActive}",
+            "cds-g90": "{carbon-v11.themes.g90.backgroundActive}",
+            "cds-g100": "{carbon-v11.themes.g100.backgroundActive}"
           }
         }
       }

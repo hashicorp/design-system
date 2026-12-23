@@ -32,10 +32,10 @@
         "$value": "transparent",
         "$modes": {
           "default": "transparent",
-          "cds-g0": "{carbon.color.gray.30}",
-          "cds-g10": "{carbon.color.gray.20}",
-          "cds-g90": "{carbon.color.gray.60}",
-          "cds-g100": "{carbon.color.gray.70}"
+          "cds-g0": "{carbon-v11.color.gray.30}",
+          "cds-g10": "{carbon-v11.color.gray.20}",
+          "cds-g90": "{carbon-v11.color.gray.60}",
+          "cds-g100": "{carbon-v11.color.gray.70}"
         }
       }
     },
@@ -73,10 +73,10 @@
             "$value": "{typography.body-100.line-height}",
             "$modes": {
               "default": "{typography.body-100.line-height}",
-              "cds-g0": "{carbon.typography.label01.line-height}",
-              "cds-g10": "{carbon.typography.label01.line-height}",
-              "cds-g90": "{carbon.typography.label01.line-height}",
-              "cds-g100": "{carbon.typography.label01.line-height}"
+              "cds-g0": "{carbon-v11.typography.label01.line-height}",
+              "cds-g10": "{carbon-v11.typography.label01.line-height}",
+              "cds-g90": "{carbon-v11.typography.label01.line-height}",
+              "cds-g100": "{carbon-v11.typography.label01.line-height}"
             },
             "comments": {
               "hds": "we need a component-level token for this, to account for the difference in line-height between HDS and CDS for the tagline"
@@ -91,10 +91,10 @@
             "$value": "{typography.font-weight.semibold}",
             "$modes": {
               "default": "{typography.font-weight.semibold}",
-              "cds-g0": "{carbon.typography.heading03.font-weight}",
-              "cds-g10": "{carbon.typography.heading03.font-weight}",
-              "cds-g90": "{carbon.typography.heading03.font-weight}",
-              "cds-g100": "{carbon.typography.heading03.font-weight}"
+              "cds-g0": "{carbon-v11.typography.heading03.font-weight}",
+              "cds-g10": "{carbon-v11.typography.heading03.font-weight}",
+              "cds-g90": "{carbon-v11.typography.heading03.font-weight}",
+              "cds-g100": "{carbon-v11.typography.heading03.font-weight}"
             },
             "comments": {
               "hds": "we need a component-level token for this, to account for the difference in font-weight between HDS and CDS for the title"

@@ -75,10 +75,10 @@
             "$value": "{foreground.color.strong}",
             "$modes": {
               "default": "{foreground.color.strong}",
-              "cds-g0": "{carbon.themes.white.textSecondary}",
-              "cds-g10": "{carbon.themes.g10.textSecondary}",
-              "cds-g90": "{carbon.themes.g90.textSecondary}",
-              "cds-g100": "{carbon.themes.g100.textSecondary}"
+              "cds-g0": "{carbon-v11.themes.white.textSecondary}",
+              "cds-g10": "{carbon-v11.themes.g10.textSecondary}",
+              "cds-g90": "{carbon-v11.themes.g90.textSecondary}",
+              "cds-g100": "{carbon-v11.themes.g100.textSecondary}"
             }
           },
           "hover": {

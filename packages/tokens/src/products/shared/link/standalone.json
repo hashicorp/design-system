@@ -71,10 +71,10 @@
             "comment": "16px ~= 1.231",
             "$modes": {
               "default": 1.231,
-              "cds-g0": "{carbon.typography.helperText01.line-height}",
-              "cds-g10": "{carbon.typography.helperText01.line-height}",
-              "cds-g90": "{carbon.typography.helperText01.line-height}",
-              "cds-g100": "{carbon.typography.helperText01.line-height}"
+              "cds-g0": "{carbon-v11.typography.helperText01.line-height}",
+              "cds-g10": "{carbon-v11.typography.helperText01.line-height}",
+              "cds-g90": "{carbon-v11.typography.helperText01.line-height}",
+              "cds-g100": "{carbon-v11.typography.helperText01.line-height}"
             }
           },
           "medium": {
@@ -83,10 +83,10 @@
             "comment": "16px ~= 1.143",
             "$modes": {
               "default": 1.143,
-              "cds-g0": "{carbon.typography.bodyCompact01.line-height}",
-              "cds-g10": "{carbon.typography.bodyCompact01.line-height}",
-              "cds-g90": "{carbon.typography.bodyCompact01.line-height}",
-              "cds-g100": "{carbon.typography.bodyCompact01.line-height}"
+              "cds-g0": "{carbon-v11.typography.bodyCompact01.line-height}",
+              "cds-g10": "{carbon-v11.typography.bodyCompact01.line-height}",
+              "cds-g90": "{carbon-v11.typography.bodyCompact01.line-height}",
+              "cds-g100": "{carbon-v11.typography.bodyCompact01.line-height}"
             }
           },
           "large": {
@@ -95,10 +95,10 @@
             "comment": "24px = 1.5",
             "$modes": {
               "default": 1.5,
-              "cds-g0": "{carbon.typography.bodyCompact02.line-height}",
-              "cds-g10": "{carbon.typography.bodyCompact02.line-height}",
-              "cds-g90": "{carbon.typography.bodyCompact02.line-height}",
-              "cds-g100": "{carbon.typography.bodyCompact02.line-height}"
+              "cds-g0": "{carbon-v11.typography.bodyCompact02.line-height}",
+              "cds-g10": "{carbon-v11.typography.bodyCompact02.line-height}",
+              "cds-g90": "{carbon-v11.typography.bodyCompact02.line-height}",
+              "cds-g100": "{carbon-v11.typography.bodyCompact02.line-height}"
             }
           }
         }

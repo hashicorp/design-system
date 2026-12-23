@@ -15,7 +15,7 @@ Paths are relative to `packages/tokens`.
 
 - `src/global/` - Foundational values and shared semantic tokens
 - `src/products/shared/` - Product semantics, typography, and component tokens
-- `src/carbon-extracted/` - Generated Carbon inputs. Never edit these files manually
+- `src/carbon-extracted/v11/` - Generated Carbon v11 inputs. Never edit these files manually
 - `scripts/build.ts` and `scripts/build-parts/` - Build orchestration and custom Style Dictionary behavior
 - `scripts/extract-carbon-tokens.ts` and `scripts/extract-carbon-parts/` - Regenerates Carbon inputs
 - `dist/` - Generated package outputs.  Never edit these files manually

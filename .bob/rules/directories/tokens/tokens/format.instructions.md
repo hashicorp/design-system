@@ -99,7 +99,7 @@ For example, this is a single mode-entry shape used for an alert border:
 
 ```json
 {
-  "$value": "{carbon.themes.white.borderStrong01}",
+  "$value": "{carbon-v11.themes.white.borderStrong01}",
   "alpha": "0.4"
 }
 ```

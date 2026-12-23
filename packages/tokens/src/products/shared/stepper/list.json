@@ -9,10 +9,10 @@
               "$value": "{typography.font-weight.semibold}",
               "$modes": {
                 "default": "{typography.font-weight.semibold}",
-                "cds-g0": "{carbon.typography.bodyCompact01.font-weight}",
-                "cds-g10": "{carbon.typography.bodyCompact01.font-weight}",
-                "cds-g90": "{carbon.typography.bodyCompact01.font-weight}",
-                "cds-g100": "{carbon.typography.bodyCompact01.font-weight}"
+                "cds-g0": "{carbon-v11.typography.bodyCompact01.font-weight}",
+                "cds-g10": "{carbon-v11.typography.bodyCompact01.font-weight}",
+                "cds-g90": "{carbon-v11.typography.bodyCompact01.font-weight}",
+                "cds-g100": "{carbon-v11.typography.bodyCompact01.font-weight}"
               }
             }
           }
@@ -63,10 +63,10 @@
               "$value": "{foreground.color.primary}",
               "$modes": {
                 "default": "{foreground.color.primary}",
-                "cds-g0": "{carbon.themes.white.textSecondary}",
-                "cds-g10": "{carbon.themes.g10.textSecondary}",
-                "cds-g90": "{carbon.themes.g90.textSecondary}",
-                "cds-g100": "{carbon.themes.g100.textSecondary}"
+                "cds-g0": "{carbon-v11.themes.white.textSecondary}",
+                "cds-g10": "{carbon-v11.themes.g10.textSecondary}",
+                "cds-g90": "{carbon-v11.themes.g90.textSecondary}",
+                "cds-g100": "{carbon-v11.themes.g100.textSecondary}"
               }
             }
           }
@@ -104,10 +104,10 @@
               "$value": "{core.color.neutral-100}",
               "$modes": {
                 "default": "{core.color.neutral-100}",
-                "cds-g0": "{carbon.themes.white.borderSubtle00}",
-                "cds-g10": "{carbon.themes.g10.borderSubtle00}",
-                "cds-g90": "{carbon.themes.g90.borderSubtle00}",
-                "cds-g100": "{carbon.themes.g100.borderSubtle00}"
+                "cds-g0": "{carbon-v11.themes.white.borderSubtle00}",
+                "cds-g10": "{carbon-v11.themes.g10.borderSubtle00}",
+                "cds-g90": "{carbon-v11.themes.g90.borderSubtle00}",
+                "cds-g100": "{carbon-v11.themes.g100.borderSubtle00}"
               }
             },
             "complete": {

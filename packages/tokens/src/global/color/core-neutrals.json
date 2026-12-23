@@ -7,10 +7,10 @@
         "group": "core",
         "$modes": {
           "default": "#0c0c0e",
-          "cds-g0": "{carbon.color.gray.100}",
-          "cds-g10": "{carbon.color.gray.100}",
-          "cds-g90": "{carbon.color.gray.100}",
-          "cds-g100": "{carbon.color.gray.100}"
+          "cds-g0": "{carbon-v11.color.gray.100}",
+          "cds-g10": "{carbon-v11.color.gray.100}",
+          "cds-g90": "{carbon-v11.color.gray.100}",
+          "cds-g100": "{carbon-v11.color.gray.100}"
         }
       },
       "neutral-600": {
@@ -19,10 +19,10 @@
         "group": "core",
         "$modes": {
           "default": "#3b3d45",
-          "cds-g0": "{carbon.color.gray.80}",
-          "cds-g10": "{carbon.color.gray.80}",
-          "cds-g90": "{carbon.color.gray.80}",
-          "cds-g100": "{carbon.color.gray.80}"
+          "cds-g0": "{carbon-v11.color.gray.80}",
+          "cds-g10": "{carbon-v11.color.gray.80}",
+          "cds-g90": "{carbon-v11.color.gray.80}",
+          "cds-g100": "{carbon-v11.color.gray.80}"
         }
       },
       "neutral-500": {
@@ -31,10 +31,10 @@
         "group": "core",
         "$modes": {
           "default": "#656a76",
-          "cds-g0": "{carbon.color.gray.70}",
-          "cds-g10": "{carbon.color.gray.70}",
-          "cds-g90": "{carbon.color.gray.70}",
-          "cds-g100": "{carbon.color.gray.70}"
+          "cds-g0": "{carbon-v11.color.gray.70}",
+          "cds-g10": "{carbon-v11.color.gray.70}",
+          "cds-g90": "{carbon-v11.color.gray.70}",
+          "cds-g100": "{carbon-v11.color.gray.70}"
         }
       },
       "neutral-400": {
@@ -43,10 +43,10 @@
         "group": "core",
         "$modes": {
           "default": "#8c909c",
-          "cds-g0": "{carbon.color.gray.50}",
-          "cds-g10": "{carbon.color.gray.50}",
-          "cds-g90": "{carbon.color.gray.50}",
-          "cds-g100": "{carbon.color.gray.50}"
+          "cds-g0": "{carbon-v11.color.gray.50}",
+          "cds-g10": "{carbon-v11.color.gray.50}",
+          "cds-g90": "{carbon-v11.color.gray.50}",
+          "cds-g100": "{carbon-v11.color.gray.50}"
         }
       },
       "neutral-300": {
@@ -55,10 +55,10 @@
         "group": "core",
         "$modes": {
           "default": "#c2c5cb",
-          "cds-g0": "{carbon.color.gray.40}",
-          "cds-g10": "{carbon.color.gray.40}",
-          "cds-g90": "{carbon.color.gray.40}",
-          "cds-g100": "{carbon.color.gray.40}"
+          "cds-g0": "{carbon-v11.color.gray.40}",
+          "cds-g10": "{carbon-v11.color.gray.40}",
+          "cds-g90": "{carbon-v11.color.gray.40}",
+          "cds-g100": "{carbon-v11.color.gray.40}"
         }
       },
       "neutral-200": {
@@ -67,10 +67,10 @@
         "group": "core",
         "$modes": {
           "default": "#dedfe3",
-          "cds-g0": "{carbon.color.gray.30}",
-          "cds-g10": "{carbon.color.gray.30}",
-          "cds-g90": "{carbon.color.gray.30}",
-          "cds-g100": "{carbon.color.gray.30}"
+          "cds-g0": "{carbon-v11.color.gray.30}",
+          "cds-g10": "{carbon-v11.color.gray.30}",
+          "cds-g90": "{carbon-v11.color.gray.30}",
+          "cds-g100": "{carbon-v11.color.gray.30}"
         }
       },
       "neutral-100": {
@@ -79,10 +79,10 @@
         "group": "core",
         "$modes": {
           "default": "#f1f2f3",
-          "cds-g0": "{carbon.color.gray.20}",
-          "cds-g10": "{carbon.color.gray.20}",
-          "cds-g90": "{carbon.color.gray.20}",
-          "cds-g100": "{carbon.color.gray.20}"
+          "cds-g0": "{carbon-v11.color.gray.20}",
+          "cds-g10": "{carbon-v11.color.gray.20}",
+          "cds-g90": "{carbon-v11.color.gray.20}",
+          "cds-g100": "{carbon-v11.color.gray.20}"
         }
       },
       "neutral-50": {
@@ -91,10 +91,10 @@
         "group": "core",
         "$modes": {
           "default": "#fafafa",
-          "cds-g0": "{carbon.color.gray.10}",
-          "cds-g10": "{carbon.color.gray.10}",
-          "cds-g90": "{carbon.color.gray.10}",
-          "cds-g100": "{carbon.color.gray.10}"
+          "cds-g0": "{carbon-v11.color.gray.10}",
+          "cds-g10": "{carbon-v11.color.gray.10}",
+          "cds-g90": "{carbon-v11.color.gray.10}",
+          "cds-g100": "{carbon-v11.color.gray.10}"
         }
       },
       "neutral-0": {
@@ -103,10 +103,10 @@
         "group": "core",
         "$modes": {
           "default": "#fff",
-          "cds-g0": "{carbon.color.white.0}",
-          "cds-g10": "{carbon.color.white.0}",
-          "cds-g90": "{carbon.color.white.0}",
-          "cds-g100": "{carbon.color.white.0}"
+          "cds-g0": "{carbon-v11.color.white.0}",
+          "cds-g10": "{carbon-v11.color.white.0}",
+          "cds-g90": "{carbon-v11.color.white.0}",
+          "cds-g100": "{carbon-v11.color.white.0}"
         }
       },
       "alpha-300": {
@@ -117,19 +117,19 @@
         "$modes": {
           "default": "{core.color.neutral-600}",
           "cds-g0": {
-            "$value": "{carbon.color.gray.50}",
+            "$value": "{carbon-v11.color.gray.50}",
             "alpha": null
           },
           "cds-g10": {
-            "$value": "{carbon.color.gray.50}",
+            "$value": "{carbon-v11.color.gray.50}",
             "alpha": null
           },
           "cds-g90": {
-            "$value": "{carbon.color.gray.50}",
+            "$value": "{carbon-v11.color.gray.50}",
             "alpha": null
           },
           "cds-g100": {
-            "$value": "{carbon.color.gray.60}",
+            "$value": "{carbon-v11.color.gray.60}",
             "alpha": null
           }
         }
@@ -142,19 +142,19 @@
         "$modes": {
           "default": "{core.color.neutral-500}",
           "cds-g0": {
-            "$value": "{carbon.color.gray.30}",
+            "$value": "{carbon-v11.color.gray.30}",
             "alpha": null
           },
           "cds-g10": {
-            "$value": "{carbon.color.gray.20}",
+            "$value": "{carbon-v11.color.gray.20}",
             "alpha": null
           },
           "cds-g90": {
-            "$value": "{carbon.color.gray.60}",
+            "$value": "{carbon-v11.color.gray.60}",
             "alpha": null
           },
           "cds-g100": {
-            "$value": "{carbon.color.gray.70}",
+            "$value": "{carbon-v11.color.gray.70}",
             "alpha": null
           }
         }
@@ -167,19 +167,19 @@
         "$modes": {
           "default": "{core.color.neutral-500}",
           "cds-g0": {
-            "$value": "{carbon.color.gray.20}",
+            "$value": "{carbon-v11.color.gray.20}",
             "alpha": null
           },
           "cds-g10": {
-            "$value": "{carbon.color.gray.30}",
+            "$value": "{carbon-v11.color.gray.30}",
             "alpha": null
           },
           "cds-g90": {
-            "$value": "{carbon.color.gray.70}",
+            "$value": "{carbon-v11.color.gray.70}",
             "alpha": null
           },
           "cds-g100": {
-            "$value": "{carbon.color.gray.80}",
+            "$value": "{carbon-v11.color.gray.80}",
             "alpha": null
           }
         }

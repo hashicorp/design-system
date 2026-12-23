@@ -20,10 +20,10 @@
               "comment": "the toggle has a different base surface color, compared to the other controls",
               "$modes": {
                 "default": "{surface.color.strong}",
-                "cds-g0": "{carbon.themes.white.toggleOff}",
-                "cds-g10": "{carbon.themes.g10.toggleOff}",
-                "cds-g90": "{carbon.themes.g90.toggleOff}",
-                "cds-g100": "{carbon.themes.g100.toggleOff}"
+                "cds-g0": "{carbon-v11.themes.white.toggleOff}",
+                "cds-g10": "{carbon-v11.themes.g10.toggleOff}",
+                "cds-g90": "{carbon-v11.themes.g90.toggleOff}",
+                "cds-g100": "{carbon-v11.themes.g100.toggleOff}"
               }
             },
             "disabled": {
@@ -31,10 +31,10 @@
               "$value": "{surface.color.interactive-disabled}",
               "$modes": {
                 "default": "{surface.color.interactive-disabled}",
-                "cds-g0": "{carbon.themes.buttonTokens.buttonDisabled.white}",
-                "cds-g10": "{carbon.themes.buttonTokens.buttonDisabled.g10}",
-                "cds-g90": "{carbon.themes.buttonTokens.buttonDisabled.g90}",
-                "cds-g100": "{carbon.themes.buttonTokens.buttonDisabled.g100}"
+                "cds-g0": "{carbon-v11.themes.buttonTokens.buttonDisabled.white}",
+                "cds-g10": "{carbon-v11.themes.buttonTokens.buttonDisabled.g10}",
+                "cds-g90": "{carbon-v11.themes.buttonTokens.buttonDisabled.g90}",
+                "cds-g100": "{carbon-v11.themes.buttonTokens.buttonDisabled.g100}"
               }
             }
           },
@@ -44,10 +44,10 @@
               "$value": "{core.color.blue-200}",
               "$modes": {
                 "default": "{core.color.blue-200}",
-                "cds-g0": "{carbon.themes.white.supportSuccess}",
-                "cds-g10": "{carbon.themes.g10.supportSuccess}",
-                "cds-g90": "{carbon.themes.g90.supportSuccess}",
-                "cds-g100": "{carbon.themes.g100.supportSuccess}"
+                "cds-g0": "{carbon-v11.themes.white.supportSuccess}",
+                "cds-g10": "{carbon-v11.themes.g10.supportSuccess}",
+                "cds-g90": "{carbon-v11.themes.g90.supportSuccess}",
+                "cds-g100": "{carbon-v11.themes.g100.supportSuccess}"
               }
             },
             "hover": {
@@ -55,10 +55,10 @@
               "$value": "{core.color.blue-300}",
               "$modes": {
                 "default": "{core.color.blue-300}",
-                "cds-g0": "{carbon.themes.white.supportSuccess}",
-                "cds-g10": "{carbon.themes.g10.supportSuccess}",
-                "cds-g90": "{carbon.themes.g90.supportSuccess}",
-                "cds-g100": "{carbon.themes.g100.supportSuccess}"
+                "cds-g0": "{carbon-v11.themes.white.supportSuccess}",
+                "cds-g10": "{carbon-v11.themes.g10.supportSuccess}",
+                "cds-g90": "{carbon-v11.themes.g90.supportSuccess}",
+                "cds-g100": "{carbon-v11.themes.g100.supportSuccess}"
               }
             }
           }
@@ -136,10 +136,10 @@
               "$value": "{surface.color.interactive}",
               "$modes": {
                 "default": "{surface.color.interactive}",
-                "cds-g0": "{carbon.themes.white.iconOnColor}",
-                "cds-g10": "{carbon.themes.g10.iconOnColor}",
-                "cds-g90": "{carbon.themes.g90.iconOnColor}",
-                "cds-g100": "{carbon.themes.g100.iconOnColor}"
+                "cds-g0": "{carbon-v11.themes.white.iconOnColor}",
+                "cds-g10": "{carbon-v11.themes.g10.iconOnColor}",
+                "cds-g90": "{carbon-v11.themes.g90.iconOnColor}",
+                "cds-g100": "{carbon-v11.themes.g100.iconOnColor}"
               }
             },
             "disabled": {
@@ -147,10 +147,10 @@
               "$value": "{surface.color.interactive-disabled}",
               "$modes": {
                 "default": "{surface.color.interactive-disabled}",
-                "cds-g0": "{carbon.themes.white.iconOnColorDisabled}",
-                "cds-g10": "{carbon.themes.g10.iconOnColorDisabled}",
-                "cds-g90": "{carbon.themes.g90.iconOnColorDisabled}",
-                "cds-g100": "{carbon.themes.g100.iconOnColorDisabled}"
+                "cds-g0": "{carbon-v11.themes.white.iconOnColorDisabled}",
+                "cds-g10": "{carbon-v11.themes.g10.iconOnColorDisabled}",
+                "cds-g90": "{carbon-v11.themes.g90.iconOnColorDisabled}",
+                "cds-g100": "{carbon-v11.themes.g100.iconOnColorDisabled}"
               }
             }
           }

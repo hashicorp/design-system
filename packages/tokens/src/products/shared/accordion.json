@@ -47,10 +47,10 @@
           "$value": "{border.color.primary}",
           "$modes": {
             "default": "{border.color.primary}",
-            "cds-g0": "{carbon.themes.white.borderSubtle00}",
-            "cds-g10": "{carbon.themes.g10.borderSubtle00}",
-            "cds-g90": "{carbon.themes.g90.borderSubtle00}",
-            "cds-g100": "{carbon.themes.g100.borderSubtle00}"
+            "cds-g0": "{carbon-v11.themes.white.borderSubtle00}",
+            "cds-g10": "{carbon-v11.themes.g10.borderSubtle00}",
+            "cds-g90": "{carbon-v11.themes.g90.borderSubtle00}",
+            "cds-g100": "{carbon-v11.themes.g100.borderSubtle00}"
           }
         }
       },
