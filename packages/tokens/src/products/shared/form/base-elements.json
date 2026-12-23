@@ -7,10 +7,10 @@
           "$value": "{foreground.color.faint}",
           "$modes": {
             "default": "{foreground.color.faint}",
-            "cds-g0": "{carbon.themes.white.textHelper}",
-            "cds-g10": "{carbon.themes.g10.textHelper}",
-            "cds-g90": "{carbon.themes.g90.textHelper}",
-            "cds-g100": "{carbon.themes.g100.textHelper}"
+            "cds-g0": "{carbon-v11.themes.white.textHelper}",
+            "cds-g10": "{carbon-v11.themes.g10.textHelper}",
+            "cds-g90": "{carbon-v11.themes.g90.textHelper}",
+            "cds-g100": "{carbon-v11.themes.g100.textHelper}"
           },
           "private": true
         },
@@ -20,10 +20,10 @@
           "group": "components",
           "$modes": {
             "default": "{foreground.color.strong}",
-            "cds-g0": "{carbon.themes.white.textSecondary}",
-            "cds-g10": "{carbon.themes.g10.textSecondary}",
-            "cds-g90": "{carbon.themes.g90.textSecondary}",
-            "cds-g100": "{carbon.themes.g100.textSecondary}"
+            "cds-g0": "{carbon-v11.themes.white.textSecondary}",
+            "cds-g10": "{carbon-v11.themes.g10.textSecondary}",
+            "cds-g90": "{carbon-v11.themes.g90.textSecondary}",
+            "cds-g100": "{carbon-v11.themes.g100.textSecondary}"
           },
           "private": true
         }
@@ -44,10 +44,10 @@
           "unit": "px",
           "$modes": {
             "default": "{typography.body-100.font-size}",
-            "cds-g0": "{carbon.typography.helperText01.font-size}",
-            "cds-g10": "{carbon.typography.helperText01.font-size}",
-            "cds-g90": "{carbon.typography.helperText01.font-size}",
-            "cds-g100": "{carbon.typography.helperText01.font-size}"
+            "cds-g0": "{carbon-v11.typography.helperText01.font-size}",
+            "cds-g10": "{carbon-v11.typography.helperText01.font-size}",
+            "cds-g90": "{carbon-v11.typography.helperText01.font-size}",
+            "cds-g100": "{carbon-v11.typography.helperText01.font-size}"
           }
         },
         "line-height": {
@@ -55,10 +55,10 @@
           "$value": "{typography.body-100.line-height}",
           "$modes": {
             "default": "{typography.body-100.line-height}",
-            "cds-g0": "{carbon.typography.helperText01.line-height}",
-            "cds-g10": "{carbon.typography.helperText01.line-height}",
-            "cds-g90": "{carbon.typography.helperText01.line-height}",
-            "cds-g100": "{carbon.typography.helperText01.line-height}"
+            "cds-g0": "{carbon-v11.typography.helperText01.line-height}",
+            "cds-g10": "{carbon-v11.typography.helperText01.line-height}",
+            "cds-g90": "{carbon-v11.typography.helperText01.line-height}",
+            "cds-g100": "{carbon-v11.typography.helperText01.line-height}"
           },
           "comment": "The character-count line-height is the same as the helper-text as per design"
         }
@@ -104,10 +104,10 @@
           "unit": "px",
           "$modes": {
             "default": "{typography.body-200.font-size}",
-            "cds-g0": "{carbon.typography.label01.font-size}",
-            "cds-g10": "{carbon.typography.label01.font-size}",
-            "cds-g90": "{carbon.typography.label01.font-size}",
-            "cds-g100": "{carbon.typography.label01.font-size}"
+            "cds-g0": "{carbon-v11.typography.label01.font-size}",
+            "cds-g10": "{carbon-v11.typography.label01.font-size}",
+            "cds-g90": "{carbon-v11.typography.label01.font-size}",
+            "cds-g100": "{carbon-v11.typography.label01.font-size}"
           }
         },
         "font-weight": {
@@ -115,10 +115,10 @@
           "$value": "{typography.font-weight.semibold}",
           "$modes": {
             "default": "{typography.font-weight.semibold}",
-            "cds-g0": "{carbon.typography.label01.font-weight}",
-            "cds-g10": "{carbon.typography.label01.font-weight}",
-            "cds-g90": "{carbon.typography.label01.font-weight}",
-            "cds-g100": "{carbon.typography.label01.font-weight}"
+            "cds-g0": "{carbon-v11.typography.label01.font-weight}",
+            "cds-g10": "{carbon-v11.typography.label01.font-weight}",
+            "cds-g90": "{carbon-v11.typography.label01.font-weight}",
+            "cds-g100": "{carbon-v11.typography.label01.font-weight}"
           }
         },
         "line-height": {
@@ -126,10 +126,10 @@
           "$value": "{typography.body-200.line-height}",
           "$modes": {
             "default": "{typography.body-200.line-height}",
-            "cds-g0": "{carbon.typography.label01.line-height}",
-            "cds-g10": "{carbon.typography.label01.line-height}",
-            "cds-g90": "{carbon.typography.label01.line-height}",
-            "cds-g100": "{carbon.typography.label01.line-height}"
+            "cds-g0": "{carbon-v11.typography.label01.line-height}",
+            "cds-g10": "{carbon-v11.typography.label01.line-height}",
+            "cds-g90": "{carbon-v11.typography.label01.line-height}",
+            "cds-g100": "{carbon-v11.typography.label01.line-height}"
           }
         }
       },
@@ -141,10 +141,10 @@
             "unit": "px",
             "$modes": {
               "default": "{typography.body-200.font-size}",
-              "cds-g0": "{carbon.typography.bodyCompact01.font-size}",
-              "cds-g10": "{carbon.typography.bodyCompact01.font-size}",
-              "cds-g90": "{carbon.typography.bodyCompact01.font-size}",
-              "cds-g100": "{carbon.typography.bodyCompact01.font-size}"
+              "cds-g0": "{carbon-v11.typography.bodyCompact01.font-size}",
+              "cds-g10": "{carbon-v11.typography.bodyCompact01.font-size}",
+              "cds-g90": "{carbon-v11.typography.bodyCompact01.font-size}",
+              "cds-g100": "{carbon-v11.typography.bodyCompact01.font-size}"
             }
           },
           "line-height": {
@@ -152,10 +152,10 @@
             "$value": "{typography.body-200.line-height}",
             "$modes": {
               "default": "{typography.body-200.line-height}",
-              "cds-g0": "{carbon.typography.bodyCompact01.line-height}",
-              "cds-g10": "{carbon.typography.bodyCompact01.line-height}",
-              "cds-g90": "{carbon.typography.bodyCompact01.line-height}",
-              "cds-g100": "{carbon.typography.bodyCompact01.line-height}"
+              "cds-g0": "{carbon-v11.typography.bodyCompact01.line-height}",
+              "cds-g10": "{carbon-v11.typography.bodyCompact01.line-height}",
+              "cds-g90": "{carbon-v11.typography.bodyCompact01.line-height}",
+              "cds-g100": "{carbon-v11.typography.bodyCompact01.line-height}"
             }
           }
         }
@@ -183,10 +183,10 @@
           "unit": "px",
           "$modes": {
             "default": "{typography.body-200.font-size}",
-            "cds-g0": "{carbon.typography.label01.font-size}",
-            "cds-g10": "{carbon.typography.label01.font-size}",
-            "cds-g90": "{carbon.typography.label01.font-size}",
-            "cds-g100": "{carbon.typography.label01.font-size}"
+            "cds-g0": "{carbon-v11.typography.label01.font-size}",
+            "cds-g10": "{carbon-v11.typography.label01.font-size}",
+            "cds-g90": "{carbon-v11.typography.label01.font-size}",
+            "cds-g100": "{carbon-v11.typography.label01.font-size}"
           }
         },
         "font-weight": {
@@ -194,10 +194,10 @@
           "$value": "{typography.font-weight.semibold}",
           "$modes": {
             "default": "{typography.font-weight.semibold}",
-            "cds-g0": "{carbon.typography.font-weight.regular}",
-            "cds-g10": "{carbon.typography.font-weight.regular}",
-            "cds-g90": "{carbon.typography.font-weight.regular}",
-            "cds-g100": "{carbon.typography.font-weight.regular}"
+            "cds-g0": "{carbon-v11.typography.font-weight.regular}",
+            "cds-g10": "{carbon-v11.typography.font-weight.regular}",
+            "cds-g90": "{carbon-v11.typography.font-weight.regular}",
+            "cds-g100": "{carbon-v11.typography.font-weight.regular}"
           }
         },
         "line-height": {
@@ -205,10 +205,10 @@
           "$value": "{typography.body-200.line-height}",
           "$modes": {
             "default": "{typography.body-200.line-height}",
-            "cds-g0": "{carbon.typography.label01.line-height}",
-            "cds-g10": "{carbon.typography.label01.line-height}",
-            "cds-g90": "{carbon.typography.label01.line-height}",
-            "cds-g100": "{carbon.typography.label01.line-height}"
+            "cds-g0": "{carbon-v11.typography.label01.line-height}",
+            "cds-g10": "{carbon-v11.typography.label01.line-height}",
+            "cds-g90": "{carbon-v11.typography.label01.line-height}",
+            "cds-g100": "{carbon-v11.typography.label01.line-height}"
           }
         }
       }
@@ -235,10 +235,10 @@
           "unit": "px",
           "$modes": {
             "default": "{typography.body-100.font-size}",
-            "cds-g0": "{carbon.typography.helperText01.font-size}",
-            "cds-g10": "{carbon.typography.helperText01.font-size}",
-            "cds-g90": "{carbon.typography.helperText01.font-size}",
-            "cds-g100": "{carbon.typography.helperText01.font-size}"
+            "cds-g0": "{carbon-v11.typography.helperText01.font-size}",
+            "cds-g10": "{carbon-v11.typography.helperText01.font-size}",
+            "cds-g90": "{carbon-v11.typography.helperText01.font-size}",
+            "cds-g100": "{carbon-v11.typography.helperText01.font-size}"
           }
         },
         "line-height": {
@@ -246,10 +246,10 @@
           "$value": "{typography.body-100.line-height}",
           "$modes": {
             "default": "{typography.body-100.line-height}",
-            "cds-g0": "{carbon.typography.helperText01.line-height}",
-            "cds-g10": "{carbon.typography.helperText01.line-height}",
-            "cds-g90": "{carbon.typography.helperText01.line-height}",
-            "cds-g100": "{carbon.typography.helperText01.line-height}"
+            "cds-g0": "{carbon-v11.typography.helperText01.line-height}",
+            "cds-g10": "{carbon-v11.typography.helperText01.line-height}",
+            "cds-g90": "{carbon-v11.typography.helperText01.line-height}",
+            "cds-g100": "{carbon-v11.typography.helperText01.line-height}"
           }
         }
       }
@@ -262,10 +262,10 @@
           "unit": "px",
           "$modes": {
             "default": "{typography.body-100.font-size}",
-            "cds-g0": "{carbon.typography.label01.font-size}",
-            "cds-g10": "{carbon.typography.label01.font-size}",
-            "cds-g90": "{carbon.typography.label01.font-size}",
-            "cds-g100": "{carbon.typography.label01.font-size}"
+            "cds-g0": "{carbon-v11.typography.label01.font-size}",
+            "cds-g10": "{carbon-v11.typography.label01.font-size}",
+            "cds-g90": "{carbon-v11.typography.label01.font-size}",
+            "cds-g100": "{carbon-v11.typography.label01.font-size}"
           }
         },
         "line-height": {
@@ -273,10 +273,10 @@
           "$value": "{typography.body-100.line-height}",
           "$modes": {
             "default": "{typography.body-100.line-height}",
-            "cds-g0": "{carbon.typography.label01.line-height}",
-            "cds-g10": "{carbon.typography.label01.line-height}",
-            "cds-g90": "{carbon.typography.label01.line-height}",
-            "cds-g100": "{carbon.typography.label01.line-height}"
+            "cds-g0": "{carbon-v11.typography.label01.line-height}",
+            "cds-g10": "{carbon-v11.typography.label01.line-height}",
+            "cds-g90": "{carbon-v11.typography.label01.line-height}",
+            "cds-g100": "{carbon-v11.typography.label01.line-height}"
           }
         }
       },
@@ -319,10 +319,10 @@
           "group": "components",
           "$modes": {
             "default": "{core.color.red-300}",
-            "cds-g0": "{carbon.themes.white.textError}",
-            "cds-g10": "{carbon.themes.g10.textError}",
-            "cds-g90": "{carbon.themes.g90.textError}",
-            "cds-g100": "{carbon.themes.g100.textError}"
+            "cds-g0": "{carbon-v11.themes.white.textError}",
+            "cds-g10": "{carbon-v11.themes.g10.textError}",
+            "cds-g90": "{carbon-v11.themes.g90.textError}",
+            "cds-g100": "{carbon-v11.themes.g100.textError}"
           }
         }
       },
@@ -333,10 +333,10 @@
           "unit": "px",
           "$modes": {
             "default": "{typography.body-100.font-size}",
-            "cds-g0": "{carbon.typography.helperText01.font-size}",
-            "cds-g10": "{carbon.typography.helperText01.font-size}",
-            "cds-g90": "{carbon.typography.helperText01.font-size}",
-            "cds-g100": "{carbon.typography.helperText01.font-size}"
+            "cds-g0": "{carbon-v11.typography.helperText01.font-size}",
+            "cds-g10": "{carbon-v11.typography.helperText01.font-size}",
+            "cds-g90": "{carbon-v11.typography.helperText01.font-size}",
+            "cds-g100": "{carbon-v11.typography.helperText01.font-size}"
           }
         },
         "line-height": {
@@ -344,10 +344,10 @@
           "$value": "{typography.body-100.line-height}",
           "$modes": {
             "default": "{typography.body-100.line-height}",
-            "cds-g0": "{carbon.typography.helperText01.line-height}",
-            "cds-g10": "{carbon.typography.helperText01.line-height}",
-            "cds-g90": "{carbon.typography.helperText01.line-height}",
-            "cds-g100": "{carbon.typography.helperText01.line-height}"
+            "cds-g0": "{carbon-v11.typography.helperText01.line-height}",
+            "cds-g10": "{carbon-v11.typography.helperText01.line-height}",
+            "cds-g90": "{carbon-v11.typography.helperText01.line-height}",
+            "cds-g100": "{carbon-v11.typography.helperText01.line-height}"
           }
         }
       },
@@ -358,10 +358,10 @@
           "group": "components",
           "$modes": {
             "default": "{core.color.red-300}",
-            "cds-g0": "{carbon.themes.white.supportError}",
-            "cds-g10": "{carbon.themes.g10.supportError}",
-            "cds-g90": "{carbon.themes.g90.supportError}",
-            "cds-g100": "{carbon.themes.g100.supportError}"
+            "cds-g0": "{carbon-v11.themes.white.supportError}",
+            "cds-g10": "{carbon-v11.themes.g10.supportError}",
+            "cds-g90": "{carbon-v11.themes.g90.supportError}",
+            "cds-g100": "{carbon-v11.themes.g100.supportError}"
           }
         },
         "size": {

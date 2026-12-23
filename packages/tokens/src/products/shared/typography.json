@@ -126,10 +126,10 @@
         "$value": "{typography.font-stack.sans.display.combined}",
         "$modes": {
           "default": "{typography.font-stack.sans.display.combined}",
-          "cds-g0": "{carbon.typography.font-family.sans}",
-          "cds-g10": "{carbon.typography.font-family.sans}",
-          "cds-g90": "{carbon.typography.font-family.sans}",
-          "cds-g100": "{carbon.typography.font-family.sans}"
+          "cds-g0": "{carbon-v11.typography.font-family.sans}",
+          "cds-g10": "{carbon-v11.typography.font-family.sans}",
+          "cds-g90": "{carbon-v11.typography.font-family.sans}",
+          "cds-g100": "{carbon-v11.typography.font-family.sans}"
         }
       },
       "text": {
@@ -137,10 +137,10 @@
         "$value": "{typography.font-stack.sans.text.combined}",
         "$modes": {
           "default": "{typography.font-stack.sans.text.combined}",
-          "cds-g0": "{carbon.typography.font-family.sans}",
-          "cds-g10": "{carbon.typography.font-family.sans}",
-          "cds-g90": "{carbon.typography.font-family.sans}",
-          "cds-g100": "{carbon.typography.font-family.sans}"
+          "cds-g0": "{carbon-v11.typography.font-family.sans}",
+          "cds-g10": "{carbon-v11.typography.font-family.sans}",
+          "cds-g90": "{carbon-v11.typography.font-family.sans}",
+          "cds-g100": "{carbon-v11.typography.font-family.sans}"
         }
       },
       "code": {
@@ -148,10 +148,10 @@
         "$value": "{typography.font-stack.monospace.code.combined}",
         "$modes": {
           "default": "{typography.font-stack.monospace.code.combined}",
-          "cds-g0": "{carbon.typography.font-family.mono}",
-          "cds-g10": "{carbon.typography.font-family.mono}",
-          "cds-g90": "{carbon.typography.font-family.mono}",
-          "cds-g100": "{carbon.typography.font-family.mono}"
+          "cds-g0": "{carbon-v11.typography.font-family.mono}",
+          "cds-g10": "{carbon-v11.typography.font-family.mono}",
+          "cds-g90": "{carbon-v11.typography.font-family.mono}",
+          "cds-g100": "{carbon-v11.typography.font-family.mono}"
         }
       }
     },
@@ -161,10 +161,10 @@
         "$value": "400",
         "$modes": {
           "default": "400",
-          "cds-g0": "{carbon.typography.font-weight.regular}",
-          "cds-g10": "{carbon.typography.font-weight.regular}",
-          "cds-g90": "{carbon.typography.font-weight.regular}",
-          "cds-g100": "{carbon.typography.font-weight.regular}"
+          "cds-g0": "{carbon-v11.typography.font-weight.regular}",
+          "cds-g10": "{carbon-v11.typography.font-weight.regular}",
+          "cds-g90": "{carbon-v11.typography.font-weight.regular}",
+          "cds-g100": "{carbon-v11.typography.font-weight.regular}"
         }
       },
       "medium": {
@@ -172,10 +172,10 @@
         "$value": "500",
         "$modes": {
           "default": "500",
-          "cds-g0": "{carbon.typography.font-weight.regular}",
-          "cds-g10": "{carbon.typography.font-weight.regular}",
-          "cds-g90": "{carbon.typography.font-weight.regular}",
-          "cds-g100": "{carbon.typography.font-weight.regular}"
+          "cds-g0": "{carbon-v11.typography.font-weight.regular}",
+          "cds-g10": "{carbon-v11.typography.font-weight.regular}",
+          "cds-g90": "{carbon-v11.typography.font-weight.regular}",
+          "cds-g100": "{carbon-v11.typography.font-weight.regular}"
         }
       },
       "semibold": {
@@ -183,10 +183,10 @@
         "$value": "600",
         "$modes": {
           "default": "600",
-          "cds-g0": "{carbon.typography.font-weight.semibold}",
-          "cds-g10": "{carbon.typography.font-weight.semibold}",
-          "cds-g90": "{carbon.typography.font-weight.semibold}",
-          "cds-g100": "{carbon.typography.font-weight.semibold}"
+          "cds-g0": "{carbon-v11.typography.font-weight.semibold}",
+          "cds-g10": "{carbon-v11.typography.font-weight.semibold}",
+          "cds-g90": "{carbon-v11.typography.font-weight.semibold}",
+          "cds-g100": "{carbon-v11.typography.font-weight.semibold}"
         }
       },
       "bold": {
@@ -194,10 +194,10 @@
         "$value": "700",
         "$modes": {
           "default": "700",
-          "cds-g0": "{carbon.typography.font-weight.semibold}",
-          "cds-g10": "{carbon.typography.font-weight.semibold}",
-          "cds-g90": "{carbon.typography.font-weight.semibold}",
-          "cds-g100": "{carbon.typography.font-weight.semibold}"
+          "cds-g0": "{carbon-v11.typography.font-weight.semibold}",
+          "cds-g10": "{carbon-v11.typography.font-weight.semibold}",
+          "cds-g90": "{carbon-v11.typography.font-weight.semibold}",
+          "cds-g100": "{carbon-v11.typography.font-weight.semibold}"
         }
       }
     },
@@ -213,10 +213,10 @@
         "comment": "30px/1.875rem",
         "$modes": {
           "default": "30",
-          "cds-g0": "{carbon.typography.heading05.font-size}",
-          "cds-g10": "{carbon.typography.heading05.font-size}",
-          "cds-g90": "{carbon.typography.heading05.font-size}",
-          "cds-g100": "{carbon.typography.heading05.font-size}"
+          "cds-g0": "{carbon-v11.typography.heading05.font-size}",
+          "cds-g10": "{carbon-v11.typography.heading05.font-size}",
+          "cds-g90": "{carbon-v11.typography.heading05.font-size}",
+          "cds-g100": "{carbon-v11.typography.heading05.font-size}"
         }
       },
       "line-height": {
@@ -225,10 +225,10 @@
         "comment": "38px",
         "$modes": {
           "default": 1.2666,
-          "cds-g0": "{carbon.typography.heading05.line-height}",
-          "cds-g10": "{carbon.typography.heading05.line-height}",
-          "cds-g90": "{carbon.typography.heading05.line-height}",
-          "cds-g100": "{carbon.typography.heading05.line-height}"
+          "cds-g0": "{carbon-v11.typography.heading05.line-height}",
+          "cds-g10": "{carbon-v11.typography.heading05.line-height}",
+          "cds-g90": "{carbon-v11.typography.heading05.line-height}",
+          "cds-g100": "{carbon-v11.typography.heading05.line-height}"
         }
       },
       "letter-spacing": {
@@ -237,10 +237,10 @@
         "unit": "px",
         "$modes": {
           "default": -0.5,
-          "cds-g0": "{carbon.typography.heading05.letter-spacing}",
-          "cds-g10": "{carbon.typography.heading05.letter-spacing}",
-          "cds-g90": "{carbon.typography.heading05.letter-spacing}",
-          "cds-g100": "{carbon.typography.heading05.letter-spacing}"
+          "cds-g0": "{carbon-v11.typography.heading05.letter-spacing}",
+          "cds-g10": "{carbon-v11.typography.heading05.letter-spacing}",
+          "cds-g90": "{carbon-v11.typography.heading05.letter-spacing}",
+          "cds-g100": "{carbon-v11.typography.heading05.letter-spacing}"
         }
       }
     },
@@ -256,10 +256,10 @@
         "comment": "24px/1.5rem",
         "$modes": {
           "default": "24",
-          "cds-g0": "{carbon.typography.heading04.font-size}",
-          "cds-g10": "{carbon.typography.heading04.font-size}",
-          "cds-g90": "{carbon.typography.heading04.font-size}",
-          "cds-g100": "{carbon.typography.heading04.font-size}"
+          "cds-g0": "{carbon-v11.typography.heading04.font-size}",
+          "cds-g10": "{carbon-v11.typography.heading04.font-size}",
+          "cds-g90": "{carbon-v11.typography.heading04.font-size}",
+          "cds-g100": "{carbon-v11.typography.heading04.font-size}"
         }
       },
       "line-height": {
@@ -268,10 +268,10 @@
         "comment": "32px",
         "$modes": {
           "default": 1.3333,
-          "cds-g0": "{carbon.typography.heading04.line-height}",
-          "cds-g10": "{carbon.typography.heading04.line-height}",
-          "cds-g90": "{carbon.typography.heading04.line-height}",
-          "cds-g100": "{carbon.typography.heading04.line-height}"
+          "cds-g0": "{carbon-v11.typography.heading04.line-height}",
+          "cds-g10": "{carbon-v11.typography.heading04.line-height}",
+          "cds-g90": "{carbon-v11.typography.heading04.line-height}",
+          "cds-g100": "{carbon-v11.typography.heading04.line-height}"
         }
       },
       "letter-spacing": {
@@ -280,10 +280,10 @@
         "unit": "px",
         "$modes": {
           "default": 0,
-          "cds-g0": "{carbon.typography.heading04.letter-spacing}",
-          "cds-g10": "{carbon.typography.heading04.letter-spacing}",
-          "cds-g90": "{carbon.typography.heading04.letter-spacing}",
-          "cds-g100": "{carbon.typography.heading04.letter-spacing}"
+          "cds-g0": "{carbon-v11.typography.heading04.letter-spacing}",
+          "cds-g10": "{carbon-v11.typography.heading04.letter-spacing}",
+          "cds-g90": "{carbon-v11.typography.heading04.letter-spacing}",
+          "cds-g100": "{carbon-v11.typography.heading04.letter-spacing}"
         }
       }
     },
@@ -299,10 +299,10 @@
         "comment": "18px/1.125rem",
         "$modes": {
           "default": "18",
-          "cds-g0": "{carbon.typography.heading03.font-size}",
-          "cds-g10": "{carbon.typography.heading03.font-size}",
-          "cds-g90": "{carbon.typography.heading03.font-size}",
-          "cds-g100": "{carbon.typography.heading03.font-size}"
+          "cds-g0": "{carbon-v11.typography.heading03.font-size}",
+          "cds-g10": "{carbon-v11.typography.heading03.font-size}",
+          "cds-g90": "{carbon-v11.typography.heading03.font-size}",
+          "cds-g100": "{carbon-v11.typography.heading03.font-size}"
         }
       },
       "line-height": {
@@ -311,10 +311,10 @@
         "comment": "24px",
         "$modes": {
           "default": 1.3333,
-          "cds-g0": "{carbon.typography.heading03.line-height}",
-          "cds-g10": "{carbon.typography.heading03.line-height}",
-          "cds-g90": "{carbon.typography.heading03.line-height}",
-          "cds-g100": "{carbon.typography.heading03.line-height}"
+          "cds-g0": "{carbon-v11.typography.heading03.line-height}",
+          "cds-g10": "{carbon-v11.typography.heading03.line-height}",
+          "cds-g90": "{carbon-v11.typography.heading03.line-height}",
+          "cds-g100": "{carbon-v11.typography.heading03.line-height}"
         }
       },
       "letter-spacing": {
@@ -323,10 +323,10 @@
         "unit": "px",
         "$modes": {
           "default": -0.5,
-          "cds-g0": "{carbon.typography.heading03.letter-spacing}",
-          "cds-g10": "{carbon.typography.heading03.letter-spacing}",
-          "cds-g90": "{carbon.typography.heading03.letter-spacing}",
-          "cds-g100": "{carbon.typography.heading03.letter-spacing}"
+          "cds-g0": "{carbon-v11.typography.heading03.letter-spacing}",
+          "cds-g10": "{carbon-v11.typography.heading03.letter-spacing}",
+          "cds-g90": "{carbon-v11.typography.heading03.letter-spacing}",
+          "cds-g100": "{carbon-v11.typography.heading03.letter-spacing}"
         }
       }
     },
@@ -342,10 +342,10 @@
         "comment": "16px/1rem",
         "$modes": {
           "default": "16",
-          "cds-g0": "{carbon.typography.heading02.font-size}",
-          "cds-g10": "{carbon.typography.heading02.font-size}",
-          "cds-g90": "{carbon.typography.heading02.font-size}",
-          "cds-g100": "{carbon.typography.heading02.font-size}"
+          "cds-g0": "{carbon-v11.typography.heading02.font-size}",
+          "cds-g10": "{carbon-v11.typography.heading02.font-size}",
+          "cds-g90": "{carbon-v11.typography.heading02.font-size}",
+          "cds-g100": "{carbon-v11.typography.heading02.font-size}"
         }
       },
       "line-height": {
@@ -354,10 +354,10 @@
         "comment": "24px",
         "$modes": {
           "default": 1.5,
-          "cds-g0": "{carbon.typography.heading02.line-height}",
-          "cds-g10": "{carbon.typography.heading02.line-height}",
-          "cds-g90": "{carbon.typography.heading02.line-height}",
-          "cds-g100": "{carbon.typography.heading02.line-height}"
+          "cds-g0": "{carbon-v11.typography.heading02.line-height}",
+          "cds-g10": "{carbon-v11.typography.heading02.line-height}",
+          "cds-g90": "{carbon-v11.typography.heading02.line-height}",
+          "cds-g100": "{carbon-v11.typography.heading02.line-height}"
         }
       },
       "letter-spacing": {
@@ -366,10 +366,10 @@
         "unit": "px",
         "$modes": {
           "default": -0.5,
-          "cds-g0": "{carbon.typography.heading02.letter-spacing}",
-          "cds-g10": "{carbon.typography.heading02.letter-spacing}",
-          "cds-g90": "{carbon.typography.heading02.letter-spacing}",
-          "cds-g100": "{carbon.typography.heading02.letter-spacing}"
+          "cds-g0": "{carbon-v11.typography.heading02.letter-spacing}",
+          "cds-g10": "{carbon-v11.typography.heading02.letter-spacing}",
+          "cds-g90": "{carbon-v11.typography.heading02.letter-spacing}",
+          "cds-g100": "{carbon-v11.typography.heading02.letter-spacing}"
         }
       }
     },
@@ -385,10 +385,10 @@
         "comment": "13px/0.8125rem",
         "$modes": {
           "default": "13",
-          "cds-g0": "{carbon.typography.heading01.font-size}",
-          "cds-g10": "{carbon.typography.heading01.font-size}",
-          "cds-g90": "{carbon.typography.heading01.font-size}",
-          "cds-g100": "{carbon.typography.heading01.font-size}"
+          "cds-g0": "{carbon-v11.typography.heading01.font-size}",
+          "cds-g10": "{carbon-v11.typography.heading01.font-size}",
+          "cds-g90": "{carbon-v11.typography.heading01.font-size}",
+          "cds-g100": "{carbon-v11.typography.heading01.font-size}"
         }
       },
       "line-height": {
@@ -397,10 +397,10 @@
         "comment": "18px",
         "$modes": {
           "default": 1.3846,
-          "cds-g0": "{carbon.typography.heading01.line-height}",
-          "cds-g10": "{carbon.typography.heading01.line-height}",
-          "cds-g90": "{carbon.typography.heading01.line-height}",
-          "cds-g100": "{carbon.typography.heading01.line-height}"
+          "cds-g0": "{carbon-v11.typography.heading01.line-height}",
+          "cds-g10": "{carbon-v11.typography.heading01.line-height}",
+          "cds-g90": "{carbon-v11.typography.heading01.line-height}",
+          "cds-g100": "{carbon-v11.typography.heading01.line-height}"
         }
       },
       "letter-spacing": {
@@ -409,10 +409,10 @@
         "unit": "px",
         "$modes": {
           "default": 0,
-          "cds-g0": "{carbon.typography.heading01.letter-spacing}",
-          "cds-g10": "{carbon.typography.heading01.letter-spacing}",
-          "cds-g90": "{carbon.typography.heading01.letter-spacing}",
-          "cds-g100": "{carbon.typography.heading01.letter-spacing}"
+          "cds-g0": "{carbon-v11.typography.heading01.letter-spacing}",
+          "cds-g10": "{carbon-v11.typography.heading01.letter-spacing}",
+          "cds-g90": "{carbon-v11.typography.heading01.letter-spacing}",
+          "cds-g100": "{carbon-v11.typography.heading01.letter-spacing}"
         }
       }
     },
@@ -428,10 +428,10 @@
         "comment": "16px/1rem",
         "$modes": {
           "default": "16",
-          "cds-g0": "{carbon.typography.body02.font-size}",
-          "cds-g10": "{carbon.typography.body02.font-size}",
-          "cds-g90": "{carbon.typography.body02.font-size}",
-          "cds-g100": "{carbon.typography.body02.font-size}"
+          "cds-g0": "{carbon-v11.typography.body02.font-size}",
+          "cds-g10": "{carbon-v11.typography.body02.font-size}",
+          "cds-g90": "{carbon-v11.typography.body02.font-size}",
+          "cds-g100": "{carbon-v11.typography.body02.font-size}"
         }
       },
       "line-height": {
@@ -440,10 +440,10 @@
         "comment": "24px",
         "$modes": {
           "default": 1.5,
-          "cds-g0": "{carbon.typography.body02.line-height}",
-          "cds-g10": "{carbon.typography.body02.line-height}",
-          "cds-g90": "{carbon.typography.body02.line-height}",
-          "cds-g100": "{carbon.typography.body02.line-height}"
+          "cds-g0": "{carbon-v11.typography.body02.line-height}",
+          "cds-g10": "{carbon-v11.typography.body02.line-height}",
+          "cds-g90": "{carbon-v11.typography.body02.line-height}",
+          "cds-g100": "{carbon-v11.typography.body02.line-height}"
         }
       }
     },
@@ -459,10 +459,10 @@
         "comment": "14px/0.875rem",
         "$modes": {
           "default": "14",
-          "cds-g0": "{carbon.typography.body01.font-size}",
-          "cds-g10": "{carbon.typography.body01.font-size}",
-          "cds-g90": "{carbon.typography.body01.font-size}",
-          "cds-g100": "{carbon.typography.body01.font-size}"
+          "cds-g0": "{carbon-v11.typography.body01.font-size}",
+          "cds-g10": "{carbon-v11.typography.body01.font-size}",
+          "cds-g90": "{carbon-v11.typography.body01.font-size}",
+          "cds-g100": "{carbon-v11.typography.body01.font-size}"
         }
       },
       "line-height": {
@@ -471,10 +471,10 @@
         "comment": "20px",
         "$modes": {
           "default": 1.4286,
-          "cds-g0": "{carbon.typography.body01.line-height}",
-          "cds-g10": "{carbon.typography.body01.line-height}",
-          "cds-g90": "{carbon.typography.body01.line-height}",
-          "cds-g100": "{carbon.typography.body01.line-height}"
+          "cds-g0": "{carbon-v11.typography.body01.line-height}",
+          "cds-g10": "{carbon-v11.typography.body01.line-height}",
+          "cds-g90": "{carbon-v11.typography.body01.line-height}",
+          "cds-g100": "{carbon-v11.typography.body01.line-height}"
         }
       }
     },
@@ -495,10 +495,10 @@
         "comment": "18px",
         "$modes": {
           "default": 1.3846,
-          "cds-g0": "{carbon.typography.bodyCompact01.line-height}",
-          "cds-g10": "{carbon.typography.bodyCompact01.line-height}",
-          "cds-g90": "{carbon.typography.bodyCompact01.line-height}",
-          "cds-g100": "{carbon.typography.bodyCompact01.line-height}"
+          "cds-g0": "{carbon-v11.typography.bodyCompact01.line-height}",
+          "cds-g10": "{carbon-v11.typography.bodyCompact01.line-height}",
+          "cds-g90": "{carbon-v11.typography.bodyCompact01.line-height}",
+          "cds-g100": "{carbon-v11.typography.bodyCompact01.line-height}"
         }
       }
     },
@@ -514,10 +514,10 @@
         "comment": "16px/1rem",
         "$modes": {
           "default": "16",
-          "cds-g0": "{carbon.typography.code02.font-size}",
-          "cds-g10": "{carbon.typography.code02.font-size}",
-          "cds-g90": "{carbon.typography.code02.font-size}",
-          "cds-g100": "{carbon.typography.code02.font-size}"
+          "cds-g0": "{carbon-v11.typography.code02.font-size}",
+          "cds-g10": "{carbon-v11.typography.code02.font-size}",
+          "cds-g90": "{carbon-v11.typography.code02.font-size}",
+          "cds-g100": "{carbon-v11.typography.code02.font-size}"
         }
       },
       "line-height": {
@@ -526,10 +526,10 @@
         "comment": "20px",
         "$modes": {
           "default": 1.25,
-          "cds-g0": "{carbon.typography.code02.line-height}",
-          "cds-g10": "{carbon.typography.code02.line-height}",
-          "cds-g90": "{carbon.typography.code02.line-height}",
-          "cds-g100": "{carbon.typography.code02.line-height}"
+          "cds-g0": "{carbon-v11.typography.code02.line-height}",
+          "cds-g10": "{carbon-v11.typography.code02.line-height}",
+          "cds-g90": "{carbon-v11.typography.code02.line-height}",
+          "cds-g100": "{carbon-v11.typography.code02.line-height}"
         }
       }
     },
@@ -545,10 +545,10 @@
         "comment": "14px/0.875rem",
         "$modes": {
           "default": "14",
-          "cds-g0": "{carbon.typography.code02.font-size}",
-          "cds-g10": "{carbon.typography.code02.font-size}",
-          "cds-g90": "{carbon.typography.code02.font-size}",
-          "cds-g100": "{carbon.typography.code02.font-size}"
+          "cds-g0": "{carbon-v11.typography.code02.font-size}",
+          "cds-g10": "{carbon-v11.typography.code02.font-size}",
+          "cds-g90": "{carbon-v11.typography.code02.font-size}",
+          "cds-g100": "{carbon-v11.typography.code02.font-size}"
         }
       },
       "line-height": {
@@ -557,10 +557,10 @@
         "comment": "18px",
         "$modes": {
           "default": 1.125,
-          "cds-g0": "{carbon.typography.code02.line-height}",
-          "cds-g10": "{carbon.typography.code02.line-height}",
-          "cds-g90": "{carbon.typography.code02.line-height}",
-          "cds-g100": "{carbon.typography.code02.line-height}"
+          "cds-g0": "{carbon-v11.typography.code02.line-height}",
+          "cds-g10": "{carbon-v11.typography.code02.line-height}",
+          "cds-g90": "{carbon-v11.typography.code02.line-height}",
+          "cds-g100": "{carbon-v11.typography.code02.line-height}"
         }
       }
     },
@@ -576,10 +576,10 @@
         "comment": "13px/0.8125rem",
         "$modes": {
           "default": "13",
-          "cds-g0": "{carbon.typography.code02.font-size}",
-          "cds-g10": "{carbon.typography.code02.font-size}",
-          "cds-g90": "{carbon.typography.code02.font-size}",
-          "cds-g100": "{carbon.typography.code02.font-size}"
+          "cds-g0": "{carbon-v11.typography.code02.font-size}",
+          "cds-g10": "{carbon-v11.typography.code02.font-size}",
+          "cds-g90": "{carbon-v11.typography.code02.font-size}",
+          "cds-g100": "{carbon-v11.typography.code02.font-size}"
         }
       },
       "line-height": {
@@ -588,10 +588,10 @@
         "comment": "16px",
         "$modes": {
           "default": 1.23,
-          "cds-g0": "{carbon.typography.code01.line-height}",
-          "cds-g10": "{carbon.typography.code01.line-height}",
-          "cds-g90": "{carbon.typography.code01.line-height}",
-          "cds-g100": "{carbon.typography.code01.line-height}"
+          "cds-g0": "{carbon-v11.typography.code01.line-height}",
+          "cds-g10": "{carbon-v11.typography.code01.line-height}",
+          "cds-g90": "{carbon-v11.typography.code01.line-height}",
+          "cds-g100": "{carbon-v11.typography.code01.line-height}"
         }
       }
     }

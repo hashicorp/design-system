@@ -198,10 +198,10 @@
             "$value": "{foreground.color.primary}",
             "$modes": {
               "default": "{foreground.color.primary}",
-              "cds-g0": "{carbon.themes.tagTokens.tagColorGray.white}",
-              "cds-g10": "{carbon.themes.tagTokens.tagColorGray.g10}",
-              "cds-g90": "{carbon.themes.tagTokens.tagColorGray.g90}",
-              "cds-g100": "{carbon.themes.tagTokens.tagColorGray.g100}"
+              "cds-g0": "{carbon-v11.themes.tagTokens.tagColorGray.white}",
+              "cds-g10": "{carbon-v11.themes.tagTokens.tagColorGray.g10}",
+              "cds-g90": "{carbon-v11.themes.tagTokens.tagColorGray.g90}",
+              "cds-g100": "{carbon-v11.themes.tagTokens.tagColorGray.g100}"
             }
           },
           "inverted": {
@@ -209,10 +209,10 @@
             "$value": "{foreground.color.high-contrast}",
             "$modes": {
               "default": "{foreground.color.high-contrast}",
-              "cds-g0": "{carbon.color.gray.20}",
-              "cds-g10": "{carbon.color.gray.20}",
-              "cds-g90": "{carbon.color.gray.100}",
-              "cds-g100": "{carbon.color.gray.100}"
+              "cds-g0": "{carbon-v11.color.gray.20}",
+              "cds-g10": "{carbon-v11.color.gray.20}",
+              "cds-g90": "{carbon-v11.color.gray.100}",
+              "cds-g100": "{carbon-v11.color.gray.100}"
             }
           },
           "outlined": {
@@ -220,10 +220,10 @@
             "$value": "{foreground.color.primary}",
             "$modes": {
               "default": "{foreground.color.primary}",
-              "cds-g0": "{carbon.themes.tagTokens.tagColorGray.white}",
-              "cds-g10": "{carbon.themes.tagTokens.tagColorGray.g10}",
-              "cds-g90": "{carbon.themes.tagTokens.tagColorGray.g90}",
-              "cds-g100": "{carbon.themes.tagTokens.tagColorGray.g100}"
+              "cds-g0": "{carbon-v11.themes.tagTokens.tagColorGray.white}",
+              "cds-g10": "{carbon-v11.themes.tagTokens.tagColorGray.g10}",
+              "cds-g90": "{carbon-v11.themes.tagTokens.tagColorGray.g90}",
+              "cds-g100": "{carbon-v11.themes.tagTokens.tagColorGray.g100}"
             }
           }
         },
@@ -237,10 +237,10 @@
             "$value": "{foreground.color.primary}",
             "$modes": {
               "default": "{foreground.color.primary}",
-              "cds-g0": "{carbon.themes.tagTokens.tagColorGray.white}",
-              "cds-g10": "{carbon.themes.tagTokens.tagColorGray.g10}",
-              "cds-g90": "{carbon.themes.tagTokens.tagColorGray.g90}",
-              "cds-g100": "{carbon.themes.tagTokens.tagColorGray.g100}"
+              "cds-g0": "{carbon-v11.themes.tagTokens.tagColorGray.white}",
+              "cds-g10": "{carbon-v11.themes.tagTokens.tagColorGray.g10}",
+              "cds-g90": "{carbon-v11.themes.tagTokens.tagColorGray.g90}",
+              "cds-g100": "{carbon-v11.themes.tagTokens.tagColorGray.g100}"
             }
           },
           "outlined": {
@@ -258,10 +258,10 @@
             "comment": "we don't use `highlight-on-surface` for accessibility (better contrast)",
             "$modes": {
               "default": "{core.color.purple-400}",
-              "cds-g0": "{carbon.themes.tagTokens.tagColorPurple.white}",
-              "cds-g10": "{carbon.themes.tagTokens.tagColorPurple.g10}",
-              "cds-g90": "{carbon.themes.tagTokens.tagColorPurple.g90}",
-              "cds-g100": "{carbon.themes.tagTokens.tagColorPurple.g100}"
+              "cds-g0": "{carbon-v11.themes.tagTokens.tagColorPurple.white}",
+              "cds-g10": "{carbon-v11.themes.tagTokens.tagColorPurple.g10}",
+              "cds-g90": "{carbon-v11.themes.tagTokens.tagColorPurple.g90}",
+              "cds-g100": "{carbon-v11.themes.tagTokens.tagColorPurple.g100}"
             }
           },
           "inverted": {
@@ -273,10 +273,10 @@
             "$value": "{foreground.color.highlight}",
             "$modes": {
               "default": "{foreground.color.highlight}",
-              "cds-g0": "{carbon.themes.tagTokens.tagColorPurple.white}",
-              "cds-g10": "{carbon.themes.tagTokens.tagColorPurple.g10}",
-              "cds-g90": "{carbon.themes.tagTokens.tagColorPurple.g90}",
-              "cds-g100": "{carbon.themes.tagTokens.tagColorPurple.g100}"
+              "cds-g0": "{carbon-v11.themes.tagTokens.tagColorPurple.white}",
+              "cds-g10": "{carbon-v11.themes.tagTokens.tagColorPurple.g10}",
+              "cds-g90": "{carbon-v11.themes.tagTokens.tagColorPurple.g90}",
+              "cds-g100": "{carbon-v11.themes.tagTokens.tagColorPurple.g100}"
             }
           }
         },
@@ -287,10 +287,10 @@
             "comment": "we don't use `success-on-surface` for accessibility (better contrast)",
             "$modes": {
               "default": "{core.color.green-400}",
-              "cds-g0": "{carbon.themes.tagTokens.tagColorGreen.white}",
-              "cds-g10": "{carbon.themes.tagTokens.tagColorGreen.g10}",
-              "cds-g90": "{carbon.themes.tagTokens.tagColorGreen.g90}",
-              "cds-g100": "{carbon.themes.tagTokens.tagColorGreen.g100}"
+              "cds-g0": "{carbon-v11.themes.tagTokens.tagColorGreen.white}",
+              "cds-g10": "{carbon-v11.themes.tagTokens.tagColorGreen.g10}",
+              "cds-g90": "{carbon-v11.themes.tagTokens.tagColorGreen.g90}",
+              "cds-g100": "{carbon-v11.themes.tagTokens.tagColorGreen.g100}"
             }
           },
           "inverted": {
@@ -302,10 +302,10 @@
             "$value": "{foreground.color.success}",
             "$modes": {
               "default": "{foreground.color.success}",
-              "cds-g0": "{carbon.themes.tagTokens.tagColorGreen.white}",
-              "cds-g10": "{carbon.themes.tagTokens.tagColorGreen.g10}",
-              "cds-g90": "{carbon.themes.tagTokens.tagColorGreen.g90}",
-              "cds-g100": "{carbon.themes.tagTokens.tagColorGreen.g100}"
+              "cds-g0": "{carbon-v11.themes.tagTokens.tagColorGreen.white}",
+              "cds-g10": "{carbon-v11.themes.tagTokens.tagColorGreen.g10}",
+              "cds-g90": "{carbon-v11.themes.tagTokens.tagColorGreen.g90}",
+              "cds-g100": "{carbon-v11.themes.tagTokens.tagColorGreen.g100}"
             }
           }
         },
@@ -315,10 +315,10 @@
             "$value": "{core.color.amber-400}",
             "$modes": {
               "default": "{core.color.amber-400}",
-              "cds-g0": "{carbon.color.orange.70}",
-              "cds-g10": "{carbon.color.orange.70}",
-              "cds-g90": "{carbon.color.orange.20}",
-              "cds-g100": "{carbon.color.orange.20}"
+              "cds-g0": "{carbon-v11.color.orange.70}",
+              "cds-g10": "{carbon-v11.color.orange.70}",
+              "cds-g90": "{carbon-v11.color.orange.20}",
+              "cds-g100": "{carbon-v11.color.orange.20}"
             },
             "comments": {
               "hds": "we don't use `warning-on-surface` for accessibility (better contrast)",
@@ -334,10 +334,10 @@
             "$value": "{foreground.color.warning}",
             "$modes": {
               "default": "{foreground.color.warning}",
-              "cds-g0": "{carbon.color.orange.70}",
-              "cds-g10": "{carbon.color.orange.70}",
-              "cds-g90": "{carbon.color.orange.20}",
-              "cds-g100": "{carbon.color.orange.20}"
+              "cds-g0": "{carbon-v11.color.orange.70}",
+              "cds-g10": "{carbon-v11.color.orange.70}",
+              "cds-g90": "{carbon-v11.color.orange.20}",
+              "cds-g100": "{carbon-v11.color.orange.20}"
             },
             "comments": {
               "cds": "in code there are no tokens for the `Tag/Orange` variant, so we need to use the corresponding values in Figma (aliases) instead"
@@ -351,10 +351,10 @@
             "comment": "we don't use `critical-on-surface` for accessibility (better contrast)",
             "$modes": {
               "default": "{core.color.red-400}",
-              "cds-g0": "{carbon.themes.tagTokens.tagColorRed.white}",
-              "cds-g10": "{carbon.themes.tagTokens.tagColorRed.g10}",
-              "cds-g90": "{carbon.themes.tagTokens.tagColorRed.g90}",
-              "cds-g100": "{carbon.themes.tagTokens.tagColorRed.g100}"
+              "cds-g0": "{carbon-v11.themes.tagTokens.tagColorRed.white}",
+              "cds-g10": "{carbon-v11.themes.tagTokens.tagColorRed.g10}",
+              "cds-g90": "{carbon-v11.themes.tagTokens.tagColorRed.g90}",
+              "cds-g100": "{carbon-v11.themes.tagTokens.tagColorRed.g100}"
             }
           },
           "inverted": {
@@ -366,10 +366,10 @@
             "$value": "{foreground.color.critical}",
             "$modes": {
               "default": "{foreground.color.critical}",
-              "cds-g0": "{carbon.themes.tagTokens.tagColorRed.white}",
-              "cds-g10": "{carbon.themes.tagTokens.tagColorRed.g10}",
-              "cds-g90": "{carbon.themes.tagTokens.tagColorRed.g90}",
-              "cds-g100": "{carbon.themes.tagTokens.tagColorRed.g100}"
+              "cds-g0": "{carbon-v11.themes.tagTokens.tagColorRed.white}",
+              "cds-g10": "{carbon-v11.themes.tagTokens.tagColorRed.g10}",
+              "cds-g90": "{carbon-v11.themes.tagTokens.tagColorRed.g90}",
+              "cds-g100": "{carbon-v11.themes.tagTokens.tagColorRed.g100}"
             }
           }
         }
@@ -383,10 +383,10 @@
             "$value": "{core.color.neutral-200}",
             "$modes": {
               "default": "{core.color.neutral-200}",
-              "cds-g0": "{carbon.themes.tagTokens.tagBackgroundGray.white}",
-              "cds-g10": "{carbon.themes.tagTokens.tagBackgroundGray.g10}",
-              "cds-g90": "{carbon.themes.tagTokens.tagBackgroundGray.g90}",
-              "cds-g100": "{carbon.themes.tagTokens.tagBackgroundGray.g100}"
+              "cds-g0": "{carbon-v11.themes.tagTokens.tagBackgroundGray.white}",
+              "cds-g10": "{carbon-v11.themes.tagTokens.tagBackgroundGray.g10}",
+              "cds-g90": "{carbon-v11.themes.tagTokens.tagBackgroundGray.g90}",
+              "cds-g100": "{carbon-v11.themes.tagTokens.tagBackgroundGray.g100}"
             }
           },
           "inverted": {
@@ -394,10 +394,10 @@
             "$value": "{core.color.neutral-500}",
             "$modes": {
               "default": "{core.color.neutral-500}",
-              "cds-g0": "{carbon.themes.white.backgroundInverse}",
-              "cds-g10": "{carbon.themes.g10.backgroundInverse}",
-              "cds-g90": "{carbon.themes.g90.backgroundInverse}",
-              "cds-g100": "{carbon.themes.g100.backgroundInverse}"
+              "cds-g0": "{carbon-v11.themes.white.backgroundInverse}",
+              "cds-g10": "{carbon-v11.themes.g10.backgroundInverse}",
+              "cds-g90": "{carbon-v11.themes.g90.backgroundInverse}",
+              "cds-g100": "{carbon-v11.themes.g100.backgroundInverse}"
             },
             "comment": "In Figma the `cds` value uses a token `Tag/HighContrast/TagBackground` that doesn't exist in code, so we need to use the corresponding values in Figma (aliases) instead"
           },
@@ -412,10 +412,10 @@
             "$value": "{core.color.neutral-500}",
             "$modes": {
               "default": "{core.color.neutral-500}",
-              "cds-g0": "{carbon.themes.white.backgroundInverse}",
-              "cds-g10": "{carbon.themes.g10.backgroundInverse}",
-              "cds-g90": "{carbon.themes.g90.backgroundInverse}",
-              "cds-g100": "{carbon.themes.g100.backgroundInverse}"
+              "cds-g0": "{carbon-v11.themes.white.backgroundInverse}",
+              "cds-g10": "{carbon-v11.themes.g10.backgroundInverse}",
+              "cds-g90": "{carbon-v11.themes.g90.backgroundInverse}",
+              "cds-g100": "{carbon-v11.themes.g100.backgroundInverse}"
             },
             "comment": "In Figma the `cds` value uses a token `Tag/HighContrast/TagBackground` that doesn't exist in code, so we use the same token use in the Carbon Web Component"
           },
@@ -424,10 +424,10 @@
             "$value": "{surface.color.faint}",
             "$modes": {
               "default": "{surface.color.faint}",
-              "cds-g0": "{carbon.themes.tagTokens.tagBackgroundGray.white}",
-              "cds-g10": "{carbon.themes.tagTokens.tagBackgroundGray.g10}",
-              "cds-g90": "{carbon.themes.tagTokens.tagBackgroundGray.g90}",
-              "cds-g100": "{carbon.themes.tagTokens.tagBackgroundGray.g100}"
+              "cds-g0": "{carbon-v11.themes.tagTokens.tagBackgroundGray.white}",
+              "cds-g10": "{carbon-v11.themes.tagTokens.tagBackgroundGray.g10}",
+              "cds-g90": "{carbon-v11.themes.tagTokens.tagBackgroundGray.g90}",
+              "cds-g100": "{carbon-v11.themes.tagTokens.tagBackgroundGray.g100}"
             }
           },
           "outlined": {
@@ -442,10 +442,10 @@
             "comment": "we don't use `surface-highlight` for accessibility (better contrast)",
             "$modes": {
               "default": "{core.color.purple-100}",
-              "cds-g0": "{carbon.themes.tagTokens.tagBackgroundPurple.white}",
-              "cds-g10": "{carbon.themes.tagTokens.tagBackgroundPurple.g10}",
-              "cds-g90": "{carbon.themes.tagTokens.tagBackgroundPurple.g90}",
-              "cds-g100": "{carbon.themes.tagTokens.tagBackgroundPurple.g100}"
+              "cds-g0": "{carbon-v11.themes.tagTokens.tagBackgroundPurple.white}",
+              "cds-g10": "{carbon-v11.themes.tagTokens.tagBackgroundPurple.g10}",
+              "cds-g90": "{carbon-v11.themes.tagTokens.tagBackgroundPurple.g90}",
+              "cds-g100": "{carbon-v11.themes.tagTokens.tagBackgroundPurple.g100}"
             }
           },
           "inverted": {
@@ -453,10 +453,10 @@
             "$value": "{core.color.purple-200}",
             "$modes": {
               "default": "{core.color.purple-200}",
-              "cds-g0": "{carbon.color.purple.70}",
-              "cds-g10": "{carbon.color.purple.70}",
-              "cds-g90": "{carbon.color.purple.40}",
-              "cds-g100": "{carbon.color.purple.40}"
+              "cds-g0": "{carbon-v11.color.purple.70}",
+              "cds-g10": "{carbon-v11.color.purple.70}",
+              "cds-g90": "{carbon-v11.color.purple.40}",
+              "cds-g100": "{carbon-v11.color.purple.40}"
             }
           }
         },
@@ -467,10 +467,10 @@
             "comment": "we don't use `surface-success` for accessibility (better contrast)",
             "$modes": {
               "default": "{core.color.green-100}",
-              "cds-g0": "{carbon.themes.tagTokens.tagBackgroundGreen.white}",
-              "cds-g10": "{carbon.themes.tagTokens.tagBackgroundGreen.g10}",
-              "cds-g90": "{carbon.themes.tagTokens.tagBackgroundGreen.g90}",
-              "cds-g100": "{carbon.themes.tagTokens.tagBackgroundGreen.g100}"
+              "cds-g0": "{carbon-v11.themes.tagTokens.tagBackgroundGreen.white}",
+              "cds-g10": "{carbon-v11.themes.tagTokens.tagBackgroundGreen.g10}",
+              "cds-g90": "{carbon-v11.themes.tagTokens.tagBackgroundGreen.g90}",
+              "cds-g100": "{carbon-v11.themes.tagTokens.tagBackgroundGreen.g100}"
             }
           },
           "inverted": {
@@ -478,10 +478,10 @@
             "$value": "{core.color.green-200}",
             "$modes": {
               "default": "{core.color.green-200}",
-              "cds-g0": "{carbon.themes.tagTokens.tagColorGreen.white}",
-              "cds-g10": "{carbon.themes.tagTokens.tagColorGreen.g10}",
-              "cds-g90": "{carbon.themes.tagTokens.tagColorGreen.g90}",
-              "cds-g100": "{carbon.themes.tagTokens.tagColorGreen.g100}"
+              "cds-g0": "{carbon-v11.themes.tagTokens.tagColorGreen.white}",
+              "cds-g10": "{carbon-v11.themes.tagTokens.tagColorGreen.g10}",
+              "cds-g90": "{carbon-v11.themes.tagTokens.tagColorGreen.g90}",
+              "cds-g100": "{carbon-v11.themes.tagTokens.tagColorGreen.g100}"
             }
           }
         },
@@ -491,10 +491,10 @@
             "$value": "{core.color.amber-100}",
             "$modes": {
               "default": "{core.color.amber-100}",
-              "cds-g0": "{carbon.color.orange.20}",
-              "cds-g10": "{carbon.color.orange.20}",
-              "cds-g90": "{carbon.color.orange.70}",
-              "cds-g100": "{carbon.color.orange.70}"
+              "cds-g0": "{carbon-v11.color.orange.20}",
+              "cds-g10": "{carbon-v11.color.orange.20}",
+              "cds-g90": "{carbon-v11.color.orange.70}",
+              "cds-g100": "{carbon-v11.color.orange.70}"
             },
             "comments": {
               "hds": "we don't use `surface-warning` for accessibility (better contrast)",
@@ -506,10 +506,10 @@
             "$value": "{core.color.amber-200}",
             "$modes": {
               "default": "{core.color.amber-200}",
-              "cds-g0": "{carbon.color.orange.70}",
-              "cds-g10": "{carbon.color.orange.70}",
-              "cds-g90": "{carbon.color.orange.20}",
-              "cds-g100": "{carbon.color.orange.20}"
+              "cds-g0": "{carbon-v11.color.orange.70}",
+              "cds-g10": "{carbon-v11.color.orange.70}",
+              "cds-g90": "{carbon-v11.color.orange.20}",
+              "cds-g100": "{carbon-v11.color.orange.20}"
             },
             "comments": {
               "cds": "in code there are no tokens for the `Tag/Orange` variant, so we need to use the corresponding values in Figma (aliases) instead"
@@ -523,10 +523,10 @@
             "comment": "we don't use `surface-critical` for accessibility (better contrast)",
             "$modes": {
               "default": "{core.color.red-100}",
-              "cds-g0": "{carbon.themes.tagTokens.tagBackgroundRed.white}",
-              "cds-g10": "{carbon.themes.tagTokens.tagBackgroundRed.g10}",
-              "cds-g90": "{carbon.themes.tagTokens.tagBackgroundRed.g90}",
-              "cds-g100": "{carbon.themes.tagTokens.tagBackgroundRed.g100}"
+              "cds-g0": "{carbon-v11.themes.tagTokens.tagBackgroundRed.white}",
+              "cds-g10": "{carbon-v11.themes.tagTokens.tagBackgroundRed.g10}",
+              "cds-g90": "{carbon-v11.themes.tagTokens.tagBackgroundRed.g90}",
+              "cds-g100": "{carbon-v11.themes.tagTokens.tagBackgroundRed.g100}"
             }
           },
           "inverted": {
@@ -534,10 +534,10 @@
             "$value": "{core.color.red-200}",
             "$modes": {
               "default": "{core.color.red-200}",
-              "cds-g0": "{carbon.themes.tagTokens.tagColorRed.white}",
-              "cds-g10": "{carbon.themes.tagTokens.tagColorRed.g10}",
-              "cds-g90": "{carbon.themes.tagTokens.tagColorRed.g90}",
-              "cds-g100": "{carbon.themes.tagTokens.tagColorRed.g100}"
+              "cds-g0": "{carbon-v11.themes.tagTokens.tagColorRed.white}",
+              "cds-g10": "{carbon-v11.themes.tagTokens.tagColorRed.g10}",
+              "cds-g90": "{carbon-v11.themes.tagTokens.tagColorRed.g90}",
+              "cds-g100": "{carbon-v11.themes.tagTokens.tagColorRed.g100}"
             }
           }
         }

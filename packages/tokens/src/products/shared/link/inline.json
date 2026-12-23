@@ -35,10 +35,10 @@
           "$value": "{focus.color.action.internal}",
           "$modes": {
             "default": "{focus.color.action.internal}",
-            "cds-g0": "{carbon.themes.white.focus}",
-            "cds-g10": "{carbon.themes.g10.focus}",
-            "cds-g90": "{carbon.themes.g90.focus}",
-            "cds-g100": "{carbon.themes.g100.focus}"
+            "cds-g0": "{carbon-v11.themes.white.focus}",
+            "cds-g10": "{carbon-v11.themes.g10.focus}",
+            "cds-g90": "{carbon-v11.themes.g90.focus}",
+            "cds-g100": "{carbon-v11.themes.g100.focus}"
           }
         }
       }

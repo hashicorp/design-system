@@ -13,7 +13,7 @@ export async function saveCarbonDtcgTokensAsJsonFile({ obj, group, file } : { ob
   const destFilePath = `${destFolderPath}/${file}.json`;
 
   const content = {
-    'carbon': {
+    'carbon-v11': {
       [group]: { ...obj }
     }
   };

@@ -56,10 +56,10 @@
         "$value": "{core.color.neutral-500}",
         "$modes": {
           "default": "{core.color.neutral-500}",
-          "cds-g0": "{carbon.themes.white.borderSubtle00}",
-          "cds-g10": "{carbon.themes.g10.borderSubtle00}",
-          "cds-g90": "{carbon.themes.g90.borderSubtle00}",
-          "cds-g100": "{carbon.themes.g100.borderSubtle00}"
+          "cds-g0": "{carbon-v11.themes.white.borderSubtle00}",
+          "cds-g10": "{carbon-v11.themes.g10.borderSubtle00}",
+          "cds-g90": "{carbon-v11.themes.g90.borderSubtle00}",
+          "cds-g100": "{carbon-v11.themes.g100.borderSubtle00}"
         }
       }
     },
@@ -69,10 +69,10 @@
         "$value": "{foreground.color.high-contrast}",
         "$modes": {
           "default": "{foreground.color.high-contrast}",
-          "cds-g0": "{carbon.themes.white.textPrimary}",
-          "cds-g10": "{carbon.themes.g10.textPrimary}",
-          "cds-g90": "{carbon.themes.g90.textPrimary}",
-          "cds-g100": "{carbon.themes.g100.textPrimary}"
+          "cds-g0": "{carbon-v11.themes.white.textPrimary}",
+          "cds-g10": "{carbon-v11.themes.g10.textPrimary}",
+          "cds-g90": "{carbon-v11.themes.g90.textPrimary}",
+          "cds-g100": "{carbon-v11.themes.g100.textPrimary}"
         }
       }
     },
@@ -123,10 +123,10 @@
             "$value": "{foreground.color.high-contrast}",
             "$modes": {
               "default": "{foreground.color.high-contrast}",
-              "cds-g0": "{carbon.themes.white.textSecondary}",
-              "cds-g10": "{carbon.themes.g10.textSecondary}",
-              "cds-g90": "{carbon.themes.g90.textSecondary}",
-              "cds-g100": "{carbon.themes.g100.textSecondary}"
+              "cds-g0": "{carbon-v11.themes.white.textSecondary}",
+              "cds-g10": "{carbon-v11.themes.g10.textSecondary}",
+              "cds-g90": "{carbon-v11.themes.g90.textSecondary}",
+              "cds-g100": "{carbon-v11.themes.g100.textSecondary}"
             }
           },
           "hover": {
@@ -134,10 +134,10 @@
             "$value": "{foreground.color.high-contrast}",
             "$modes": {
               "default": "{foreground.color.high-contrast}",
-              "cds-g0": "{carbon.themes.white.textPrimary}",
-              "cds-g10": "{carbon.themes.g10.textPrimary}",
-              "cds-g90": "{carbon.themes.g90.textPrimary}",
-              "cds-g100": "{carbon.themes.g100.textPrimary}"
+              "cds-g0": "{carbon-v11.themes.white.textPrimary}",
+              "cds-g10": "{carbon-v11.themes.g10.textPrimary}",
+              "cds-g90": "{carbon-v11.themes.g90.textPrimary}",
+              "cds-g100": "{carbon-v11.themes.g100.textPrimary}"
             }
           },
           "disabled": {
@@ -164,10 +164,10 @@
             "$value": "{core.color.neutral-600}",
             "$modes": {
               "default": "{core.color.neutral-600}",
-              "cds-g0": "{carbon.themes.white.backgroundHover}",
-              "cds-g10": "{carbon.themes.g10.backgroundHover}",
-              "cds-g90": "{carbon.themes.g90.backgroundHover}",
-              "cds-g100": "{carbon.themes.g100.backgroundHover}"
+              "cds-g0": "{carbon-v11.themes.white.backgroundHover}",
+              "cds-g10": "{carbon-v11.themes.g10.backgroundHover}",
+              "cds-g90": "{carbon-v11.themes.g90.backgroundHover}",
+              "cds-g100": "{carbon-v11.themes.g100.backgroundHover}"
             }
           },
           "active": {
@@ -175,10 +175,10 @@
             "$value": "{core.color.neutral-500}",
             "$modes": {
               "default": "{core.color.neutral-500}",
-              "cds-g0": "{carbon.themes.white.backgroundActive}",
-              "cds-g10": "{carbon.themes.g10.backgroundActive}",
-              "cds-g90": "{carbon.themes.g90.backgroundActive}",
-              "cds-g100": "{carbon.themes.g100.backgroundActive}"
+              "cds-g0": "{carbon-v11.themes.white.backgroundActive}",
+              "cds-g10": "{carbon-v11.themes.g10.backgroundActive}",
+              "cds-g90": "{carbon-v11.themes.g90.backgroundActive}",
+              "cds-g100": "{carbon-v11.themes.g100.backgroundActive}"
             }
           },
           "disabled": {
@@ -186,10 +186,10 @@
             "$value": "{core.color.neutral-600}",
             "$modes": {
               "default": "{core.color.neutral-600}",
-              "cds-g0": "{carbon.color.gray.30}",
-              "cds-g10": "{carbon.color.gray.30}",
-              "cds-g90": "{carbon.color.gray.60}",
-              "cds-g100": "{carbon.color.gray.70}"
+              "cds-g0": "{carbon-v11.color.gray.30}",
+              "cds-g10": "{carbon-v11.color.gray.30}",
+              "cds-g90": "{carbon-v11.color.gray.60}",
+              "cds-g100": "{carbon-v11.color.gray.70}"
             }
           }
         }
@@ -214,10 +214,10 @@
             "comment": "TODO: Remove once global tokens for dark themes are implemented",
             "$modes": {
               "default": "#0d69f2",
-              "cds-g0": "{carbon.themes.white.focus}",
-              "cds-g10": "{carbon.themes.g10.focus}",
-              "cds-g90": "{carbon.themes.g90.focus}",
-              "cds-g100": "{carbon.themes.g100.focus}"
+              "cds-g0": "{carbon-v11.themes.white.focus}",
+              "cds-g10": "{carbon-v11.themes.g10.focus}",
+              "cds-g90": "{carbon-v11.themes.g90.focus}",
+              "cds-g100": "{carbon-v11.themes.g100.focus}"
             }
           }
         }
@@ -254,10 +254,10 @@
           "$value": "{foreground.color.high-contrast}",
           "$modes": {
             "default": "{foreground.color.high-contrast}",
-            "cds-g0": "{carbon.themes.white.textPrimary}",
-            "cds-g10": "{carbon.themes.g10.textPrimary}",
-            "cds-g90": "{carbon.themes.g90.textPrimary}",
-            "cds-g100": "{carbon.themes.g100.textPrimary}"
+            "cds-g0": "{carbon-v11.themes.white.textPrimary}",
+            "cds-g10": "{carbon-v11.themes.g10.textPrimary}",
+            "cds-g90": "{carbon-v11.themes.g90.textPrimary}",
+            "cds-g100": "{carbon-v11.themes.g100.textPrimary}"
           }
         }
       },

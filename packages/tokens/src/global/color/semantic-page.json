@@ -7,10 +7,10 @@
         "group": "semantic",
         "$modes": {
           "default": "{core.color.neutral-0}",
-          "cds-g0": "{carbon.themes.white.background}",
-          "cds-g10": "{carbon.themes.g10.background}",
-          "cds-g90": "{carbon.themes.g90.background}",
-          "cds-g100": "{carbon.themes.g100.background}"
+          "cds-g0": "{carbon-v11.themes.white.background}",
+          "cds-g10": "{carbon-v11.themes.g10.background}",
+          "cds-g90": "{carbon-v11.themes.g90.background}",
+          "cds-g100": "{carbon-v11.themes.g100.background}"
         }
       },
       "faint": {
@@ -19,10 +19,10 @@
         "group": "semantic",
         "$modes": {
           "default": "{core.color.neutral-50}",
-          "cds-g0": "{carbon.themes.white.background}",
-          "cds-g10": "{carbon.themes.g10.background}",
-          "cds-g90": "{carbon.themes.g90.background}",
-          "cds-g100": "{carbon.themes.g100.background}"
+          "cds-g0": "{carbon-v11.themes.white.background}",
+          "cds-g10": "{carbon-v11.themes.g10.background}",
+          "cds-g90": "{carbon-v11.themes.g90.background}",
+          "cds-g100": "{carbon-v11.themes.g100.background}"
         }
       }
     }

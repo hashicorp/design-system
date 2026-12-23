@@ -4,10 +4,10 @@
       "$value": "{surface.high.box-shadow}",
       "$modes": {
         "default": "{surface.high.box-shadow}",
-        "cds-g0": "0 2px 6px {carbon.themes.white.shadow}",
-        "cds-g10": "0 2px 6px {carbon.themes.g10.shadow}",
-        "cds-g90": "0 2px 6px {carbon.themes.g90.shadow}",
-        "cds-g100": "0 2px 6px {carbon.themes.g100.shadow}"
+        "cds-g0": "0 2px 6px {carbon-v11.themes.white.shadow}",
+        "cds-g10": "0 2px 6px {carbon-v11.themes.g10.shadow}",
+        "cds-g90": "0 2px 6px {carbon-v11.themes.g90.shadow}",
+        "cds-g100": "0 2px 6px {carbon-v11.themes.g100.shadow}"
       }
     },
     "list-item": {
@@ -19,10 +19,10 @@
               "$value": "{foreground.color.primary}",
               "$modes": {
                 "default": "{foreground.color.primary}",
-                "cds-g0": "{carbon.themes.white.textSecondary}",
-                "cds-g10": "{carbon.themes.g10.textSecondary}",
-                "cds-g90": "{carbon.themes.g90.textSecondary}",
-                "cds-g100": "{carbon.themes.g100.textSecondary}"
+                "cds-g0": "{carbon-v11.themes.white.textSecondary}",
+                "cds-g10": "{carbon-v11.themes.g10.textSecondary}",
+                "cds-g90": "{carbon-v11.themes.g90.textSecondary}",
+                "cds-g100": "{carbon-v11.themes.g100.textSecondary}"
               }
             },
             "hover": {
@@ -30,10 +30,10 @@
               "$value": "{foreground.color.action-hover}",
               "$modes": {
                 "default": "{foreground.color.action-hover}",
-                "cds-g0": "{carbon.themes.white.textPrimary}",
-                "cds-g10": "{carbon.themes.g10.textPrimary}",
-                "cds-g90": "{carbon.themes.g90.textPrimary}",
-                "cds-g100": "{carbon.themes.g100.textPrimary}"
+                "cds-g0": "{carbon-v11.themes.white.textPrimary}",
+                "cds-g10": "{carbon-v11.themes.g10.textPrimary}",
+                "cds-g90": "{carbon-v11.themes.g90.textPrimary}",
+                "cds-g100": "{carbon-v11.themes.g100.textPrimary}"
               }
             },
             "focus": {
@@ -41,10 +41,10 @@
               "$value": "{foreground.color.action-active}",
               "$modes": {
                 "default": "{foreground.color.action-active}",
-                "cds-g0": "{carbon.themes.white.textSecondary}",
-                "cds-g10": "{carbon.themes.g10.textSecondary}",
-                "cds-g90": "{carbon.themes.g90.textSecondary}",
-                "cds-g100": "{carbon.themes.g100.textSecondary}"
+                "cds-g0": "{carbon-v11.themes.white.textSecondary}",
+                "cds-g10": "{carbon-v11.themes.g10.textSecondary}",
+                "cds-g90": "{carbon-v11.themes.g90.textSecondary}",
+                "cds-g100": "{carbon-v11.themes.g100.textSecondary}"
               }
             },
             "active": {
@@ -52,10 +52,10 @@
               "$value": "{foreground.color.action-active}",
               "$modes": {
                 "default": "{foreground.color.action-active}",
-                "cds-g0": "{carbon.themes.white.textSecondary}",
-                "cds-g10": "{carbon.themes.g10.textSecondary}",
-                "cds-g90": "{carbon.themes.g90.textSecondary}",
-                "cds-g100": "{carbon.themes.g100.textSecondary}"
+                "cds-g0": "{carbon-v11.themes.white.textSecondary}",
+                "cds-g10": "{carbon-v11.themes.g10.textSecondary}",
+                "cds-g90": "{carbon-v11.themes.g90.textSecondary}",
+                "cds-g100": "{carbon-v11.themes.g100.textSecondary}"
               }
             }
           },
@@ -65,10 +65,10 @@
               "$value": "{foreground.color.critical}",
               "$modes": {
                 "default": "{foreground.color.critical}",
-                "cds-g0": "{carbon.themes.white.textSecondary}",
-                "cds-g10": "{carbon.themes.g10.textSecondary}",
-                "cds-g90": "{carbon.themes.g90.textSecondary}",
-                "cds-g100": "{carbon.themes.g100.textSecondary}"
+                "cds-g0": "{carbon-v11.themes.white.textSecondary}",
+                "cds-g10": "{carbon-v11.themes.g10.textSecondary}",
+                "cds-g90": "{carbon-v11.themes.g90.textSecondary}",
+                "cds-g100": "{carbon-v11.themes.g100.textSecondary}"
               }
             },
             "hover": {
@@ -76,10 +76,10 @@
               "$value": "{core.color.red-300}",
               "$modes": {
                 "default": "{core.color.red-300}",
-                "cds-g0": "{carbon.themes.white.textOnColor}",
-                "cds-g10": "{carbon.themes.g10.textOnColor}",
-                "cds-g90": "{carbon.themes.g90.textOnColor}",
-                "cds-g100": "{carbon.themes.g100.textOnColor}"
+                "cds-g0": "{carbon-v11.themes.white.textOnColor}",
+                "cds-g10": "{carbon-v11.themes.g10.textOnColor}",
+                "cds-g90": "{carbon-v11.themes.g90.textOnColor}",
+                "cds-g100": "{carbon-v11.themes.g100.textOnColor}"
               }
             },
             "focus": {
@@ -87,10 +87,10 @@
               "$value": "{core.color.red-400}",
               "$modes": {
                 "default": "{core.color.red-400}",
-                "cds-g0": "{carbon.color.white.0}",
-                "cds-g10": "{carbon.color.white.0}",
-                "cds-g90": "{carbon.color.white.0}",
-                "cds-g100": "{carbon.color.white.0}"
+                "cds-g0": "{carbon-v11.color.white.0}",
+                "cds-g10": "{carbon-v11.color.white.0}",
+                "cds-g90": "{carbon-v11.color.white.0}",
+                "cds-g100": "{carbon-v11.color.white.0}"
               }
             },
             "active": {
@@ -98,10 +98,10 @@
               "$value": "{core.color.red-400}",
               "$modes": {
                 "default": "{core.color.red-400}",
-                "cds-g0": "{carbon.color.white.0}",
-                "cds-g10": "{carbon.color.white.0}",
-                "cds-g90": "{carbon.color.white.0}",
-                "cds-g100": "{carbon.color.white.0}"
+                "cds-g0": "{carbon-v11.color.white.0}",
+                "cds-g10": "{carbon-v11.color.white.0}",
+                "cds-g90": "{carbon-v11.color.white.0}",
+                "cds-g100": "{carbon-v11.color.white.0}"
               }
             }
           }
@@ -115,10 +115,10 @@
               "$value": "transparent",
               "$modes": {
                 "default": "transparent",
-                "cds-g0": "{carbon.themes.white.layer01}",
-                "cds-g10": "{carbon.themes.g10.layer01}",
-                "cds-g90": "{carbon.themes.g90.layer01}",
-                "cds-g100": "{carbon.themes.g100.layer01}"
+                "cds-g0": "{carbon-v11.themes.white.layer01}",
+                "cds-g10": "{carbon-v11.themes.g10.layer01}",
+                "cds-g90": "{carbon-v11.themes.g90.layer01}",
+                "cds-g100": "{carbon-v11.themes.g100.layer01}"
               }
             },
             "hover": {
@@ -126,10 +126,10 @@
               "$value": "transparent",
               "$modes": {
                 "default": "transparent",
-                "cds-g0": "{carbon.themes.white.layerHover01}",
-                "cds-g10": "{carbon.themes.g10.layerHover01}",
-                "cds-g90": "{carbon.themes.g90.layerHover01}",
-                "cds-g100": "{carbon.themes.g100.layerHover01}"
+                "cds-g0": "{carbon-v11.themes.white.layerHover01}",
+                "cds-g10": "{carbon-v11.themes.g10.layerHover01}",
+                "cds-g90": "{carbon-v11.themes.g90.layerHover01}",
+                "cds-g100": "{carbon-v11.themes.g100.layerHover01}"
               }
             },
             "focus": {
@@ -137,10 +137,10 @@
               "$value": "transparent",
               "$modes": {
                 "default": "transparent",
-                "cds-g0": "{carbon.themes.white.layer01}",
-                "cds-g10": "{carbon.themes.g10.layer01}",
-                "cds-g90": "{carbon.themes.g90.layer01}",
-                "cds-g100": "{carbon.themes.g100.layer01}"
+                "cds-g0": "{carbon-v11.themes.white.layer01}",
+                "cds-g10": "{carbon-v11.themes.g10.layer01}",
+                "cds-g90": "{carbon-v11.themes.g90.layer01}",
+                "cds-g100": "{carbon-v11.themes.g100.layer01}"
               }
             },
             "active": {
@@ -148,10 +148,10 @@
               "$value": "transparent",
               "$modes": {
                 "default": "transparent",
-                "cds-g0": "{carbon.themes.white.layer01}",
-                "cds-g10": "{carbon.themes.g10.layer01}",
-                "cds-g90": "{carbon.themes.g90.layer01}",
-                "cds-g100": "{carbon.themes.g100.layer01}"
+                "cds-g0": "{carbon-v11.themes.white.layer01}",
+                "cds-g10": "{carbon-v11.themes.g10.layer01}",
+                "cds-g90": "{carbon-v11.themes.g90.layer01}",
+                "cds-g100": "{carbon-v11.themes.g100.layer01}"
               }
             }
           },
@@ -161,10 +161,10 @@
               "$value": "transparent",
               "$modes": {
                 "default": "transparent",
-                "cds-g0": "{carbon.themes.white.layer01}",
-                "cds-g10": "{carbon.themes.g10.layer01}",
-                "cds-g90": "{carbon.themes.g90.layer01}",
-                "cds-g100": "{carbon.themes.g100.layer01}"
+                "cds-g0": "{carbon-v11.themes.white.layer01}",
+                "cds-g10": "{carbon-v11.themes.g10.layer01}",
+                "cds-g90": "{carbon-v11.themes.g90.layer01}",
+                "cds-g100": "{carbon-v11.themes.g100.layer01}"
               }
             },
             "hover": {
@@ -172,10 +172,10 @@
               "$value": "transparent",
               "$modes": {
                 "default": "transparent",
-                "cds-g0": "{carbon.themes.white.supportError}",
-                "cds-g10": "{carbon.themes.g10.supportError}",
-                "cds-g90": "{carbon.color.red.60}",
-                "cds-g100": "{carbon.color.red.60}"
+                "cds-g0": "{carbon-v11.themes.white.supportError}",
+                "cds-g10": "{carbon-v11.themes.g10.supportError}",
+                "cds-g90": "{carbon-v11.color.red.60}",
+                "cds-g100": "{carbon-v11.color.red.60}"
               }
             },
             "focus": {
@@ -183,10 +183,10 @@
               "$value": "transparent",
               "$modes": {
                 "default": "transparent",
-                "cds-g0": "{carbon.themes.white.supportError}",
-                "cds-g10": "{carbon.themes.g10.supportError}",
-                "cds-g90": "{carbon.color.red.60}",
-                "cds-g100": "{carbon.color.red.60}"
+                "cds-g0": "{carbon-v11.themes.white.supportError}",
+                "cds-g10": "{carbon-v11.themes.g10.supportError}",
+                "cds-g90": "{carbon-v11.color.red.60}",
+                "cds-g100": "{carbon-v11.color.red.60}"
               }
             },
             "active": {
@@ -194,10 +194,10 @@
               "$value": "transparent",
               "$modes": {
                 "default": "transparent",
-                "cds-g0": "{carbon.themes.white.supportError}",
-                "cds-g10": "{carbon.themes.g10.supportError}",
-                "cds-g90": "{carbon.color.red.60}",
-                "cds-g100": "{carbon.color.red.60}"
+                "cds-g0": "{carbon-v11.themes.white.supportError}",
+                "cds-g10": "{carbon-v11.themes.g10.supportError}",
+                "cds-g90": "{carbon-v11.color.red.60}",
+                "cds-g100": "{carbon-v11.color.red.60}"
               }
             }
           }
@@ -211,10 +211,10 @@
           "$value": "{border.color.primary}",
           "$modes": {
             "default": "{border.color.primary}",
-            "cds-g0": "{carbon.themes.white.borderSubtle00}",
-            "cds-g10": "{carbon.themes.g10.borderSubtle00}",
-            "cds-g90": "{carbon.themes.g90.borderSubtle00}",
-            "cds-g100": "{carbon.themes.g100.borderSubtle00}"
+            "cds-g0": "{carbon-v11.themes.white.borderSubtle00}",
+            "cds-g10": "{carbon-v11.themes.g10.borderSubtle00}",
+            "cds-g90": "{carbon-v11.themes.g90.borderSubtle00}",
+            "cds-g100": "{carbon-v11.themes.g100.borderSubtle00}"
           }
         }
       }

@@ -7,10 +7,10 @@
         "group": "semantic",
         "$modes": {
           "default": "{core.color.neutral-0}",
-          "cds-g0": "{carbon.themes.white.layer01}",
-          "cds-g10": "{carbon.themes.g10.layer01}",
-          "cds-g90": "{carbon.themes.g90.layer01}",
-          "cds-g100": "{carbon.themes.g100.layer01}"
+          "cds-g0": "{carbon-v11.themes.white.layer01}",
+          "cds-g10": "{carbon-v11.themes.g10.layer01}",
+          "cds-g90": "{carbon-v11.themes.g90.layer01}",
+          "cds-g100": "{carbon-v11.themes.g100.layer01}"
         }
       },
       "faint": {
@@ -19,10 +19,10 @@
         "group": "semantic",
         "$modes": {
           "default": "{core.color.neutral-50}",
-          "cds-g0": "{carbon.themes.white.layer01}",
-          "cds-g10": "{carbon.themes.g10.layer01}",
-          "cds-g90": "{carbon.themes.g90.layer01}",
-          "cds-g100": "{carbon.themes.g100.layer01}"
+          "cds-g0": "{carbon-v11.themes.white.layer01}",
+          "cds-g10": "{carbon-v11.themes.g10.layer01}",
+          "cds-g90": "{carbon-v11.themes.g90.layer01}",
+          "cds-g100": "{carbon-v11.themes.g100.layer01}"
         }
       },
       "strong": {
@@ -31,10 +31,10 @@
         "group": "semantic",
         "$modes": {
           "default": "{core.color.neutral-100}",
-          "cds-g0": "{carbon.themes.white.layerAccent01}",
-          "cds-g10": "{carbon.themes.g10.layerAccent01}",
-          "cds-g90": "{carbon.themes.g90.layerAccent01}",
-          "cds-g100": "{carbon.themes.g100.layerAccent01}"
+          "cds-g0": "{carbon-v11.themes.white.layerAccent01}",
+          "cds-g10": "{carbon-v11.themes.g10.layerAccent01}",
+          "cds-g90": "{carbon-v11.themes.g90.layerAccent01}",
+          "cds-g100": "{carbon-v11.themes.g100.layerAccent01}"
         }
       },
       "high-contrast": {
@@ -43,10 +43,10 @@
         "group": "semantic",
         "$modes": {
           "default": "{core.color.neutral-700}",
-          "cds-g0": "{carbon.themes.white.backgroundInverse}",
-          "cds-g10": "{carbon.themes.g10.backgroundInverse}",
-          "cds-g90": "{carbon.themes.g90.backgroundInverse}",
-          "cds-g100": "{carbon.themes.g100.backgroundInverse}"
+          "cds-g0": "{carbon-v11.themes.white.backgroundInverse}",
+          "cds-g10": "{carbon-v11.themes.g10.backgroundInverse}",
+          "cds-g90": "{carbon-v11.themes.g90.backgroundInverse}",
+          "cds-g100": "{carbon-v11.themes.g100.backgroundInverse}"
         }
       },
       "interactive": {
@@ -55,10 +55,10 @@
         "group": "semantic",
         "$modes": {
           "default": "{core.color.neutral-0}",
-          "cds-g0": "{carbon.themes.white.layer01}",
-          "cds-g10": "{carbon.themes.g10.layer01}",
-          "cds-g90": "{carbon.themes.g90.layer01}",
-          "cds-g100": "{carbon.themes.g100.layer01}"
+          "cds-g0": "{carbon-v11.themes.white.layer01}",
+          "cds-g10": "{carbon-v11.themes.g10.layer01}",
+          "cds-g90": "{carbon-v11.themes.g90.layer01}",
+          "cds-g100": "{carbon-v11.themes.g100.layer01}"
         }
       },
       "interactive-hover": {
@@ -67,10 +67,10 @@
         "group": "semantic",
         "$modes": {
           "default": "{core.color.neutral-100}",
-          "cds-g0": "{carbon.themes.white.layerHover01}",
-          "cds-g10": "{carbon.themes.g10.layerHover01}",
-          "cds-g90": "{carbon.themes.g90.layerHover01}",
-          "cds-g100": "{carbon.themes.g100.layerHover01}"
+          "cds-g0": "{carbon-v11.themes.white.layerHover01}",
+          "cds-g10": "{carbon-v11.themes.g10.layerHover01}",
+          "cds-g90": "{carbon-v11.themes.g90.layerHover01}",
+          "cds-g100": "{carbon-v11.themes.g100.layerHover01}"
         }
       },
       "interactive-active": {
@@ -79,10 +79,10 @@
         "group": "semantic",
         "$modes": {
           "default": "{core.color.neutral-200}",
-          "cds-g0": "{carbon.themes.white.layerActive01}",
-          "cds-g10": "{carbon.themes.g10.layerActive01}",
-          "cds-g90": "{carbon.themes.g90.layerActive01}",
-          "cds-g100": "{carbon.themes.g100.layerActive01}"
+          "cds-g0": "{carbon-v11.themes.white.layerActive01}",
+          "cds-g10": "{carbon-v11.themes.g10.layerActive01}",
+          "cds-g90": "{carbon-v11.themes.g90.layerActive01}",
+          "cds-g100": "{carbon-v11.themes.g100.layerActive01}"
         }
       },
       "interactive-disabled": {
@@ -91,10 +91,10 @@
         "group": "semantic",
         "$modes": {
           "default": "{core.color.neutral-50}",
-          "cds-g0": "{carbon.color.gray.30}",
-          "cds-g10": "{carbon.color.gray.30}",
-          "cds-g90": "{carbon.color.gray.60}",
-          "cds-g100": "{carbon.color.gray.70}"
+          "cds-g0": "{carbon-v11.color.gray.30}",
+          "cds-g10": "{carbon-v11.color.gray.30}",
+          "cds-g90": "{carbon-v11.color.gray.60}",
+          "cds-g100": "{carbon-v11.color.gray.70}"
         }
       },
       "action": {
@@ -103,10 +103,10 @@
         "group": "semantic",
         "$modes": {
           "default": "{core.color.blue-50}",
-          "cds-g0": "{carbon.color.blue.20}",
-          "cds-g10": "{carbon.color.blue.20}",
-          "cds-g90": "{carbon.color.blue.60}",
-          "cds-g100": "{carbon.color.blue.70}"
+          "cds-g0": "{carbon-v11.color.blue.20}",
+          "cds-g10": "{carbon-v11.color.blue.20}",
+          "cds-g90": "{carbon-v11.color.blue.60}",
+          "cds-g100": "{carbon-v11.color.blue.70}"
         }
       },
       "highlight": {
@@ -115,10 +115,10 @@
         "group": "semantic",
         "$modes": {
           "default": "{core.color.purple-50}",
-          "cds-g0": "{carbon.color.purple.20}",
-          "cds-g10": "{carbon.color.purple.20}",
-          "cds-g90": "{carbon.color.purple.70}",
-          "cds-g100": "{carbon.color.purple.70}"
+          "cds-g0": "{carbon-v11.color.purple.20}",
+          "cds-g10": "{carbon-v11.color.purple.20}",
+          "cds-g90": "{carbon-v11.color.purple.70}",
+          "cds-g100": "{carbon-v11.color.purple.70}"
         }
       },
       "success": {
@@ -127,10 +127,10 @@
         "group": "semantic",
         "$modes": {
           "default": "{core.color.green-50}",
-          "cds-g0": "{carbon.color.green.20}",
-          "cds-g10": "{carbon.color.green.20}",
-          "cds-g90": "{carbon.color.green.70}",
-          "cds-g100": "{carbon.color.green.70}"
+          "cds-g0": "{carbon-v11.color.green.20}",
+          "cds-g10": "{carbon-v11.color.green.20}",
+          "cds-g90": "{carbon-v11.color.green.70}",
+          "cds-g100": "{carbon-v11.color.green.70}"
         }
       },
       "warning": {
@@ -139,10 +139,10 @@
         "group": "semantic",
         "$modes": {
           "default": "{core.color.amber-50}",
-          "cds-g0": "{carbon.color.yellow.10}",
-          "cds-g10": "{carbon.color.yellow.10}",
-          "cds-g90": "{carbon.color.yellow.70}",
-          "cds-g100": "{carbon.color.yellow.70}"
+          "cds-g0": "{carbon-v11.color.yellow.10}",
+          "cds-g10": "{carbon-v11.color.yellow.10}",
+          "cds-g90": "{carbon-v11.color.yellow.70}",
+          "cds-g100": "{carbon-v11.color.yellow.70}"
         }
       },
       "critical": {
@@ -151,10 +151,10 @@
         "group": "semantic",
         "$modes": {
           "default": "{core.color.red-50}",
-          "cds-g0": "{carbon.color.red.20}",
-          "cds-g10": "{carbon.color.red.20}",
-          "cds-g90": "{carbon.color.red.70}",
-          "cds-g100": "{carbon.color.red.70}"
+          "cds-g0": "{carbon-v11.color.red.20}",
+          "cds-g10": "{carbon-v11.color.red.20}",
+          "cds-g90": "{carbon-v11.color.red.70}",
+          "cds-g100": "{carbon-v11.color.red.70}"
         }
       }
     }
