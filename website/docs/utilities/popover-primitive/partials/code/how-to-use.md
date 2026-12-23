@@ -7,7 +7,7 @@ This component is intended only for internal Helios use. If you need to use it, 
 
 The `PopoverPrimitive` is a **headless component** that associates a "toggle" element with a "popover" element (both elements act as containers). "Soft" (hover/focus) or click event listeners can be assigned to the toggle, and when triggered they toggle the visibility of the popover.
 
-When the popover is visible, it can be closed in various ways: toggling via the "soft" or click events, clicking outside of the popover, or via the `esc` key.
+When the popover is visible, it can be closed in various ways: toggling via the "soft" or click events, clicking outside of the popover, via the `esc` key, or programmatically via the `@forceState` argument.
 
 Under the hood, the component uses the [native web Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API) to promote the popover content to the [top layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer). This solves issues related to stacking contexts and provides "light dismiss" functionality (click outside / `esc` key) out of the box.
 
@@ -47,7 +47,7 @@ Alternatively, the toggle behavior can be enabled via "click" events:
 
 **Consumer responsibility**
 
-Important: if you don't apply either `@enableSoftEvents` or `@enableClickEvents` the popover will not become visible with any kind of interaction (unless it's rendered already opened via the special `@isOpen` argument).
+Important: If you don't apply either `@enableSoftEvents` or `@enableClickEvents` the popover will not become visible with any kind of interaction (unless it's opened via the `@isOpen` or `@forceState` arguments).
 !!!
 
 ### Content positioning

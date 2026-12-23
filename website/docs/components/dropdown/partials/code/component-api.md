@@ -62,7 +62,7 @@ The Dropdown component is composed of different child components each with their
     If this function is invoked using an `\{{on "click"}}` modifier applied to the `ListItem::Interactive` element, there is a quirky behavior of the Ember `<LinkTo>` component which requires a workaround to have the events executed in the right order (this happens only if it has a `@route` argument). Read more about the issue and a possible solution [in this GitHub comment](https://github.com/hashicorp/design-system/pull/399#issuecomment-1171186772).
   </C.Property>
   <C.Property @name="listPosition" @type="string" @values={{array "bottom-left" "bottom-right" "top-left" "top-right" }} @default="bottom-right">
-    _Note: If `@enableCollisionDetection` is set, the list will automatically flip position to remain visible when near the edges of the screen regardless of the starting placement._
+    _Notice: If `@enableCollisionDetection` is set, the list will automatically flip position to remain visible when near the edges of the screen regardless of the starting placement._
   </C.Property>
   <C.Property @name="isInline" @type="boolean" @default="false">
     If an `@isInline` parameter is provided, then the element will be displayed as `inline-block` (useful to achieve specific layouts like in a container with right alignment). Otherwise, it will have a `block` layout.
@@ -72,6 +72,18 @@ The Dropdown component is composed of different child components each with their
   </C.Property>
   <C.Property @name="isOpen" @type="boolean" @default="false">
     Controls if the list should be rendered initially opened.
+    <br />
+    <br />
+    _Notice: In this case, the list can't be dismissed via `esc` or clicking outside until the end user has interacted with it (it's in a "manual" state). To render the list initially opened while keeping it dismissible, use `forceState` instead._
+  </C.Property>
+  <C.Property @name="forceState" @type="enum" @values={{array "open" "close" }}>
+    Programmatically controls the visibility of the list. Applies on initial render and whenever the value changes. Takes precedence over `isOpen`.
+    <br />
+    <br />
+    _Notice: The list can still be opened or closed by the end user (e.g., via the toggle, `esc`, or clicking outside). Use `onOpen` and `onClose` to keep the value passed to `forceState` in sync, otherwise the value may become stale._
+  </C.Property>
+  <C.Property @name="returnFocusTo" @type="string">
+    The `id` of the element where the focus should be returned when the list is closed while focus is inside it.
   </C.Property>
   <C.Property @name="width" @type="string" @valueNote="any valid CSS width (px, rem, etc)">
     By default, the Dropdown List has a `min-width` of `200px` and a `max-width` of `400px`, so it adapts to the content size. If a `@width` parameter is provided then the list will have a fixed width.
@@ -87,17 +99,17 @@ The Dropdown component is composed of different child components each with their
   <C.Property @name="preserveContentInDom" @type="boolean" @default="false">
     Controls if the content is always rendered in the DOM, even when the dropdown is closed.
   </C.Property>
+  <C.Property @name="onOpen" @type="function">
+    A callback function invoked (if provided) when the list is opened.
+  </C.Property>
   <C.Property @name="onClose" @type="function">
-    Callback function invoked (if provided) when the dropdown is closed.
+    A callback function invoked (if provided) when the list is closed.
   </C.Property>
   <C.Property @name="onFocusOut" @type="function">
-    Callback function invoked (if provided) when the dropdown menu loses focus, and focus does not move to another element.
+    A callback function invoked (if provided) when the list loses focus, and focus does not move to another element.
     <br />
     <br />
     _Notice: Focus can be lost if content inside the dropdown is removed dynamically. This callback should be used to set focus to another element if this occurs. Without this callback the dropdown will close automatically when focus is lost._
-  </C.Property>
-  <C.Property @name="onOpen" @type="function">
-    Callback function invoked (if provided) when the dropdown is opened.
   </C.Property>
   <C.Property @name="boundary" @type="Boundary | string">
     Provides an option to specify a parent or ancestor container element to act as the boundary for collision detection vs. the browser window boundaries which is the default. The value provided must be either a `Boundary` type as specified in the [Floating UI library documentation](https://floating-ui.com/docs/detectoverflow#options) or an id string for the boundary container element.
@@ -121,7 +133,7 @@ The `Dropdown::Toggle::Button` component, yielded as contextual component.
     Text of the ToggleButton. If no text value is defined, an error will be thrown.
   </C.Property>
   <C.Property @name="color" @type="enum" @values={{array "primary" "secondary" "secondary-muted" }} @default="primary">
-    _Note: `secondary-muted` is visually identical to `secondary` for the HDS theme, but differs for Carbon themes._
+    _Notice: `secondary-muted` is visually identical to `secondary` for the HDS theme, but differs for Carbon themes._
   </C.Property>
   <C.Property @name="size" @type="enum" @values={{array "medium" "small" }} @default="medium"/>
   <C.Property @name="isFullWidth" @type="boolean" @default="false">

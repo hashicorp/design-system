@@ -1,0 +1,13 @@
+<Hds::Layout::Flex @gap="16" @align="center">
+  <Hds::Dropdown @forceState={{this.dropdownState}} @onOpen={{this.onOpen}} @onClose={{this.onClose}} as |D|>
+    <D.ToggleButton @text="Text Toggle" />
+    <D.Interactive @route="components">Item One</D.Interactive>
+    <D.Interactive @route="components">Item Two</D.Interactive>
+    <D.Interactive @route="components">Item Three</D.Interactive>
+  </Hds::Dropdown>
+  <Hds::Button
+    @text={{if (eq this.dropdownState "open") "Close Dropdown" "Open Dropdown"}}
+    @color="secondary"
+    {{on "click" this.toggleDropdownState}}
+  />
+</Hds::Layout::Flex>
