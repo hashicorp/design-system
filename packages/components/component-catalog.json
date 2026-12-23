@@ -4215,11 +4215,11 @@
           "yields": [
             {
               "name": "Title",
-              "type": "WithBoundArgs<typeof HdsCodeEditorTitle, 'onInsert' | 'editorId'>"
+              "type": "WithBoundArgs<typeof HdsCodeEditorTitle, 'onInsert' | 'onRemove' | 'editorId'>"
             },
             {
               "name": "Description",
-              "type": "WithBoundArgs<typeof HdsCodeEditorDescription, 'onInsert' | 'editorId'>"
+              "type": "WithBoundArgs<typeof HdsCodeEditorDescription, 'onInsert' | 'onRemove' | 'editorId'>"
             },
             {
               "name": "Generic",
@@ -4244,6 +4244,11 @@
           "name": "onInsert",
           "type": "(element: HTMLDivElement | HTMLHeadingElement | HTMLParagraphElement | HTMLSpanElement) => void",
           "required": true
+        },
+        {
+          "name": "onRemove",
+          "type": "(element: HTMLDivElement | HTMLHeadingElement | HTMLParagraphElement | HTMLSpanElement) => void",
+          "required": false
         }
       ],
       "blocks": [
@@ -4300,6 +4305,11 @@
           "name": "onInsert",
           "type": "(element: HTMLDivElement | HTMLHeadingElement | HTMLParagraphElement | HTMLSpanElement) => void",
           "required": true
+        },
+        {
+          "name": "onRemove",
+          "type": "(element: HTMLDivElement | HTMLHeadingElement | HTMLParagraphElement | HTMLSpanElement) => void",
+          "required": false
         },
         {
           "name": "tag",

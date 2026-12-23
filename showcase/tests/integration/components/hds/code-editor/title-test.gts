@@ -4,8 +4,9 @@
  */
 
 import { module, test } from 'qunit';
-import { render } from '@ember/test-helpers';
+import { render, settled } from '@ember/test-helpers';
 import sinon from 'sinon';
+import { TrackedObject } from 'tracked-built-ins';
 
 import { HdsCodeEditorTitle } from '@hashicorp/design-system-components/components';
 
@@ -61,5 +62,29 @@ module('Integration | Component | hds/code-editor/title', function (hooks) {
     );
 
     assert.true(onInsert.calledOnce);
+  });
+
+  // @onRemove
+  test('it should call the `@onRemove` action with the element when the title is removed', async function (assert) {
+    const onRemove = sinon.spy();
+    const context = new TrackedObject({ isRendered: true });
+
+    await render(
+      <template>
+        {{#if context.isRendered}}
+          <HdsCodeEditorTitle
+            id="test-title"
+            @editorId="test"
+            @onInsert={{NOOP}}
+            @onRemove={{onRemove}}
+          >Test</HdsCodeEditorTitle>
+        {{/if}}
+      </template>,
+    );
+    assert.true(onRemove.notCalled);
+
+    context.isRendered = false;
+    await settled();
+    assert.true(onRemove.calledOnceWith(sinon.match.has('id', 'test-title')));
   });
 });

@@ -10,6 +10,7 @@ import { modifier } from 'ember-modifier';
 import { or } from 'ember-truth-helpers';
 import { tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
+import { schedule } from '@ember/runloop';
 // @ts-expect-error: missing types https://github.com/josemarluedke/ember-focus-trap/issues/86
 import focusTrap from 'ember-focus-trap/modifiers/focus-trap';
 
@@ -44,11 +45,11 @@ export interface HdsCodeEditorSignature {
       {
         Title?: WithBoundArgs<
           typeof HdsCodeEditorTitle,
-          'onInsert' | 'editorId'
+          'onInsert' | 'onRemove' | 'editorId'
         >;
         Description?: WithBoundArgs<
           typeof HdsCodeEditorDescription,
-          'onInsert' | 'editorId'
+          'onInsert' | 'onRemove' | 'editorId'
         >;
         Generic?: typeof HdsCodeEditorGeneric;
       },
@@ -148,6 +149,38 @@ export default class HdsCodeEditor extends Component<HdsCodeEditorSignature> {
     this._descriptionId = element.id;
   };
 
+  unregisterTitleElement = (
+    element: HdsCodeEditorTitleSignature['Element']
+  ): void => {
+    const { id } = element;
+
+    // deferred because the ID was already read in the render that removes the title
+    // eslint-disable-next-line ember/no-runloop
+    schedule('afterRender', (): void => {
+      if (this.isDestroying || this.isDestroyed || this._titleId !== id) {
+        return;
+      }
+
+      this._titleId = undefined;
+    });
+  };
+
+  unregisterDescriptionElement = (
+    element: HdsCodeEditorDescriptionSignature['Element']
+  ): void => {
+    const { id } = element;
+
+    // deferred because the ID was already read in the render that removes the description
+    // eslint-disable-next-line ember/no-runloop
+    schedule('afterRender', (): void => {
+      if (this.isDestroying || this.isDestroyed || this._descriptionId !== id) {
+        return;
+      }
+
+      this._descriptionId = undefined;
+    });
+  };
+
   toggleFullScreen = (): void => {
     this._isFullScreen = !this._isFullScreen;
   };
@@ -186,11 +219,13 @@ export default class HdsCodeEditor extends Component<HdsCodeEditorSignature> {
                   HdsCodeEditorTitle
                   editorId=this._id
                   onInsert=this.registerTitleElement
+                  onRemove=this.unregisterTitleElement
                 )
                 Description=(component
                   HdsCodeEditorDescription
                   editorId=this._id
                   onInsert=this.registerDescriptionElement
+                  onRemove=this.unregisterDescriptionElement
                 )
                 Generic=HdsCodeEditorGeneric
               )
