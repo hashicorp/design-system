@@ -91,6 +91,13 @@ If the maximum number of rows has been reached and the user deletes a row, the a
 
 ### Delete behavior
 
+!!! Info
+
+**Read-only or required rows**
+
+If a row contains a read-only or required value that cannot be removed, omit the delete action entirely instead of displaying a disabled button.
+!!!
+
 The interactions in this section are intended to be implemented by the consumer. At least one row should remain visible at all times.
 
 #### Single row behavior
