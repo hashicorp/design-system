@@ -1162,6 +1162,11 @@
           "required": true
         },
         {
+          "name": "identityKey",
+          "type": "string",
+          "required": false
+        },
+        {
           "name": "sortedModel",
           "type": "T[]",
           "required": true
