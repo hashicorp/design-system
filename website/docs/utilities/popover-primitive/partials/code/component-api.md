@@ -7,7 +7,16 @@
     Controls if the popover should be rendered initially opened.
     <br />
     <br />
-    _Notice: in this case, the popover can't be dismissed via `esc` or `click outside` until the end user has interacted with it (it's in a "manual" state)._
+    _Notice: In this case, the popover can't be dismissed via `esc` or clicking outside until the end user has interacted with it (it's in a "manual" state). To render the popover initially opened while keeping it dismissible, use `forceState` instead._
+  </C.Property>
+  <C.Property @name="forceState" @type="enum" @values={{array "open" "close" }}>
+    Programmatically controls the visibility of the popover. Applies on initial render and whenever the value changes. Takes precedence over `isOpen`.
+    <br />
+    <br />
+    _Notice: The popover can still be opened or closed by the end user (e.g., via the toggle, `esc`, or clicking outside). Use `onOpen` and `onClose` to keep the value passed to `forceState` in sync, otherwise the value may become stale._
+  </C.Property>
+  <C.Property @name="returnFocusTo" @type="string">
+    The `id` of the element where the focus should be returned when the popover is closed while focus is inside it (e.g., if the element that initiated the event is not in the DOM anymore once closed).
   </C.Property>
   <C.Property @name="enableSoftEvents" @type="boolean" @default="false">
     Assigns "soft" event listeners (`mouseEnter/Leave` + `focusIn/Out`) to the toggle, to control the visibility of the popover content.
@@ -16,13 +25,13 @@
     Assigns a click event listener (`onClick`) to the toggle, to control the visibility of the popover content.
   </C.Property>
   <C.Property @name="onOpen" @type="function">
-    A callback function invoked when the popover is opened (if provided).
+    A callback function invoked (if provided) when the popover is opened.
   </C.Property>
   <C.Property @name="onClose" @type="function">
-    Provides a callback function invoked when the popover is closed (if provided).
+    A callback function invoked (if provided) when the popover is closed.
   </C.Property>
   <C.Property @name="onFocusOut" @type="function">
-    A callback function invoked when the popover container loses focus, and focus does not move to another element (if provided).
+    A callback function invoked (if provided) when the popover container loses focus, and focus does not move to another element.
     <br />
     <br />
     _Notice: Focus can be lost if content inside the popover is removed dynamically. This callback should be used to set focus to another element if this occurs. Without this callback the popover will close automatically when focus is lost._
@@ -49,13 +58,13 @@
         Placement for the preferred starting position of the popover relative to the toggle element.
         <br />
         <br />
-        _Notice: if `@enableCollision` is set, the popover will automatically shift position to remain visible when near the edges of the screen regardless of the starting placement._
+        _Notice: If `@enableCollisionDetection` is set, the popover will automatically shift position to remain visible when near the edges of the screen regardless of the starting placement._
       </C.Property>
       <C.Property @name="anchoredPositionOptions.strategy" @type="enum" @values={{array "absolute" "fixed"}} @default="absolute">
         Controls how the layout of the popover is applied using the CSS `position` property. Since the component uses the [native web Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API) which promotes the popover to the [top layer](https://developer.mozilla.org/en-US/docs/Glossary/Top_layer), there is no need to use the `fixed` position to avoid stacking context conflicts, but we leave the option open for edge cases in which this is needed.
         <br />
         <br />
-        _Notice: if the position/strategy is set to `fixed`, the rendering of the popover becomes slightly broken when the page is scrolled._
+        _Notice: If the position/strategy is set to `fixed`, the rendering of the popover becomes slightly broken when the page is scrolled._
       </C.Property>
       <C.Property @name="anchoredPositionOptions.offsetOptions" @type="number|object" @default="0">
         A number that represents the distance between the popover element and the toggle element. An object can also be passed, which enables individually configuring different axes.
@@ -88,7 +97,7 @@
         The options for the `autoPlacement` middleware in Floating UI that controls the automatic repositioning of the popover based on the most space available.
         <br />
         <br />
-        For details about how this middleware works (and its options) see: [Floating UI > Shift](https://floating-ui.com/docs/autoPlacement)
+        For details about how this middleware works (and its options) see: [Floating UI > autoPlacement](https://floating-ui.com/docs/autoPlacement)
       </C.Property>
       <C.Property @name="anchoredPositionOptions.middlewareExtra" @type="array">
         An array of "middleware" functions to be executed by the Floating UI library.
@@ -114,7 +123,7 @@
     </Doc::ComponentApi>
   </C.Property>
   <C.Property @name="[PP].toggleElement" @type="DOM element">
-    Provides a reference to the toggle DOM element element (container).
+    Provides a reference to the toggle DOM element (container).
   </C.Property>
   <C.Property @name="[PP].popoverElement" @type="DOM element">
     A reference to the popover DOM element (container).
