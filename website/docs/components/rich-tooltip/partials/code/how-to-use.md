@@ -1,4 +1,4 @@
-The Rich Tooltip component associates a toggle element with a tooltip element that contains generic content. "Soft" (hover/focus) or click event listeners can be assigned to the toggle, which toggle the tooltip's visibility, which appears as a popover on top of the page content. The tooltip can be closed by re-triggering the toggle events, clicking outside the popover, or pressing the `esc` key.
+The Rich Tooltip component associates a toggle element with a tooltip element that contains generic content. "Soft" (hover/focus) or click event listeners can be assigned to the toggle, which toggle the tooltip's visibility, which appears as a popover on top of the page content. The tooltip can be closed by re-triggering the toggle events, clicking outside the popover, pressing the `esc` key, or programmatically via the `@forceState` argument.
 
 While the Rich Tooltip may seem to be a fairly simple component, there is a lot of complexity beneath the surface:
 
@@ -87,6 +87,12 @@ To change this behavior and opt for a more explicit user interaction using click
 
 Independent of which interaction is used, the tooltip can be dismissed by clicking outside of the component or with the `esc` key (this "light dismiss" behavior is automatically provided by the [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using#auto_state_and_light_dismiss)).
 
+### External control
+
+Pass the `@forceState` argument to programmatically open or close the tooltip. Since the tooltip can still be opened and closed by the end user, use the `@onOpen` and `@onClose` callbacks to keep the value passed to `@forceState` in sync.
+
+[[code-snippets/rich-tooltip-external-control]]
+
 ### Placement
 
 By default the tooltip is shown below the toggle, visually centered. It's possible to change the initial position of the tooltip using the `@placement` argument:
@@ -143,7 +149,7 @@ When used in this way, it's up to the consumer to make sure the implementation i
 If your use case requires customizing the component behavior or functionality, [contact the Design Systems Team](/about/support) first before actually implementing the changes (as we may already have your case covered).
 !!!
 
-There might be special use cases in which consumers may need to fine tune the Rich Tooltip behavior. Below we provide some some examples.
+There might be special use cases in which consumers may need to fine tune the Rich Tooltip behavior. Below we provide some examples.
 
 #### Offset
 
@@ -157,7 +163,7 @@ The default spacing between the toggle and the tooltip itself can be tweaked usi
 
 **Important**
 
-This option should be considered carefully before being implemented in production code, because in this case the popover is in what's called a "manual" state, which means it can't be dismissed via `esc` or "click outside" until the end-user has interacted with it.
+This option should be considered carefully before being implemented in production code, because in this case the popover is in what's called a "manual" state, which means it can't be dismissed via `esc` or clicking outside until the end user has interacted with it. To render the tooltip initially opened while keeping it dismissible, use the `@forceState` argument instead (see [External control](#external-control)).
 
 !!!
 

@@ -13,7 +13,16 @@
     Controls if the tooltip should be rendered initially opened.
     <br />
     <br />
-    _Notice: in this case the tooltip can't be dismissed via `esc` or "click outside" until the end user has interacted with it (it's in a "manual" state)._
+    _Notice: In this case, the tooltip can't be dismissed via `esc` or clicking outside until the end user has interacted with it (it's in a "manual" state). To render the tooltip initially opened while keeping it dismissible, use `forceState` instead._
+  </C.Property>
+  <C.Property @name="forceState" @type="enum" @values={{array "open" "close" }}>
+    Programmatically controls the visibility of the tooltip. Applies on initial render and whenever the value changes. Takes precedence over `isOpen`.
+    <br />
+    <br />
+    _Notice: The tooltip can still be opened or closed by the end user (e.g., via the toggle, `esc`, or clicking outside). Use `onOpen` and `onClose` to keep the value passed to `forceState` in sync, otherwise the value may become stale._
+  </C.Property>
+  <C.Property @name="returnFocusTo" @type="string">
+    The `id` of the element where the focus should be returned when the tooltip is closed while focus is inside it (e.g., if the toggle is not in the DOM anymore once closed).
   </C.Property>
   <C.Property @name="enableClickEvents" @type="boolean" @default="false">
     Assigns a "click" event listener (`onClick`) to the toggle to control the visibility of the tooltip.
@@ -22,13 +31,13 @@
     _Notice: enabling "click" event listeners will automatically disable "soft" event listeners._
   </C.Property>
   <C.Property @name="onOpen" @type="function">
-    A callback function invoked when the tooltip is opened (if provided).
+    A callback function invoked (if provided) when the tooltip is opened.
   </C.Property>
   <C.Property @name="onClose" @type="function">
-    A callback function invoked when the tooltip is closed (if provided).
+    A callback function invoked (if provided) when the tooltip is closed.
   </C.Property>
   <C.Property @name="onFocusOut" @type="function">
-    A callback function invoked when the tooltip bubble loses focus, and focus does not move to another element (if provided).
+    A callback function invoked (if provided) when the tooltip bubble loses focus, and focus does not move to another element.
     <br />
     <br />
     _Notice: Focus can be lost if content inside the bubble is removed dynamically. This callback should be used to set focus to another element if this occurs. Without this callback the tooltip will close automatically when focus is lost._
@@ -37,7 +46,7 @@
     Hook into this tracked property to access the state of `isOpen`.
   </C.Property>
   <C.Property @name="[RT].close" @type="yielded function">
-    Hook into this function to programmatically close the toggle.
+    Hook into this function to programmatically close the tooltip.
   </C.Property>
   <C.Property @name="...attributes">
     This component supports use of [`...attributes`](https://guides.emberjs.com/release/in-depth-topics/patterns-for-components/#toc_attribute-ordering).
@@ -62,7 +71,7 @@ It can also be used with generic content, in which case consumers will need to e
     Use this parameter to show an icon. Any [icon](/icons/library) name is acceptable. The icon size is proportional to the font size (`1em`).
     <br />
     <br />
-    _If the toggle contains only an icon, an `aria-label` value must be assigned to the toggle to make it accessible._
+    _Notice: If the toggle contains only an icon, an `aria-label` value must be assigned to the toggle to make it accessible._
   </C.Property>
   <C.Property @name="iconPosition" @type="enum" @values={{array "leading" "trailing"}} @default="trailing">
     Positions the icon before or after the text.
@@ -105,7 +114,7 @@ Most of the arguments are forwarded as `anchoredPositionOptions` to the underlyi
     Placement for the preferred starting position of the tooltip's bubble relative to the toggle element.
     <br />
     <br />
-    _Note: If `@enableCollisionDetection` is set, the bubble will automatically shift position to remain visible when near the edges of the screen regardless of the starting placement._
+    _Notice: If `@enableCollisionDetection` is set, the bubble will automatically shift position to remain visible when near the edges of the screen regardless of the starting placement._
   </C.Property>
   <C.Property @name="offset" @type="number|object" @default="12">
     A number that represents the “distance” between the tooltip's bubble and the toggle element (used to control the relative position of the arrow in relation to the toggle). An object can also be passed, which enables you to individually configure a different axis.
