@@ -4,7 +4,7 @@
 
 Given the complexity and level of custom code required to use this component, it is not possible to cover all the possible use cases in this documentation.
 
-If you need assistance implementing a key-value input pattern using this component, or migrate an existing one, [contact the Design Systems Team](/about/support) for support.
+If you need assistance implementing a key-value input pattern or migrating an existing one, [contact the Design Systems Team](/about/support) for support.
 
 !!!
 
@@ -66,11 +66,11 @@ If a row contains a read-only or required value that cannot be removed, omit the
 
 !!! Info
 
-Out of the box, the Key Value Inputs component provides only the overall layout and the UI elements it's made of. The component doesn't come with pre-defined interactions or UX patterns built-in in code. These are left to the consumers to implement, case by case , following the [general guidance described in the guidelines](/components/form/key-value-inputs?tab=guidelines).
+Out of the box, the Key Value Inputs component only provides UI elements in a predetermined layout. This component doesn't come with pre-defined interactions or UX patterns built into the code. These are left to the consumers to implement case by case following our [guidelines](/components/form/key-value-inputs?tab=guidelines).
 
 !!!
 
-Below we showcase a couple of examples of common patterns. They should be used as starting point, and adapted to the actual context and needs.
+Below we showcase a couple of examples of common patterns. They should be used as starting point and adapted to the actual context and needs.
 
 ### Updating the rows
 
