@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import { fontFamilies, fontWeights, scale, styles } from '@carbon/type';
+import { fontFamilies, fontWeights, scale, styles } from '@carbon-v11/type';
 
 import { convertObjectToDtcgFormat } from './convertObjectToDtcgFormat.ts';
 import { saveCarbonDtcgTokensAsJsonFile } from './saveCarbonDtcgTokensAsJsonFile.ts';

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import { durationFast01, durationFast02, durationModerate01, durationModerate02, durationSlow01, durationSlow02, easings } from '@carbon/motion';
+import { durationFast01, durationFast02, durationModerate01, durationModerate02, durationSlow01, durationSlow02, easings } from '@carbon-v11/motion';
 
 import { convertObjectToDtcgFormat } from './convertObjectToDtcgFormat.ts';
 import { saveCarbonDtcgTokensAsJsonFile } from './saveCarbonDtcgTokensAsJsonFile.ts';

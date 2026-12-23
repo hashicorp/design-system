@@ -489,24 +489,24 @@ importers:
 
   packages/tokens:
     devDependencies:
-      '@carbon/colors':
-        specifier: ^11.55.0
-        version: 11.55.0
+      '@carbon-v11/colors':
+        specifier: npm:@carbon/colors@^11.55.0
+        version: '@carbon/colors@11.55.0'
+      '@carbon-v11/layout':
+        specifier: npm:@carbon/layout@^11.56.0
+        version: '@carbon/layout@11.56.0'
+      '@carbon-v11/motion':
+        specifier: npm:@carbon/motion@^11.49.0
+        version: '@carbon/motion@11.49.0'
+      '@carbon-v11/themes':
+        specifier: npm:@carbon/themes@^11.78.0
+        version: '@carbon/themes@11.78.0'
+      '@carbon-v11/type':
+        specifier: npm:@carbon/type@^11.64.0
+        version: '@carbon/type@11.64.0'
       '@carbon/grid':
         specifier: ^11.59.0
         version: 11.59.0
-      '@carbon/layout':
-        specifier: ^11.56.0
-        version: 11.56.0
-      '@carbon/motion':
-        specifier: ^11.49.0
-        version: 11.49.0
-      '@carbon/themes':
-        specifier: ^11.78.0
-        version: 11.78.0
-      '@carbon/type':
-        specifier: ^11.64.0
-        version: 11.64.0
       '@cnakazawa/watch':
         specifier: ^1.0.4
         version: 1.0.4

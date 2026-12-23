@@ -8,7 +8,7 @@ type Args = { key?: string; value: unknown; type: string; group?: string };
 
 import type { CarbonDesignTokens, CarbonDesignToken } from './@types/CarbonDesignTokens.d.ts'
 
-import { baseFontSize } from '@carbon/layout';
+import { baseFontSize } from '@carbon-v11/layout';
 
 export const dimensionRegex: RegExp = /^([+-]?\d+(?:\.\d+)?)(?:(px|rem|em|%|vw|vh|vmin|vmax)|)$/;
 

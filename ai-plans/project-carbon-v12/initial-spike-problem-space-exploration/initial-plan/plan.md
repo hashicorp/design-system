@@ -84,7 +84,7 @@ HDS codebase alias counts at the time of the initial investigation (before the `
 
 ### 2.3 Verified in `hashicorp/design-system` (`packages/tokens`)
 - **Current extraction (`packages/tokens/scripts/extract-carbon-tokens.ts` & `extract-carbon-parts/*`)**:
-  - Imports directly from bare specifiers `@carbon/colors`, `@carbon/motion`, `@carbon/layout`, `@carbon/type`, and `@carbon/themes` (including `{ baseFontSize } from '@carbon/layout'` inside `convertObjectToDtcgFormat.ts`).
+  - Imports the `@carbon-v11/colors`, `@carbon-v11/motion`, `@carbon-v11/layout`, `@carbon-v11/type`, and `@carbon-v11/themes` npm aliases (including `{ baseFontSize }` inside `convertObjectToDtcgFormat.ts`).
   - `saveCarbonDtcgTokensAsJsonFile.ts` hardcodes top-level key `"carbon-v11"` and `destinationCarbonFolder`.
   - `extractThemes.ts` classifies string values starting only with `#` or `rgb` as `$type: "color"`.
 - **Current Carbon alias usage (`packages/tokens/src/{global,products}`)**:

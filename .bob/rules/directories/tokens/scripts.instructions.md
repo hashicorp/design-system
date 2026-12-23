@@ -76,6 +76,7 @@ Cloud email builds generate `tokens.scss` and helper files under `dist/cloud-ema
 
 [extract-carbon-tokens.ts](../../../../packages/tokens/scripts/extract-carbon-tokens.ts) empties `src/carbon-extracted/v11/` and regenerates Carbon v11 color, motion, layout, typography, and theme inputs.
 These inputs use the `carbon-v11` root key; reference them as `{carbon-v11...}` in hand-authored tokens.
+The v11 extractor imports its Carbon dependencies using the `@carbon-v11/*` package aliases.
 
 Run extraction only when intentionally refreshing those inputs. Never manually edit the generated JSON, normalize its names to Helios conventions, or treat its structure as the format for hand-authored tokens. Extraction is distinct from the normal token build.
 

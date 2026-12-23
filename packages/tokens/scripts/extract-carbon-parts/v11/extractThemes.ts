@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import { themes, buttonTokens, contentSwitcherTokens, notificationTokens, statusTokens, tagTokens } from '@carbon/themes';
+import { themes, buttonTokens, contentSwitcherTokens, notificationTokens, statusTokens, tagTokens } from '@carbon-v11/themes';
 
 import { CarbonDesignToken } from './@types/CarbonDesignTokens.js';
 
