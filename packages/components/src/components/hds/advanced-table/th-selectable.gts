@@ -48,7 +48,10 @@ export interface HdsAdvancedTableThSelectableSignature {
     selectionKey?: string;
     selectionScope?: HdsAdvancedTableScope;
     sortBySelectedOrder?: HdsAdvancedTableThSortOrder;
-    willDestroy?: (selectionKey?: string) => void;
+    willDestroy?: (
+      selectionKey?: string,
+      checkbox?: HdsFormCheckboxBaseSignature['Element']
+    ) => void;
     isStickyColumn?: boolean;
     isStickyColumnPinned?: boolean;
   };
@@ -110,7 +113,7 @@ export default class HdsAdvancedTableThSelectable extends Component<HdsAdvancedT
 
       return () => {
         if (typeof willDestroy === 'function') {
-          willDestroy(selectionKey);
+          willDestroy(selectionKey, checkbox);
         }
       };
     }

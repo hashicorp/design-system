@@ -240,6 +240,11 @@ export default class HdsAdvancedTable<
   @tracked private _isSelectAllCheckboxSelected?: boolean = undefined;
   @tracked private _tableHeight = 0;
   private _selectableRows: HdsAdvancedTableSelectableRow[] = [];
+  // a row's checkbox unregisters and registers again when its `@selectionKey` changes, so this keeps its position
+  private _lastRemovedRow?: {
+    checkbox: HdsFormCheckboxBaseSignature['Element'];
+    index: number;
+  };
   private _isBulkSelectionChange = false;
   private _captionId = 'caption-' + guidFor(this);
   private _scrollHandler!: (event: Event) => void;
@@ -897,26 +902,44 @@ export default class HdsAdvancedTable<
     selectionKey?: string
   ): void {
     if (selectionKey) {
-      this._selectableRows.push({ selectionKey, checkbox });
+      const row = { selectionKey, checkbox };
+
+      if (this._lastRemovedRow?.checkbox === checkbox) {
+        this._selectableRows.splice(this._lastRemovedRow.index, 0, row);
+      } else {
+        this._selectableRows.push(row);
+      }
     }
+
+    this._lastRemovedRow = undefined;
     this.setSelectAllState();
   }
 
   @action
-  willDestroyRowCheckbox(selectionKey?: string): void {
+  willDestroyRowCheckbox(
+    selectionKey?: string,
+    checkbox?: HdsFormCheckboxBaseSignature['Element']
+  ): void {
     if (selectionKey === undefined) {
       return;
     }
 
-    const index = this._selectableRows.findIndex(
-      (row) => row.selectionKey === selectionKey
+    // match the checkbox when available, since two rows can briefly share a key while a reused row is re-keyed
+    const index = this._selectableRows.findIndex((row) =>
+      checkbox !== undefined
+        ? row.checkbox === checkbox
+        : row.selectionKey === selectionKey
     );
 
     if (index === -1) {
       return;
     }
 
-    this._selectableRows.splice(index, 1);
+    const [removedRow] = this._selectableRows.splice(index, 1);
+
+    if (removedRow !== undefined) {
+      this._lastRemovedRow = { checkbox: removedRow.checkbox, index };
+    }
 
     this.setSelectAllState();
   }
