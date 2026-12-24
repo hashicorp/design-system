@@ -218,6 +218,67 @@ module('Integration | Component | hds/code-editor/index', function (hooks) {
       .doesNotHaveAttribute('aria-labelledby');
   });
 
+  test('it keeps the title ID in aria-labelledby when the title is replaced by another one with the same ID', async function (assert) {
+    const context = new TrackedObject({ showFirst: true });
+
+    await render(
+      <template>
+        <HdsCodeEditor as |CE|>
+          {{#if context.showFirst}}
+            <CE.Title>First Title</CE.Title>
+          {{else}}
+            <CE.Title>Second Title</CE.Title>
+          {{/if}}
+        </HdsCodeEditor>
+      </template>,
+    );
+    const titleId = find('.hds-code-editor__title')?.id ?? '';
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .hasAttribute('aria-labelledby', titleId);
+
+    context.showFirst = false;
+    await settled();
+
+    assert
+      .dom('.hds-code-editor__title')
+      .hasText('Second Title')
+      .hasAttribute('id', titleId);
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .hasAttribute('aria-labelledby', titleId);
+  });
+  test('it keeps the description ID in aria-describedby when the description is replaced by another one with the same ID', async function (assert) {
+    const context = new TrackedObject({ showFirst: true });
+
+    await render(
+      <template>
+        <HdsCodeEditor @ariaLabel="code editor" as |CE|>
+          {{#if context.showFirst}}
+            <CE.Description>First Description</CE.Description>
+          {{else}}
+            <CE.Description>Second Description</CE.Description>
+          {{/if}}
+        </HdsCodeEditor>
+      </template>,
+    );
+    const descriptionId = find('.hds-code-editor__description')?.id ?? '';
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .hasAttribute('aria-describedby', descriptionId);
+
+    context.showFirst = false;
+    await settled();
+
+    assert
+      .dom('.hds-code-editor__description')
+      .hasText('Second Description')
+      .hasAttribute('id', descriptionId);
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .hasAttribute('aria-describedby', descriptionId);
+  });
+
   // yielded block content
   test('it should render custom content in the toolbar when provided', async function (assert) {
     await render(

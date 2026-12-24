@@ -66,6 +66,9 @@ export default class HdsCodeEditor extends Component<HdsCodeEditorSignature> {
   @tracked private _value;
   @tracked private _titleId: string | undefined;
   @tracked private _descriptionId: string | undefined;
+  // a replacement title or description can reuse the same default ID, so cleanup compares elements
+  private _titleElement?: HdsCodeEditorTitleSignature['Element'];
+  private _descriptionElement?: HdsCodeEditorDescriptionSignature['Element'];
 
   private _id = guidFor(this);
 
@@ -140,27 +143,32 @@ export default class HdsCodeEditor extends Component<HdsCodeEditorSignature> {
   registerTitleElement = (
     element: HdsCodeEditorTitleSignature['Element']
   ): void => {
+    this._titleElement = element;
     this._titleId = element.id;
   };
 
   registerDescriptionElement = (
     element: HdsCodeEditorDescriptionSignature['Element']
   ): void => {
+    this._descriptionElement = element;
     this._descriptionId = element.id;
   };
 
   unregisterTitleElement = (
     element: HdsCodeEditorTitleSignature['Element']
   ): void => {
-    const { id } = element;
-
     // deferred because the ID was already read in the render that removes the title
     // eslint-disable-next-line ember/no-runloop
     schedule('afterRender', (): void => {
-      if (this.isDestroying || this.isDestroyed || this._titleId !== id) {
+      if (
+        this.isDestroying ||
+        this.isDestroyed ||
+        this._titleElement !== element
+      ) {
         return;
       }
 
+      this._titleElement = undefined;
       this._titleId = undefined;
     });
   };
@@ -168,15 +176,18 @@ export default class HdsCodeEditor extends Component<HdsCodeEditorSignature> {
   unregisterDescriptionElement = (
     element: HdsCodeEditorDescriptionSignature['Element']
   ): void => {
-    const { id } = element;
-
     // deferred because the ID was already read in the render that removes the description
     // eslint-disable-next-line ember/no-runloop
     schedule('afterRender', (): void => {
-      if (this.isDestroying || this.isDestroyed || this._descriptionId !== id) {
+      if (
+        this.isDestroying ||
+        this.isDestroyed ||
+        this._descriptionElement !== element
+      ) {
         return;
       }
 
+      this._descriptionElement = undefined;
       this._descriptionId = undefined;
     });
   };
