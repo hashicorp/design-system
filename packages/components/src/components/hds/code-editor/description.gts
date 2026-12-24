@@ -6,6 +6,8 @@
 import Component from '@glimmer/component';
 // eslint-disable-next-line ember/no-at-ember-render-modifiers
 import didInsert from '@ember/render-modifiers/modifiers/did-insert';
+// eslint-disable-next-line ember/no-at-ember-render-modifiers
+import willDestroy from '@ember/render-modifiers/modifiers/will-destroy';
 
 import HdsTextBody from '../text/body.gts';
 
@@ -16,6 +18,7 @@ export interface HdsCodeEditorDescriptionSignature {
   Args: {
     editorId: string;
     onInsert: (element: HdsCodeEditorDescriptionElement) => void;
+    onRemove?: (element: HdsCodeEditorDescriptionElement) => void;
   };
   Blocks: {
     default: [];
@@ -26,6 +29,11 @@ export interface HdsCodeEditorDescriptionSignature {
 export default class HdsCodeEditorDescription extends Component<HdsCodeEditorDescriptionSignature> {
   private _id = `${this.args.editorId}-description`;
 
+  onRemove = (element: HdsCodeEditorDescriptionElement): void => {
+    // notice: this is a guard used to prevent triggering an error when the component is used as standalone element
+    this.args.onRemove?.(element);
+  };
+
   <template>
     <HdsTextBody
       id={{this._id}}
@@ -33,6 +41,7 @@ export default class HdsCodeEditorDescription extends Component<HdsCodeEditorDes
       @tag="p"
       @size="100"
       {{didInsert @onInsert}}
+      {{willDestroy this.onRemove}}
       ...attributes
     >
       {{yield}}

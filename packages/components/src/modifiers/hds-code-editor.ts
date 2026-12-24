@@ -191,6 +191,10 @@ export default class HdsCodeEditorModifier extends Modifier<HdsCodeEditorSignatu
   blurHandler!: (event: FocusEvent) => void;
   intersectionObserver!: IntersectionObserver;
   mutationObserver!: MutationObserver;
+  lintingDescriptionElement?: HTMLParagraphElement;
+
+  // the latest arguments, since the setup is async and they can change before it finishes
+  private _named!: NamedArgs<HdsCodeEditorSignature>;
 
   lineWrappingCompartment = new Compartment();
 
@@ -212,14 +216,33 @@ export default class HdsCodeEditorModifier extends Modifier<HdsCodeEditorSignatu
     positional: PositionalArgs<HdsCodeEditorSignature>,
     named: NamedArgs<HdsCodeEditorSignature>
   ): void {
-    const { hasLineWrapping = false } = named;
+    const {
+      ariaDescribedBy,
+      ariaLabel,
+      ariaLabelledBy,
+      hasLineWrapping = false,
+    } = named;
 
-    // if the editor already exists, update the line wrapping
+    this._named = named;
+
+    // if the editor already exists, update the line wrapping and the aria attributes
     if (this.editor) {
       this.editor.dispatch({
         effects: this.lineWrappingCompartment.reconfigure(
           hasLineWrapping ? EditorView.lineWrapping : []
         ),
+      });
+
+      warn(
+        '`hds-code-editor` modifier - Either `ariaLabel` or `ariaLabelledBy` must be provided',
+        ariaLabel !== undefined || ariaLabelledBy !== undefined,
+        { id: 'hds-code-editor.missing-aria-label' }
+      );
+
+      this._setupEditorAriaAttributes(this.editor, {
+        ariaDescribedBy,
+        ariaLabel,
+        ariaLabelledBy,
       });
     }
     // if the editor does not exist, setup the editor
@@ -263,6 +286,10 @@ export default class HdsCodeEditorModifier extends Modifier<HdsCodeEditorSignatu
     (inputElement as HTMLElement).addEventListener('blur', this.blurHandler);
   }
 
+  private _getEditorTextbox(editor: EditorViewType): HTMLElement | null {
+    return editor.dom.querySelector('[role="textbox"]');
+  }
+
   private _setupEditorAriaLabel(
     editor: EditorViewType,
     {
@@ -273,19 +300,17 @@ export default class HdsCodeEditorModifier extends Modifier<HdsCodeEditorSignatu
       'ariaLabel' | 'ariaLabelledBy'
     >
   ) {
-    assert(
-      '`hds-code-editor` modifier - Either `ariaLabel` or `ariaLabelledBy` must be provided',
-      ariaLabel !== undefined || ariaLabelledBy !== undefined
-    );
+    const textbox = this._getEditorTextbox(editor);
 
     if (ariaLabel !== undefined) {
-      editor.dom
-        .querySelector('[role="textbox"]')
-        ?.setAttribute('aria-label', ariaLabel);
+      textbox?.setAttribute('aria-label', ariaLabel);
+      textbox?.removeAttribute('aria-labelledby');
     } else if (ariaLabelledBy !== undefined) {
-      editor.dom
-        .querySelector('[role="textbox"]')
-        ?.setAttribute('aria-labelledby', ariaLabelledBy);
+      textbox?.setAttribute('aria-labelledby', ariaLabelledBy);
+      textbox?.removeAttribute('aria-label');
+    } else {
+      textbox?.removeAttribute('aria-label');
+      textbox?.removeAttribute('aria-labelledby');
     }
   }
 
@@ -293,32 +318,25 @@ export default class HdsCodeEditorModifier extends Modifier<HdsCodeEditorSignatu
     editor: EditorViewType,
     {
       ariaDescribedBy,
-      lintingDescriptionElement,
-    }: {
-      ariaDescribedBy?: string;
-      lintingDescriptionElement?: HTMLParagraphElement;
-    }
+    }: Pick<HdsCodeEditorSignature['Args']['Named'], 'ariaDescribedBy'>
   ) {
-    if (
-      ariaDescribedBy === undefined &&
-      lintingDescriptionElement === undefined
-    ) {
-      return;
-    }
-
     const ariaDescribedByArray = [];
 
     if (ariaDescribedBy !== undefined) {
       ariaDescribedByArray.push(ariaDescribedBy);
     }
 
-    if (lintingDescriptionElement !== undefined) {
-      ariaDescribedByArray.push(lintingDescriptionElement.id);
+    if (this.lintingDescriptionElement !== undefined) {
+      ariaDescribedByArray.push(this.lintingDescriptionElement.id);
     }
 
-    editor.dom
-      .querySelector('[role="textbox"]')
-      ?.setAttribute('aria-describedby', ariaDescribedByArray.join(' '));
+    const textbox = this._getEditorTextbox(editor);
+
+    if (ariaDescribedByArray.length > 0) {
+      textbox?.setAttribute('aria-describedby', ariaDescribedByArray.join(' '));
+    } else {
+      textbox?.removeAttribute('aria-describedby');
+    }
   }
 
   private _createLintingDescriptionElement(): HTMLParagraphElement {
@@ -345,17 +363,13 @@ export default class HdsCodeEditorModifier extends Modifier<HdsCodeEditorSignatu
       ariaDescribedBy,
       ariaLabel,
       ariaLabelledBy,
-      lintingDescriptionElement,
     }: Pick<
       HdsCodeEditorSignature['Args']['Named'],
       'ariaDescribedBy' | 'ariaLabel' | 'ariaLabelledBy'
-    > & { lintingDescriptionElement?: HTMLParagraphElement }
+    >
   ) {
     this._setupEditorAriaLabel(editor, { ariaLabel, ariaLabelledBy });
-    this._setupEditorAriaDescribedBy(editor, {
-      ariaDescribedBy,
-      lintingDescriptionElement,
-    });
+    this._setupEditorAriaDescribedBy(editor, { ariaDescribedBy });
   }
 
   private _loadLanguageExtensionsTask = task(
@@ -636,9 +650,6 @@ export default class HdsCodeEditorModifier extends Modifier<HdsCodeEditorSignatu
           onInput,
           onLint,
           onSetup,
-          ariaDescribedBy,
-          ariaLabel,
-          ariaLabelledBy,
           cspNonce,
           extraKeys,
           hasLineWrapping,
@@ -678,24 +689,29 @@ export default class HdsCodeEditorModifier extends Modifier<HdsCodeEditorSignatu
           this._setupEditorBlurHandler(element, onBlur);
         }
 
-        let lintingDescriptionElement: HTMLParagraphElement | null = null;
-
         if (
           isLintingEnabled &&
           language !== undefined &&
           LANGUAGES[language]?.loadLinter !== undefined
         ) {
           // insert a new dom element above the editor
-          lintingDescriptionElement = this._createLintingDescriptionElement();
+          this.lintingDescriptionElement =
+            this._createLintingDescriptionElement();
 
           this._setupEditorMutationObserver();
         }
+
+        const { ariaDescribedBy, ariaLabel, ariaLabelledBy } = this._named;
+
+        assert(
+          '`hds-code-editor` modifier - Either `ariaLabel` or `ariaLabelledBy` must be provided',
+          ariaLabel !== undefined || ariaLabelledBy !== undefined
+        );
 
         this._setupEditorAriaAttributes(editor, {
           ariaDescribedBy,
           ariaLabel,
           ariaLabelledBy,
-          lintingDescriptionElement: lintingDescriptionElement ?? undefined,
         });
 
         onSetup?.(this.editor);

@@ -84,6 +84,30 @@ module('Integration | Component | hds/code-editor/index', function (hooks) {
       .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
       .hasAttribute('aria-labelledby', 'test-title');
   });
+  test('it removes the title ID from aria-labelledby when the title is removed', async function (assert) {
+    const context = new TrackedObject({ showTitle: true });
+
+    await render(
+      <template>
+        <HdsCodeEditor as |CE|>
+          {{#if context.showTitle}}
+            <CE.Title id="test-title">Test Title</CE.Title>
+          {{/if}}
+        </HdsCodeEditor>
+      </template>,
+    );
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .hasAttribute('aria-labelledby', 'test-title');
+
+    context.showTitle = false;
+    await settled();
+
+    assert.dom('#test-title').doesNotExist();
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .doesNotHaveAttribute('aria-labelledby');
+  });
 
   // description
   test('it should render the component with a description', async function (assert) {
@@ -115,6 +139,144 @@ module('Integration | Component | hds/code-editor/index', function (hooks) {
     assert
       .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
       .hasAttribute('aria-describedby', 'test-description');
+  });
+  test('it removes the description ID from aria-describedby when the description is removed', async function (assert) {
+    const context = new TrackedObject({ showDescription: true });
+
+    await render(
+      <template>
+        <HdsCodeEditor @ariaLabel="code editor" as |CE|>
+          {{#if context.showDescription}}
+            <CE.Description id="test-description">
+              Test Description
+            </CE.Description>
+          {{/if}}
+        </HdsCodeEditor>
+      </template>,
+    );
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .hasAttribute('aria-describedby', 'test-description');
+
+    context.showDescription = false;
+    await settled();
+
+    assert.dom('#test-description').doesNotExist();
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .doesNotHaveAttribute('aria-describedby');
+  });
+
+  test('it adds the description ID to aria-describedby when the description is added after the editor is set up', async function (assert) {
+    const context = new TrackedObject({ showDescription: false });
+
+    await render(
+      <template>
+        <HdsCodeEditor @ariaLabel="code editor" as |CE|>
+          {{#if context.showDescription}}
+            <CE.Description id="test-description">
+              Test Description
+            </CE.Description>
+          {{/if}}
+        </HdsCodeEditor>
+      </template>,
+    );
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .doesNotHaveAttribute('aria-describedby');
+
+    context.showDescription = true;
+    await settled();
+
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .hasAttribute('aria-describedby', 'test-description');
+  });
+  test('it uses `@ariaLabel` instead of the title ID when `@ariaLabel` is set after the editor is set up', async function (assert) {
+    const context = new TrackedObject<{ ariaLabel?: string }>({
+      ariaLabel: undefined,
+    });
+
+    await render(
+      <template>
+        <HdsCodeEditor @ariaLabel={{context.ariaLabel}} as |CE|>
+          <CE.Title id="test-title">Test Title</CE.Title>
+        </HdsCodeEditor>
+      </template>,
+    );
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .hasAttribute('aria-labelledby', 'test-title')
+      .doesNotHaveAttribute('aria-label');
+
+    context.ariaLabel = 'code editor';
+    await settled();
+
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .hasAttribute('aria-label', 'code editor')
+      .doesNotHaveAttribute('aria-labelledby');
+  });
+
+  test('it keeps the title ID in aria-labelledby when the title is replaced by another one with the same ID', async function (assert) {
+    const context = new TrackedObject({ showFirst: true });
+
+    await render(
+      <template>
+        <HdsCodeEditor as |CE|>
+          {{#if context.showFirst}}
+            <CE.Title>First Title</CE.Title>
+          {{else}}
+            <CE.Title>Second Title</CE.Title>
+          {{/if}}
+        </HdsCodeEditor>
+      </template>,
+    );
+    const titleId = find('.hds-code-editor__title')?.id ?? '';
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .hasAttribute('aria-labelledby', titleId);
+
+    context.showFirst = false;
+    await settled();
+
+    assert
+      .dom('.hds-code-editor__title')
+      .hasText('Second Title')
+      .hasAttribute('id', titleId);
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .hasAttribute('aria-labelledby', titleId);
+  });
+  test('it keeps the description ID in aria-describedby when the description is replaced by another one with the same ID', async function (assert) {
+    const context = new TrackedObject({ showFirst: true });
+
+    await render(
+      <template>
+        <HdsCodeEditor @ariaLabel="code editor" as |CE|>
+          {{#if context.showFirst}}
+            <CE.Description>First Description</CE.Description>
+          {{else}}
+            <CE.Description>Second Description</CE.Description>
+          {{/if}}
+        </HdsCodeEditor>
+      </template>,
+    );
+    const descriptionId = find('.hds-code-editor__description')?.id ?? '';
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .hasAttribute('aria-describedby', descriptionId);
+
+    context.showFirst = false;
+    await settled();
+
+    assert
+      .dom('.hds-code-editor__description')
+      .hasText('Second Description')
+      .hasAttribute('id', descriptionId);
+    assert
+      .dom('.hds-code-editor__editor .cm-editor [role="textbox"]')
+      .hasAttribute('aria-describedby', descriptionId);
   });
 
   // yielded block content
@@ -211,6 +373,41 @@ module('Integration | Component | hds/code-editor/index', function (hooks) {
     assert
       .dom('.cm-editor [role="textbox"]')
       .hasAria('describedby', `test-description ${instructionsId}`);
+  });
+
+  test('it keeps the linting instructions in aria-describedby when the description is removed', async function (assert) {
+    const context = new TrackedObject({ showDescription: true });
+
+    await render(
+      <template>
+        <HdsCodeEditor
+          @ariaLabel="code editor"
+          @language="json"
+          @isLintingEnabled={{true}}
+          as |CE|
+        >
+          {{#if context.showDescription}}
+            <CE.Description id="test-description">Test Description</CE.Description>
+          {{/if}}
+        </HdsCodeEditor>
+      </template>,
+    );
+
+    await waitFor('.cm-editor');
+
+    const editor = find('.hds-code-editor__editor');
+    const instructionsId = `lint-panel-instructions-${editor?.id}`;
+
+    assert
+      .dom('.cm-editor [role="textbox"]')
+      .hasAria('describedby', `test-description ${instructionsId}`);
+
+    context.showDescription = false;
+    await settled();
+
+    assert
+      .dom('.cm-editor [role="textbox"]')
+      .hasAria('describedby', instructionsId);
   });
 
   // @hasFullScreenButton
