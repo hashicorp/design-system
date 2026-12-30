@@ -16,19 +16,19 @@
 
 Toggles come in two variant types: **button** and **icon**.
 
-![Example of the two toggle variant types](/assets/components/dropdown/dropdown-toggle-types.png)
+![](/assets/components/dropdown/dropdown-toggle-types.png)
 
 ### Toggle size
 
 ToggleButtons come in two sizes: **small** and **medium**. This allows for placement in ButtonSets with buttons of the same size.
 
-![Example of the two toggle button sizes](/assets/components/dropdown/dropdown-toggle-button-sizes.png)
+![](/assets/components/dropdown/dropdown-toggle-button-sizes.png)
 
 ToggleIcons come in two sizes: **small** and **medium**.
 
 While we provide a small size variant, we recommend only using this for the Overflow menu within [Tables](/components/table/table) because the icons and images can become unrecognizable in smaller sizes.
 
-![Example of the two toggle button sizes](/assets/components/dropdown/dropdown-toggle-icon-sizes.png)
+![](/assets/components/dropdown/dropdown-toggle-icon-sizes.png)
 
 ### Chevron usage
 
@@ -36,11 +36,11 @@ Open Toggles use icon `chevron-up`, while closed Toggles use `chevron-down`.
 
 ToggleButtons require a visible chevron to indicate interactivity and provide distinction between Dropdowns and standard Buttons.
 
-![Example of open and closed dropdowns](/assets/components/dropdown/dropdown-button-chevrons.png)
+![](/assets/components/dropdown/dropdown-button-chevrons.png)
 
 We strongly recommend providing visible chevrons on most instances of ToggleIcons to indicate interactivity. That said, it’s common to see ToggleIcons that use the `more-horizontal` icon without chevrons. Their placement, usually in the last column of a [Table](/components/table/table), is typically indicative of this type of interaction.
 
-![Example of open and closed dropdowns](/assets/components/dropdown/dropdown-icon-chevrons.png)
+![](/assets/components/dropdown/dropdown-icon-chevrons.png)
 
 ## List
 
@@ -48,7 +48,7 @@ We strongly recommend providing visible chevrons on most instances of ToggleIcon
 
 Lists can be positioned to the left or right of the Toggle, and above or below the Toggle to fit more appropriately within the UI. Collision detection can be enabled to automatically adapt the list position relative to the viewport.
 
-![Dropdown list placement examples](/assets/components/dropdown/dropdown-placement.png)
+![](/assets/components/dropdown/dropdown-placement.png)
 
 ### List size
 
@@ -56,7 +56,7 @@ Lists can be positioned to the left or right of the Toggle, and above or below t
 
 By default, Lists have a minimum width of 200px and a maximum width of 400px. This means if there’s a long string in a ListItem, the List will automatically expand up to 400px to accommodate the content before it wraps.
 
-![Dropdown menu at 200px wide](/assets/components/dropdown/dropdown-menu-min-width.png)
+![](/assets/components/dropdown/dropdown-menu-min-width.png)
 
 If you do not want the width of the List to expand automatically to accommodate the widest ListItem, you can indicate a specific width between 200px–400px.
 
@@ -93,7 +93,7 @@ Use Interactive ListItems for actions (buttons) or links.
 - Use `Interactive - Critical` for destructive actions.
 - Use `Interactive - Action` for everything else.
 
-![Interactive ListItem types](/assets/components/dropdown/dropdown-listitem-types-interactive.png)
+![](/assets/components/dropdown/dropdown-listitem-types-interactive.png)
 
 #### Selection ListItems
 
@@ -103,33 +103,33 @@ Selection ListItems allow the user to select one or more options within a Dropdo
 - Use `Checkbox` for multi-selection within a form or larger filter pattern.
 - Use `Radio` for single selection within a form or larger filter pattern.
 
-![Selection ListItem types](/assets/components/dropdown/dropdown-listitem-types-selection.png)
+![](/assets/components/dropdown/dropdown-listitem-types-selection.png)
 
 !!! Do
 
 Use `Checkmark` for context switching.
 
-![Example of proper checkmark list items](/assets/components/dropdown/dropdown-context-switcher-do.png)
+![An app switcher dropdown with a checkmark to indicate the current app.](/assets/components/dropdown/dropdown-context-switcher-do.png)
 !!!
 
 !!! Dont
 
 Don't use `Checkmark` instead of `Radio` in larger filter patterns.
 
-![Example of incorrect checkmark list items](/assets/components/dropdown/dropdown-interactive-filter-dont.png)
+![Edition dropdown in a filter bar where the selected edition is indicated with a checkmark.](/assets/components/dropdown/dropdown-interactive-filter-dont.png)
 !!!
 
 #### Non-interactive ListItems
 
 Non-interactive ListItems help provide structure and context to a Dropdown. Types include: `Description`, `Loading`, `Separator`, and `Title`.
 
-![Non-interactive ListItem types](/assets/components/dropdown/dropdown-listitem-types-noninteractive.png)
+![](/assets/components/dropdown/dropdown-listitem-types-noninteractive.png)
 
 !!! Do
 
 Users may not understand why something is taking additional time to load. If possible, determine what should be displayed prior to the user opening the dropdown (e.g., on page load). If that is not possible, provide an informative loading message.
 
-![Example of loading list item](/assets/components/dropdown/dropdown-loading-do.png)
+![Loading list item with text "Checking permissions".](/assets/components/dropdown/dropdown-loading-do.png)
 !!!
 
 #### Generic ListItems
@@ -141,7 +141,7 @@ The Generic ListItem allows you to add generic content in place of a ListItem. I
 Be careful not to misuse or overuse the Generic ListItem. Relying on this escape hatch too often could result in an overly complex Dropdown.
 !!!
 
-![Generic ListItem type](/assets/components/dropdown/dropdown-listitem-types-generic.png)
+![](/assets/components/dropdown/dropdown-listitem-types-generic.png)
 
 ### Icon usage
 
@@ -153,14 +153,14 @@ However, icons can add value when they reinforce the content or indicate externa
 
 Avoid inconsistent icon use within the same List.
 
-![Dropdown use case examples](/assets/components/dropdown/dropdown-icon-usage-dont.png)
+![Dropdown with 3 items and only 1 has an icon](/assets/components/dropdown/dropdown-icon-usage-dont.png)
 !!!
 
 !!! Do
 
 Use icons consistently. Doing so keeps the text aligned so the eye can scan the list of options more easily.
 
-![Dropdown use case examples](/assets/components/dropdown/dropdown-icon-usage-do.png)
+![A dropdown with 3 items where all 3 have icons. Another dropdown with 3 items where none of them have icons.](/assets/components/dropdown/dropdown-icon-usage-do.png)
 !!!
 
 ### Badge usage
@@ -171,7 +171,7 @@ Use icons consistently. Doing so keeps the text aligned so the eye can scan the 
 - When an item has vital information that users should be able to see at a glance, i.e., a unique status.
 - When an item should be distinguished from others in the list, e.g., an item view is Public vs Private.
 
-![Dropdown width badges in various places](/assets/components/dropdown/dropdown-interactive-badge-example.png)
+![](/assets/components/dropdown/dropdown-interactive-badge-example.png)
 
 !!! Info
 
@@ -188,10 +188,10 @@ We recommend adding a second confirmation layer after the user clicks “Delete�
 
 !!! Do
 
-![example of how to use a second confirmation layer](/assets/components/dropdown/dropdown-example-do.png)
+![Selecting Delete key opens a separate confirmation Modal that asks the user to type "delete".](/assets/components/dropdown/dropdown-example-do.png)
 !!!
 
 !!! Dont
 
-![example of how not to use a second confirmation layer](/assets/components/dropdown/dropdown-example-dont.png)
+![Selecting Delete key displays confirmation controls inside the Dropdown.](/assets/components/dropdown/dropdown-example-dont.png)
 !!!
