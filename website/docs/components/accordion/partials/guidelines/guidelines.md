@@ -40,21 +40,21 @@ While similar in functionality and interaction, the Accordion and Reveal are mea
 
 Use the Accordion when you need to display content in different sections that have a sequential or hierarchical relationship between them.
 
-![Accordion with basic content](/assets/components/accordion/usage-do.png =770x*)
+![An Accordion with five sections about getting a professional certification.](/assets/components/accordion/usage-do.png =770x*)
 !!!
 
 !!! Dont
 
 Don’t use the Accordion when you need to display a single piece of content that can expand and collapse. Use the [Reveal](/components/reveal) instead.
 
-![Accordion with basic content](/assets/components/accordion/usage-do-not.png =770x*)
+![A Network Configuration form with the "Show recommendations" disclosure expanded beneath the CIDR block field.](/assets/components/accordion/usage-do-not.png =770x*)
 !!!
 
 !!! Do
 
 Use the Accordion when the toggle or the content is relatively complex.
 
-![Accordion with complex content](/assets/components/accordion/usage-do-complex.png =770x*)
+![An expanded event-log Accordion item shows its level, timestamp, event ID, and Copy event as JSON control.](/assets/components/accordion/usage-do-complex.png =770x*)
 !!!
 
 ## Sizes
@@ -89,7 +89,7 @@ Use the `flush` variant where space is limited such as within a [Card](/componen
 
 !!! Do
 
-![Example of recommended usage of the Flush variant](/assets/components/accordion/accordion-flush-example.png)
+![Flush Accordion uses less padding, it can fit in a narrow side panel next to table.](/assets/components/accordion/accordion-flush-example.png)
 !!!
 
 ## Toggle
@@ -112,7 +112,7 @@ Use `containsInteractive` when nesting interactive content in the toggle. This l
 
 When using this property, it should be applied to all items. Avoid mixing with default toggles.
 
-![Example of toggle content](/assets/components/accordion/toggle-content-interactive.png =800x*)
+![Accordion with containsInteractive, the expand icon becomes a separate button so the interactive content inside the accordion toggle is not nested within the expand button.](/assets/components/accordion/toggle-content-interactive.png =800x*)
 
 ### Static
 
@@ -120,9 +120,9 @@ The `isStatic` property removes the the ability to interact with the AccordionIt
 
 This example depicts the `isStatic` property being used to prevent interaction with a skipped step in a triggered Terraform run.
 
-![Example of a Terraform run with a closed static AccordionItem](/assets/components/accordion/accordion-isStatic-example.png)
+![Terraform run details with a static "Cost estimation will not run" item that is not open because the step did not run.](/assets/components/accordion/accordion-isStatic-example.png)
 
-![Example of a Terraform run with an open static AccordionItem](/assets/components/accordion/accordion-isStatic-open-example.png)
+![An Error logs Accordion item is labeled static and open so a user can see the error.](/assets/components/accordion/accordion-isStatic-open-example.png)
 
 ## Content type
 
@@ -158,7 +158,7 @@ Nesting Accordions can help organize complex content, but should be used in mode
 
 Use nested Accordions for up to two layers of related content. You can nest `flush` Accordions within each other or inside `card` type Accordions.
 
-![Example of a flush Accordion nested inside of a card within another flush Accordion](/assets/components/accordion/accordion-nesting-do.png)
+![](/assets/components/accordion/accordion-nesting-do.png)
 !!!
 
 !!! Dont
@@ -178,7 +178,7 @@ We recommend using a `secondary` [Button](/components/button#secondary) above th
 
 To ensure consistency across all products, use “Expand all” / “Collapse all” as the Button label and the `unfold-open` and `unfold-close` icons in the leading position.
 
-![Secondary & tertiary button examples used for “Expand all” and “Collapse all” functionality](/assets/components/accordion/accordion-patterns-expand-collapse-all-labels.png)
+![](/assets/components/accordion/accordion-patterns-expand-collapse-all-labels.png)
 
 Note that if an AccordionItem is static, the expand/collapse all feature will not affect its behavior.
 
@@ -186,5 +186,5 @@ Note that if an AccordionItem is static, the expand/collapse all feature will no
 
 Avoid using this feature if only one AccordionItem is visible.
 
-![show example of terraform roles flyout design](/assets/components/accordion/accordion-patterns-collapse-all-dont.png)
+![](/assets/components/accordion/accordion-patterns-collapse-all-dont.png)
 !!!

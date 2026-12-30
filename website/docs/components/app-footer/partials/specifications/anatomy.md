@@ -1,6 +1,6 @@
 ## Anatomy
 
-![Anatomy of AppFooter](/assets/components/app-footer/app-footer-anatomy.png)
+![](/assets/components/app-footer/app-footer-anatomy.png)
 
 
 | Element               | Usage                                              |

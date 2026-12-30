@@ -1,6 +1,6 @@
 ## Anatomy
 
-![Button anatomy](/assets/components/button/button-anatomy.png =643x*)
+![](/assets/components/button/button-anatomy.png =643x*)
 
 | Element          | Usage                                           |
 |------------------|-------------------------------------------------|

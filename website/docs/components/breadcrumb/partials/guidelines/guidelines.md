@@ -62,7 +62,7 @@ The last item in a the breadcrumb should always be the current page, and it shou
 
 The truncated menu will include all of the hidden Breadcrumb Items. Clicking on the toggle or using `enter` or `spacebar` will open the truncated menu.
 
-![Example of the spacing of used in a truncated menu](/assets/components/breadcrumb/breadcrumb-truncated-dropdown.png =366x*)
+![](/assets/components/breadcrumb/breadcrumb-truncated-dropdown.png =366x*)
 
 ## Icons
 

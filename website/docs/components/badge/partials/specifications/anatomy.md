@@ -1,6 +1,6 @@
 ## Anatomy
 
-![Anatomy of the badge component](/assets/components/badge/badge-anatomy.png =183x*)
+![](/assets/components/badge/badge-anatomy.png =183x*)
 
 | Element    | Usage                                                                        |
 |----------- | ---------------------------------------------------------------------------- |

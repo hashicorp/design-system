@@ -96,7 +96,7 @@ Instead, use the Application State as the only means of drawing attention to the
 
 Dropdowns can be used as actions in the footer in rare cases. Limit dropdowns to one per Application State.
 
-![Showing an empty state with a primary button with a page header with out one](/assets/components/application-state/application-state-dropdown-actions.png)
+![An empty state using the Applicaton State with Create new secret dropdown open, showing Static secret and Auto-rotating secret options.](/assets/components/application-state/application-state-dropdown-actions.png)
 
 ## Width constraints
 
