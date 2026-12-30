@@ -29,7 +29,7 @@ Sorting is not supported for nested rows at this time.
 - In addition to standard sorting methods (like alphabetical or chronological), domain-specific sorting, such as by status severity, can also be useful.
 - Sorting is not relevant for all content and should be applied thoughtfully.
 
-![](/assets/components/table/advanced-table/table-sorting.png)
+![Column headers showing no sorting, not sorted, descending, and ascending states. Sortable columns use a gray bidirectional arrow when not sorted and a blue arrow indicating the sort direction when sorted.](/assets/components/table/advanced-table/table-sorting.png)
 
 ### Tooltips
 

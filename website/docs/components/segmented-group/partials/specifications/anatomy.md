@@ -7,7 +7,7 @@
 The Segmented Group `Base` component is only available in Figma and is suited for less complex scenarios which don’t perform complex filtering or functions.
 !!!
 
-![Segmented Group Base Anatomy](/assets/components/form/segmented-group/segmented-group-anatomy-base.png =600x*)
+![](/assets/components/form/segmented-group/segmented-group-anatomy-base.png =600x*)
 
 | Element | Usage |
 |---------|-------|
@@ -32,4 +32,4 @@ The Segments contained within a Segmented Group are extensions of Helios form co
 
 The Segmented Group doesn’t have its own state intrinsically; instead, the nested Segments should maintain their own interactive state corresponding with the main component specs.
 
-![Primitive component states](/assets/components/form/segmented-group/segmented-group-states.png)
+![](/assets/components/form/segmented-group/segmented-group-states.png)

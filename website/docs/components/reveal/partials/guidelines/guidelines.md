@@ -19,14 +19,14 @@
 
 Don’t use vague or unrelated text to describe the content.
 
-![Reveal example with a form](/assets/components/reveal/toggle-text-dont.png =591x*)
+![A Reveal labeled "Click here" below a CIDR block input.](/assets/components/reveal/toggle-text-dont.png =591x*)
 !!!
 
 !!! Do
 
 Use meaningful text that relates to the content inside.
 
-![Reveal example with a form](/assets/components/reveal/toggle-text-do.png =591x*)
+![A Reveal labeled "Show recommendations" below a CIDR block input.](/assets/components/reveal/toggle-text-do.png =591x*)
 !!!
 
 ## Content type
@@ -35,12 +35,12 @@ The Reveal component should be used for hiding and showing simple content. For c
 
 !!! Dont
 
-![Reveal example with complex content](/assets/components/reveal/content-type-dont.png =725x*)
+![A Reveal labeled with a route ID expands to a table of route IDs and destination subnets.](/assets/components/reveal/content-type-dont.png =725x*)
 !!!
 
 !!! Do
 
-![Reveal example with simple content](/assets/components/reveal/content-type-do.png =604x*)
+![A Reveal labeled "Developer instructions" expands to a short numbered list.](/assets/components/reveal/content-type-do.png =604x*)
 !!!
 
 ## Spacing
