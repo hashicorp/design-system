@@ -1,6 +1,6 @@
 ## Anatomy
 
-![Toast Anatomy](/assets/components/toast/toast-anatomy.png =427x*)
+![](/assets/components/toast/toast-anatomy.png =427x*)
 
 | Element          | Usage                                            |
 |------------------|--------------------------------------------------|

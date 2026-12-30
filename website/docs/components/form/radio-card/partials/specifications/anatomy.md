@@ -1,7 +1,7 @@
 ## Anatomy
 
 ### Item
-![Radio Card item anatomy](/assets/components/form/radio-card/radio-card-anatomy.png =599x*)
+![](/assets/components/form/radio-card/radio-card-anatomy.png =599x*)
 
 | Element           | Usage                                                            |
 |-------------------|----------------------------------------------------------------- |
@@ -15,7 +15,7 @@
 
 ### Group
 
-![Anatomy of the Radio Card group](/assets/components/form/radio-card/radio-card-group-anatomy.png =941x*)
+![](/assets/components/form/radio-card/radio-card-group-anatomy.png =941x*)
 
 | Element           | Usage                                                       |
 |-------------------|-------------------------------------------------------------|

@@ -1,6 +1,6 @@
 ## Anatomy
 
-![Anatomy of the Standalone Link](/assets/components/link/standalone/link-anatomy.png =512x*)
+![](/assets/components/link/standalone/link-anatomy.png =512x*)
 
 | Element          | Usage                 |
 |------------------|-----------------------|

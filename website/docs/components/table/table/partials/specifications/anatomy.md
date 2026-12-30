@@ -2,7 +2,7 @@
 
 ### Table headers
 
-![Table header anatomy](/assets/components/table/table-header-select-anatomy.png)
+![](/assets/components/table/table-header-select-anatomy.png)
 
 | Element          | Usage                                           |
 |------------------|-------------------------------------------------|
@@ -14,7 +14,7 @@
 
 ### Table cells
 
-![Table cells anatomy](/assets/components/table/table-cell-select-anatomy.png)
+![](/assets/components/table/table-cell-select-anatomy.png)
 
 | Element      | Usage    |
 |--------------|----------|

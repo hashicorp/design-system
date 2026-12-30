@@ -2,7 +2,7 @@
 
 ### Form::Toggle::Field
 
-![Toggle field anatomy](/assets/components/form/toggle/toggle-anatomy.png =506x*)
+![](/assets/components/form/toggle/toggle-anatomy.png =506x*)
 
 | Element          | Usage                |
 |------------------|----------------------|
@@ -13,7 +13,7 @@
 
 ### Form::Toggle::Group
 
-![Toggle Group anatomy](/assets/components/form/toggle/toggle-group-anatomy.png =325x*)
+![](/assets/components/form/toggle/toggle-group-anatomy.png =325x*)
 
 | Element          | Usage                           |
 |------------------|---------------------------------|

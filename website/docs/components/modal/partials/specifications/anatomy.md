@@ -1,6 +1,6 @@
 ## Anatomy
 
-![Anatomy of a modal](/assets/components/modal/modal-anatomy.png)
+![](/assets/components/modal/modal-anatomy.png)
 
 | Element          | Usage                                           |
 |------------------|-------------------------------------------------|
