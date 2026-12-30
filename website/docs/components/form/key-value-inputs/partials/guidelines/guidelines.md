@@ -107,7 +107,7 @@ Once content is entered in either of the two inputs, the delete button will beco
 
 If more than one row is present, users can opt to delete any of the rows.
 
-![A user's cursor is hovering over the second row's delete button](/assets/components/form/key-value-inputs/key-value-inputs-ip-delete-any-row.png)
+![](/assets/components/form/key-value-inputs/key-value-inputs-ip-delete-any-row.png)
 
 ## Footer
 
@@ -125,13 +125,13 @@ Use a compact alert to notify the user when they've reached a maximum number of 
 
 This uses the compact `neutral` Alert to avoid visually competing with other high-priority feedback, such as input errors.
 
-![A compact neutral alert that says "Limit of fifteen invites has been reached."](/assets/components/form/key-value-inputs/key-value-inputs-footer-notification.png)
+![A compact neutral alert says, "Only fifteen invites can be added at a time."](/assets/components/form/key-value-inputs/key-value-inputs-footer-notification.png)
 
 ### Validation
 
 If a specific error is associated with the fieldset, it will be displayed below the add button.
 
-![Below the legend and helper text is a compact critical alert showing a fieldset error that the user has reached the maximum number of rows.](/assets/components/form/key-value-inputs/key-value-inputs-fieldset-error.png)
+![IP address configuration rows with a critical "Couldn't save IP addresses" error below the Add IP address button.](/assets/components/form/key-value-inputs/key-value-inputs-fieldset-error.png)
 
 For additional information on form validation, read more about this in our [form patterns validation documentation](/patterns/form-patterns?tab=validation).
 

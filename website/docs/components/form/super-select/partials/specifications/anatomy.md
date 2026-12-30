@@ -1,6 +1,6 @@
 ## Anatomy
 
-![Anatomy of SuperSelect](/assets/components/form/super-select/super-select-anatomy.png)
+![](/assets/components/form/super-select/super-select-anatomy.png)
 
 
 | Element           | Usage                                                       |

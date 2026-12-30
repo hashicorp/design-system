@@ -53,7 +53,7 @@ When the viewport width falls below the [“md” breakpoint](/foundations/break
 
 Organize inputs together when they are closely related and beneficial to read together. No more than three inputs should be put within a single row.
 
-![Three credit card information fields arranged with one full width field followed by a row of two side-by-side equal width fields](/assets/components/form/layout/form-do-rows.png)
+![Four fields arranged in separate rows: Full name and Credit card number at full width, then Expiration date and CVC side by side.](/assets/components/form/layout/form-do-rows.png)
 
 !!!
 
@@ -61,7 +61,7 @@ Organize inputs together when they are closely related and beneficial to read to
 
 Place inputs in rows to save space or create columns within the form.
 
-![Three equal width fields for credit card information arranged in a single row](/assets/components/form/layout/form-dont-rows.png)
+![Four equal-width fields: Full name, Credit card number, Expiration date, and CVC—in one row.](/assets/components/form/layout/form-dont-rows.png)
 
 !!!
 
@@ -73,7 +73,7 @@ A Separator can be placed between Sections when a clearer visual distinction bet
 
 Use a Separator to add space between Sections or before a new Section Header. 
 
-![Separator used to add extra visual differentiation between two Sections](/assets/components/form/layout/divider-spacing-do.png)
+![](/assets/components/form/layout/divider-spacing-do.png)
 
 !!!
 
@@ -81,7 +81,7 @@ Use a Separator to add space between Sections or before a new Section Header.
 
 Don’t use a Separator between the last Section and Form Footer / Button Set.
 
-![Separator being uses after all the content in a form](/assets/components/form/layout/divider-spacing-dont.png)
+![](/assets/components/form/layout/divider-spacing-dont.png)
 
 !!!
 

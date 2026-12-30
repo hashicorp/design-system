@@ -13,7 +13,7 @@
 
 The Tag component can be used in several different layouts, but we commonly see them in a list or a group. They will fill the parent container and then wrap, as necessary.
 
-![Skeleton of an app with tags in a list below the heading.](/assets/components/tag/tag-layout-list.png =678x*)
+![Skeleton of an app with Tags arranged in a horizontal row above the content cards.](/assets/components/tag/tag-layout-list.png =678x*)
 <Doc::ImageCaption @text="Tag layout as a list"/>
 
 ![Skeleton of an app with tags in a group where they fill the container and wrap onto 4 rows.](/assets/components/tag/tag-layout-group.png =818x*)

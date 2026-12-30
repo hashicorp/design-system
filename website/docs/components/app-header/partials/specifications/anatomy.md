@@ -1,10 +1,10 @@
 ## Anatomy
 
-![Anatomy of the large App Header](/assets/components/app-header/app-header-anatomy-large.png)
+![](/assets/components/app-header/app-header-anatomy-large.png)
 
 <Doc::ImageCaption @text="Large viewports"/>
 
-![Anatomy of the small App Header](/assets/components/app-header/app-header-anatomy-small.png)
+![](/assets/components/app-header/app-header-anatomy-small.png)
 
 <Doc::ImageCaption @text="Small viewports"/>
 

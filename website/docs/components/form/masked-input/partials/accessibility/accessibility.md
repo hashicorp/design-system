@@ -5,20 +5,20 @@
 
 Focus on the input
 
-![Keyboard masked input focus example](/assets/components/form/masked-input/masked-input-focus.png =836x*)
+![Masked input values hidden, focus is on the input.](/assets/components/form/masked-input/masked-input-focus.png =836x*)
 
 <Doc::Badge @type="neutral">Tab</Doc::Badge>
 
 Move focus to the toggle button
 
-![Keyboard masked input toggle focus example](/assets/components/form/masked-input/masked-input-toggle-focus.png =836x*)
+![Masked input values hidden, focus is on the visibility toggle.](/assets/components/form/masked-input/masked-input-toggle-focus.png =836x*)
 
 <Doc::Badge @type="neutral">Spacebar</Doc::Badge>
 <Doc::Badge @type="neutral">Enter</Doc::Badge>
 
 Activates toggle to show/hide the input value
 
-![Keyboard masked input toggle focus example](/assets/components/form/masked-input/masked-input-toggle-activated.png =836x*)
+![Masked input values shown in clear text after activating the visibility toggle.](/assets/components/form/masked-input/masked-input-toggle-activated.png =836x*)
 
 ## Conformance rating
 

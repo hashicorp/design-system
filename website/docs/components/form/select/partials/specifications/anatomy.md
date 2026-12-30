@@ -1,6 +1,6 @@
 ## Anatomy
 
-![Anatomy of the Select component](/assets/components/form/select/select-anatomy.png =593x*)
+![](/assets/components/form/select/select-anatomy.png =593x*)
 
 | Element           | Usage                                                       |
 |-------------------|-------------------------------------------------------------|

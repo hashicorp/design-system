@@ -51,7 +51,7 @@ _Test and interact with the default messaging examples in the [primitive code](/
 
 The default messages provide a consistent messaging pattern for the component by clearly communicating length requirements to the user while displaying their progress towards meeting the requirements.
 
-![A workspace name textarea with the text "work" entered. If the character count is showing current length, it reads "4 characters entered". If maximum length, it reads "21 characters remaining". If minimum length, it reads "1 character remaining".](/assets/components/form/textarea/textarea-character-count-defaults-filled.png)
+![Three textarea examples containing "work" show: current length, 4 characters entered; maximum length, 21 characters allowed; and minimum length, 1 character required.](/assets/components/form/textarea/textarea-character-count-defaults-filled.png)
 
 ### Usage in Figma
 

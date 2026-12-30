@@ -13,7 +13,7 @@ When displaying additional context or information that is not critical to the us
 
 Use tooltips to provide additional context or supplementary non-critical information.
 
-![Correct use of a tooltip](/assets/components/tooltip/tooltip-when-to-use.png)
+![Tooltip on a Terraform logo that says "Terraform"](/assets/components/tooltip/tooltip-when-to-use.png)
 
 !!!
 
@@ -21,7 +21,7 @@ Use tooltips to provide additional context or supplementary non-critical informa
 
 Avoid using tooltips to place crucial information related to the user’s task.
 
-![Incorrect use of a tooltip](/assets/components/tooltip/tooltip-when-not-to-use.png)
+![Tooltip on an input that says "To confirm, type DELETE".](/assets/components/tooltip/tooltip-when-not-to-use.png)
 
 !!!
 
@@ -32,6 +32,6 @@ Tooltips can be placed in various positions relative to the UI element they are 
 
 The most common options are: `top`, `bottom`, `left`, `right`.
 
-![Tooltip with wrapped text](/assets/components/tooltip/tooltip-placement.png)
+![](/assets/components/tooltip/tooltip-placement.png)
 
 The tooltip supports additional placement options: `top-start`, `top-end`, `bottom-start`, `bottom-end`, `left-start`, `left-end`, `right-start`, `right-end`.

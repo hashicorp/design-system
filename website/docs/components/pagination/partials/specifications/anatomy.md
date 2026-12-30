@@ -1,9 +1,8 @@
 ## Anatomy
 
-<!-- image then table -->
 ### Pagination
 
-![Anatomy of the pagination](/assets/components/pagination/pagination-anatomy.png)
+![](/assets/components/pagination/pagination-anatomy.png)
 
 | Element          | Usage                                           |
 |------------------|-------------------------------------------------|
@@ -13,7 +12,7 @@
 
 ### Pagination Nav
 
-![Anatomy of the pagination nav](/assets/components/pagination/pagination-nav-anatomy.png)
+![](/assets/components/pagination/pagination-nav-anatomy.png)
 
 | Element          | Usage                                           |
 |------------------|-------------------------------------------------|
@@ -24,7 +23,7 @@
 
 ### Pagination Info
 
-![Anatomy of the pagination info](/assets/components/pagination/pagination-info-anatomy.png =20%x20%)
+![](/assets/components/pagination/pagination-info-anatomy.png =20%x20%)
 
 | Element          | Usage                                           |
 |------------------|-------------------------------------------------|
@@ -33,7 +32,7 @@
 
 ### Size Selector
 
-![Anatomy of the size selector](/assets/components/pagination/pagination-size-selector-anatomy.png =25%x25%)
+![](/assets/components/pagination/pagination-size-selector-anatomy.png =25%x25%)
 
 | Element          | Usage                                           |
 |------------------|-------------------------------------------------|
@@ -44,8 +43,8 @@
 
 ### Default
 
-![Default states](/assets/components/pagination/pagination-state-default.png)
+![Not sorted page number states: default, hover, active, and focus. Hover and active makes the number blue and focus adds a blue ring.](/assets/components/pagination/pagination-state-default.png)
 
 ### Selected
 
-![Default states](/assets/components/pagination/pagination-state-selected.png)
+![Sorted page number states: default, hover, active, and focus. Hover and active makes the number blue and focus adds a blue ring. All have a blue underline below the page number to indicate that it is selected.](/assets/components/pagination/pagination-state-selected.png)

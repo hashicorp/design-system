@@ -28,13 +28,13 @@ If you're using an interactive element (like an `<a>` or `<button>`) as the main
 
 When the card is interactive, only static elements should be contained within it.
 
-![An interactive card with a table with links and buttons within.](/assets/components/card/card-do-flat-internal.png)
+![](/assets/components/card/card-do-flat-internal.png)
 
 !!!
 
 ## Levels
 
-![example of card styles for various levels, including: base, mid, and high](/assets/components/card/card-levels.png)
+![example of card styles for various levels, including: base, mid, and high which chagnes the amount of shadow behind the card.](/assets/components/card/card-levels.png)
 
 ### Base
 
@@ -52,19 +52,19 @@ Use for the raised (hover) state of **interactive cards**.
 
 Card containers come with or without borders.
 
-![example of card styles with and without borders](/assets/components/card/card-borders.png)
+![](/assets/components/card/card-borders.png)
 
 ## Background
 
 There are two backgrounds available: `neutral-primary` and `neutral-secondary`.
 
-![example of card styles in two background colors: neutral-primary and neutral-secondary](/assets/components/card/card-backgrounds.png)
+![](/assets/components/card/card-backgrounds.png)
 
 ## Recommended spacing
 
 We recommend the following spacing options for cards:
 
-![example of card styles for recommended spacing options: 16px, 24px, 16px 24px, 24px 16px](/assets/components/card/card-spacing.png)
+![](/assets/components/card/card-spacing.png)
 
 - 16px all around
 - 24px all around

@@ -1,9 +1,7 @@
 ## Anatomy
 
-<!-- image then table -->
-![Anatomy of form MaskedInput](/assets/components/form/masked-input/masked-input-anatomy.png =836x*)
+![](/assets/components/form/masked-input/masked-input-anatomy.png =836x*)
 
-<!-- this is just an example, refer to other components to see how to fill this table -->
 | Element          | Usage                                           |
 |------------------|-------------------------------------------------|
 | Label             | Required                                       |
@@ -12,4 +10,5 @@
 | Placeholder/Value | Optional                                       |
 | Toggle button     | Required                                       |
 | Control           | Required                                       |
+| Character count   | Optional                                       |
 | Error message     | Triggered by system                            |

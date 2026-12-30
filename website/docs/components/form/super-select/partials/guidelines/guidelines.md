@@ -17,13 +17,13 @@
 
 Selection is limited to a single option item.
 
-![Single selection example with list open](/assets/components/form/super-select/super-select-single-variant-text.png)
+![](/assets/components/form/super-select/super-select-single-variant-text.png)
 
 ### Multiple
 
 Multiple options can be selected.
 
-![Multiple selection example with list open](/assets/components/form/super-select/super-select-multiple-variant.png)
+![](/assets/components/form/super-select/super-select-multiple-variant.png)
 
 ## Trigger value states
 
@@ -31,13 +31,13 @@ Multiple options can be selected.
 
 The trigger is empty by default, indicating that nothing is selected.
 
-![Showing an empty trigger, indicating to the user there is no option selected yet](/assets/components/form/super-select/super-select-trigger-empty.png)
+![](/assets/components/form/super-select/super-select-trigger-empty.png)
 
 **Placeholder text**
 
 Placeholder text can be added to the trigger to provide the user additional context. However, this information should not be required for them to carry out a task.
 
-![Showing placeholder text inside of the trigger, still indicating no selection is made, but with some additional guidance](/assets/components/form/super-select/super-select-trigger-placeholder-text.png)
+![](/assets/components/form/super-select/super-select-trigger-placeholder-text.png)
 
 **Filled**
 
@@ -45,7 +45,7 @@ When one or more values are selected, the trigger is populated with the selected
 
 In the SuperSelect Multiple component, a count of the number of selected items displays when one or more selections have been made.
 
-![Showing preselected options in both a single and multiple variant. This helps show something has been preselected previously and the user can update their options](/assets/components/form/super-select/super-select-trigger-filled.png)
+![](/assets/components/form/super-select/super-select-trigger-filled.png)
 
 ## Before and after options
 
@@ -59,7 +59,7 @@ BeforeOptions allows for either a search field or generic content to be displaye
 
 If enabled, search allows the user to filter results based on a query.
 
-![Search enabled before the list in both Single and Multiple components](/assets/components/form/super-select/super-select-before-options-search.png)
+![A single-select list with a search field above the options.](/assets/components/form/super-select/super-select-before-options-search.png)
 
 #### Generic content
 
@@ -71,7 +71,7 @@ If enabled, generic content will occupy this space.
 
 We recommend against placing heavy UI elements in custom content as it can draw attention away from the list options and will only be visible when the menu is open. Consider placing such content outside the list relative to the trigger for better visibility.
 
-![Custom content enabled before the list in both Single and Multiple components](/assets/components/form/super-select/super-select-dont-visually-heavy.png)
+![A multiple-select list with a prominent outage alert above the options.](/assets/components/form/super-select/super-select-dont-visually-heavy.png)
 
 !!!
 
@@ -87,57 +87,57 @@ By default, the footer displays below the options list and contains content and/
 
 The footer for the Single component includes a total count, which is customizable to fit the context. However, we recommend using "{xx} total" to maintain consistency across products.
 
-![Generic content enabled before the list in both Single and Multiple components](/assets/components/form/super-select/super-select-single-variant-footer-with-counter.png)
+![](/assets/components/form/super-select/super-select-single-variant-footer-with-counter.png)
 
 ##### Multiple
 
 The footer for the Multiple component includes a total count and list modifier buttons. While the count text can be customized, we recommend using "{xx} total" to drive consistency across products.
 
-![Generic content enabled before the list in both Single and Multiple components](/assets/components/form/super-select/super-select-multiple-variant-footer.png)
+![Generic content after the list options contains "Show selected" button, "Clear selected" button, and "6 total" text.](/assets/components/form/super-select/super-select-multiple-variant-footer.png)
 
 The “Show selected” button displays only the selected options in the list. When toggled, the text changes to “Show all.”
 
-![Flow showing the behavior of the show selected button and how it toggles the list to only display selected list items](/assets/components/form/super-select/super-select-flow-select-all.png)
+![](/assets/components/form/super-select/super-select-flow-select-all.png)
 
 If “Show selected” is toggled when no options have been selected, a message will appear notifying the user.
 
-![Flow showing the behavior of the show selected button when no selections have been made yet.](/assets/components/form/super-select/super-select-flow-no-selections-select-all.png)
+![List with no options, just text "No options selected". "Show all" button and "6 total" text in the generic content after the list.](/assets/components/form/super-select/super-select-flow-no-selections-select-all.png)
 
 The “Clear selected” button clears all selections and reverts the Super Select to its default/deselected state. This button is hidden if no options are selected.
 
-![Flow showing the behavior of the clear selected button and how it reverts the Super Select's state to the default one](/assets/components/form/super-select/super-select-flow-clear-selected.png)
+![](/assets/components/form/super-select/super-select-flow-clear-selected.png)
 
 ##### Footer with generic content
 
 The footer can contain generic content instead of the default content. This is helpful in maintaining the standard appearance of the footer container while allowing for custom usage.
 
-![Showing the footer with generic content inside.](/assets/components/form/super-select/super-select-single-multiple-footer-custom-content.png) 
+![](/assets/components/form/super-select/super-select-single-multiple-footer-custom-content.png) 
 
 #### Generic content
 
 If enabled, generic content will occupy this space.
 
-![Showing the afterOptions slot with generic content](/assets/components/form/super-select/super-select-after-options-custom-content.png)
+![](/assets/components/form/super-select/super-select-after-options-custom-content.png)
 
 ## List
 
 ### Positioning
 
-Lists can be positioned to the left or right, as well as above or below the trigger as necessary to fit within the UI. These options are only available when `matchTriggerWidth` is set to `false`. This affects the ember component only.
+Lists can be positioned to the left or right, as well as above or below the trigger as necessary to fit within the UI. These options are only available when `matchTriggerWidth` is set to `false`. This affects the Ember component only.
 
-![Showing the different list positions (left, right + top and bottom)](/assets/components/form/super-select/super-select-list-positioning.png)
+![](/assets/components/form/super-select/super-select-list-positioning.png)
 
 ### Width
 
 By default, the width of the list matches the trigger width.
 
-![Showing the list's width matching the trigger's](/assets/components/form/super-select/super-select-list-width-matching.png)
+![](/assets/components/form/super-select/super-select-list-width-matching.png)
 
 #### Auto width
 
 If the list width is set to “auto" it will match the width of the longest list item, which may result in the list being narrower or wider than the trigger width. A `max-width` can also be defined for the list.
 
-![Showing the list's auto width, resizing to the longest list item](/assets/components/form/super-select/super-select-list-width-auto.png)
+![](/assets/components/form/super-select/super-select-list-width-auto.png)
 
 ## ListItem Types
 
@@ -148,23 +148,23 @@ There are four types of ListItems, two of which are component-specific.
 - `Title` is used to group ListItems together and help visually organize groups.
 - `Separator` is used to create a visual separation between groups.
 
-![Showing the different list types](/assets/components/form/super-select/super-select-list-item-types.png)
+![](/assets/components/form/super-select/super-select-list-item-types.png)
 
 ## Groups
 
 ListItems can be grouped visually by adding a title and a separator. The last group in the list doesn’t require a separator.
 
-![Groups of list items represented in both Single and Multiple components](/assets/components/form/super-select/super-select-group-list-items.png)
+![](/assets/components/form/super-select/super-select-group-list-items.png)
 
 ## Required and optional
 
 For complex forms, required fields should be indicated. This is the most explicit and transparent method to ensure users don’t have to make assumptions. Read more about best practices for [marking required fields in forms](https://www.nngroup.com/articles/required-fields/).
 
-![Showing required next to the label for the Super Select](/assets/components/form/super-select/super-select-required.png )
+![](/assets/components/form/super-select/super-select-required.png )
 
 For shorter, simpler forms (e.g., login/signup and feedback requests), indicate optional fields instead.
 
-![Showing optional next to the label for the Super Select](/assets/components/form/super-select/super-select-optional.png )
+![](/assets/components/form/super-select/super-select-optional.png )
 
 ## Error validation
 

@@ -20,7 +20,7 @@ While the Ember component allows flexibility in the ordering of links and conten
 
 The StatusLink is used to communicate the application status via a third-party service or tool (such as statuspage.io). If needed, the status can be customized to suit the specific product needs.
 
-![Example of status link options](/assets/components/app-footer/status-link-options.png)
+![The status link options: operational, degraded, maintenance, outage, and fallback.](/assets/components/app-footer/status-link-options.png)
 
 ## Legal links
 
@@ -83,8 +83,8 @@ The `Large` size accounts for most larger viewport sizes and, depending on the n
 
 _Please note, this screenshot is reduced in size to fit within the content container of the website._
 
-![Example of the App Footer at a large screen size](/assets/components/app-footer/app-footer-large.png)
+![For the large size in Figma, the App Footer content is in one row.](/assets/components/app-footer/app-footer-large.png)
 
 ### Small
 
-![Example of the App Footer at a small screen size](/assets/components/app-footer/app-footer-small.png)
+![For the small size in Figma, the App Footer content wraps into separate centered rows.](/assets/components/app-footer/app-footer-small.png)

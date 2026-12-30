@@ -2,7 +2,7 @@
 
 ### Form::Radio::Field
 
-![Radio Field anatomy](/assets/components/form/radio/radio-anatomy.png =503x*)
+![](/assets/components/form/radio/radio-anatomy.png =503x*)
 
 | Element           | Usage                                                       |
 |-------------------|-------------------------------------------------------------|
@@ -13,7 +13,7 @@
 
 ### Form::Radio::Group
 
-![Radio group anatomy](/assets/components/form/radio/radio-group-anatomy.png =483x*)
+![](/assets/components/form/radio/radio-group-anatomy.png =483x*)
 
 | Element           | Usage                                                       |
 |-------------------|-------------------------------------------------------------|

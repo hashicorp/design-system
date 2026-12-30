@@ -18,7 +18,7 @@
 - In addition to standard sorting methods (like alphabetical or chronological), domain-specific sorting, such as by status severity, can also be useful.
 - Sorting is not relevant for all content and should be applied thoughtfully.
 
-![](/assets/components/table/table-sorting.png)
+![Column headers showing no sorting, not sorted, descending, and ascending states. Sortable columns use a gray bidirectional arrow when not sorted and a blue arrow indicating the sort direction when sorted.](/assets/components/table/table-sorting.png)
 
 ### Tooltips
 
@@ -29,13 +29,13 @@ Some common examples where it may be useful to provide additional context in a t
 - When the label contains a product or HashiCorp-specific term.
 - When the label refers to a setting that can be changed elsewhere in the application.
 
-![Tooltips in a Header Column](/assets/components/table/table-tooltip-example.png)
+![](/assets/components/table/table-tooltip-example.png)
 
 !!! Dont
 
 We recommend against using a tooltip in all or most column labels in a table as this can add unnecessary visual clutter and increase the cognitive load on the user.
 
-![Tooltips in every column in a table](/assets/components/table/table-tooltip-dont.png)
+![](/assets/components/table/table-tooltip-dont.png)
 !!!
 
 ### Width
@@ -53,7 +53,7 @@ The column placement property is only relevant in Figma and doesn’t exist as a
 
 Column placement determines the visual styling based on where the column is within the table structure.
 
-![](/assets/components/table/table-col-placement.png)
+![Header and body cell examples compare start, middle, and end column placement. The outer corners of the start and end headers are rounded.](/assets/components/table/table-col-placement.png)
 
 ### Alignment
 
@@ -104,7 +104,7 @@ Common examples of right alignment include:
 
 Don’t align content of varied lengths to the right. This can make it difficult to read by forcing an unnatural [reading pattern](/patterns/button-organization?tab=research#layout-and-reading-patterns).
 
-![Right alignment with content that is variable in length](/assets/components/table/end-alignment-variable-length.png)
+![Column of badges that are right aligned where badges have text of variable length.](/assets/components/table/end-alignment-variable-length.png)
 
 !!!
 
@@ -116,7 +116,7 @@ We don’t recommend centered or justified content alignment. These can be diffi
 
 Don’t center header labels or cell content within a table.
 
-![Example of centered content within a table](/assets/components/table/center-justified-alignment.png)
+![](/assets/components/table/center-justified-alignment.png)
 !!!
 
 ## Rows
@@ -125,7 +125,7 @@ Don’t center header labels or cell content within a table.
 
 Striping always starts with the second row, distinguishing it from the header.
 
-![Table striping examples](/assets/components/table/table-striping.png)
+![](/assets/components/table/table-striping.png)
 
 #### Benefits of striping
 
@@ -138,7 +138,7 @@ Ensure that content within striped rows maintains adequate color contrast with t
 
 While striping is not required, we recommend it because it enhances readability by alternating row colors, making it easier to scan the data.
 
-![Table striping examples](/assets/components/table/table-striping.png)
+![](/assets/components/table/table-striping.png)
 
 
 ### Placement
@@ -185,11 +185,11 @@ A multi-select consists of:
 
 A "Select all" checkbox is used in the header row to allow the simultaneous selection or deselection of all child rows.
 
-![Example of multi-select in a table header](/assets/components/table/multi-select-header.png)
+![](/assets/components/table/multi-select-header.png)
 
 Individual checkboxes added to each row allow for the selection of that row.
 
-![Example of multi-select within table cells](/assets/components/table/multi-select-cells.png)
+![](/assets/components/table/multi-select-cells.png)
 
 For more details around using a multi-select Table, recommended patterns, and intended interactions visit the [Multi-select patterns](/patterns/table-multi-select) documentation.
 

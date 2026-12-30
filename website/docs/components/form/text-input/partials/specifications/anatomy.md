@@ -1,6 +1,6 @@
 ## Anatomy
 
-![Anatomy of the TextInput](/assets/components/form/text-input/text-input-anatomy.png =593x*)
+![](/assets/components/form/text-input/text-input-anatomy.png =593x*)
 
 | Element           | Usage                                                       |
 |-------------------|-------------------------------------------------------------|
@@ -9,4 +9,5 @@
 | Helper text       | Optional                                                    |
 | Placeholder/Value | Optional                                                    |
 | Control           | Required                                                    |
+| Character count   | Optional                                                    |
 | Error message     | Triggered by system                                         |

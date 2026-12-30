@@ -2,7 +2,7 @@
 
 ### Breadcrumb item
 
-![Anatomy of a breadcrumb item](/assets/components/breadcrumb/breadcrumb-item-anatomy.png =432x*)
+![](/assets/components/breadcrumb/breadcrumb-item-anatomy.png =432x*)
 
 | Element      | Usage                                   |
 | ------------ | --------------------------------------- |
@@ -12,7 +12,7 @@
 
 ### Breadcrumb container
 
-![Anatomy of a breadcrumb component](/assets/components/breadcrumb/breadcrumb-container-anatomy.png =458x*)
+![](/assets/components/breadcrumb/breadcrumb-container-anatomy.png =458x*)
 
 | Element      | Usage                             |
 | ------------ | --------------------------------- |

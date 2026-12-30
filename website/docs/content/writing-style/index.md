@@ -198,7 +198,7 @@ Use when a new entity is produced or destroyed in the system, e.g., "Create proj
 
 !!! Do
 
-![Two buttons, one labeled "create project" with a leading plus icon, and one labelled "delete project" with a leading trash icon](/assets/content/writing-style/writing-style-consistent-termonology-CTA-create-delete-do.png)
+![Two buttons, one labeled "Create project" with a leading plus icon, and one labeled "Delete project" with a leading trash icon.](/assets/content/writing-style/writing-style-consistent-termonology-CTA-create-delete-do.png)
 
 !!!
 
@@ -208,7 +208,7 @@ Use when a new relationship or dependency between existing objects is produced o
 
 !!! Do
 
-![Two buttons, one labeled "Add user" with a leading user icon and the other labeled "Remove user" with a leading trash icon.](/assets/content/writing-style/writing-style-consistent-termonology-CTA-add-remove-do.png)
+![Two buttons labeled "Add user" and "Remove user," each with a leading user icon.](/assets/content/writing-style/writing-style-consistent-termonology-CTA-add-remove-do.png)
 
 !!!
 

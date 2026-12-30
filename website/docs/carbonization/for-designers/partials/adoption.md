@@ -42,7 +42,7 @@ To switch modes for an **object**:
 
 Switching modes will update the visual language of the selected object, including typography, colors, icons, etc.
 
-![Example illustrating the visual difference between icons in hds and icons in cds after switching modes](/assets/carbonization/designers/hds-cds-icon-comparison.png)
+![Calendar, event, watch, and hourglass icons in hds mode have rounded outlines; their cds-0 counterparts have more angular shapes.](/assets/carbonization/designers/hds-cds-icon-comparison.png)
 
 Once you select a mode, a tag with the mode name will appear next to the layer name in the Layers panel.
 

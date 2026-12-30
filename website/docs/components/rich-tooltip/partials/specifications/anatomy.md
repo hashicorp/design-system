@@ -2,7 +2,7 @@
 
 ### Rich Tooltip
 
-![Anatomy of the Rich Tooltip](/assets/components/rich-tooltip/rich-tooltip-anatomy.png)
+![](/assets/components/rich-tooltip/rich-tooltip-anatomy.png)
 
 | Element          | Usage    |
 |------------------|----------|
@@ -13,7 +13,7 @@
 
 ### Toggle
 
-![Toggle Anatomy](/assets/components/rich-tooltip/default-trigger-anatomy.png)
+![](/assets/components/rich-tooltip/default-trigger-anatomy.png)
 
 | Element     | Usage                      |
 |-------------|----------------------------|
@@ -23,5 +23,5 @@
 
 #### States
 
-![Toggle states](/assets/components/rich-tooltip/toggle-states.png)
+![Small, medium, and large Rich Tooltip toggles in default, hover, active, and focus states. Hover and active text and icons become progressively lighter; focus adds a blue outline.](/assets/components/rich-tooltip/toggle-states.png)
 

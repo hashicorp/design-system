@@ -53,7 +53,7 @@ Filters can be applied on a per-filter basis or via live filtering.
 
 Applied filters are represented by a [Tag](/components/tag) displaying the filter parameter (the category or column the filter corresponds to) and the filter value (corresponding with the specific cell content).
 
-![](/assets/components/filter-bar/filter-bar-tag-example.png)
+![Applied filter Tag examples: a generic "Parameter: Value" and an in-context "Run ID: 487kdk3198s...".](/assets/components/filter-bar/filter-bar-tag-example.png)
 
 By default, the text rendered within the Tag uses a standardized format depending on the type of filter:
 
@@ -71,15 +71,15 @@ The [Tag](/components/tag?tab=code#truncation) component truncates at roughly 20
 
 The applied filters section can be collapsed to simplify the UI or expanded to bring focus to the data. This is helpful when many filters are applied or when the data set is complex.
 
-![An example of the collapsed state of the Filter Bar](/assets/components/filter-bar/filter-bar-collapsed.png)
+![](/assets/components/filter-bar/filter-bar-collapsed.png)
 
 When no filters are applied, the applied filters section is collapsed by default and will display an empty state message when expanded.
 
-![An example of the expanded Filter Bar with no filters applied and an empty state](/assets/components/filter-bar/filter-bar-expanded-empty-state.png)
+![Expanded Filter Bar with no filters applied, with empty state "No filters applied" text instead of tags.](/assets/components/filter-bar/filter-bar-expanded-empty-state.png)
 
 When one or more filters are applied, the Filter Bar is expanded by default.
 
-![An example of the expanded Filter Bar with several filters applied](/assets/components/filter-bar/filter-bar-expanded-with-filters.png)
+![Expanded Filter bar with several filters applied and "Clear all filters" button.](/assets/components/filter-bar/filter-bar-expanded-with-filters.png)
 
 ## Clearing filters
 
@@ -93,7 +93,7 @@ Filters can also be cleared individually via the Tag's dismiss button.
 
 ![](/assets/components/filter-bar/filter-bar-clear-individual-filter.png)
 
-When multiple filter values are selected for a single parameter or input fields define the filter, the "Clear selection" button in the dropdown deselects all values for that parameter. 
+When multiple filter values are selected for a single parameter, the "Clear selection" button in the dropdown deselects all values for that parameter. For input fields, the "Clear filter" button clears the operator and input fields.
 
 ![](/assets/components/filter-bar/filter-bar-dropdown-clear-selection-filter.png)
 
@@ -123,13 +123,13 @@ Don't implement search inside a Filter Bar without filters.
 
 Bulk actions, corresponding to our recommendations for [multi-select](/patterns/table-multi-select), can be used to perform actions across multiple results, such as editing, deleting, and selecting subsets of the data set.
 
-![Example of bulk actions](/assets/components/filter-bar/filter-bar-bulk-actions.png)
+![Actions menu with Edit items, Delete items, Select entire data set, and Reset selection.](/assets/components/filter-bar/filter-bar-bulk-actions.png)
 
 ## Generic content
 
 Custom functionality can be added to or replace the Bulk action dropdown. We recommend limiting this to actions or information that directly tie back to the data set.
 
-![Example of generic content](/assets/components/filter-bar/filter-bar-generic-content.png)
+![Filter Bar generic-content examples: a content placeholder and a Custom sort dropdown.](/assets/components/filter-bar/filter-bar-generic-content.png)
 
 ## Filter dropdown
 
@@ -172,7 +172,7 @@ For a full list of supported operators, visit the [specifications](/components/f
 
 While the left panel should always display the list of parameters, the right panel can be customized to meet filtering requirements beyond the out-of-the-box methods.
 
-![](/assets/components/filter-bar/filter-bar-dropdown-custom-filter-example.png)
+![A custom filter with Organization and Project selectors and an Active users input.](/assets/components/filter-bar/filter-bar-dropdown-custom-filter-example.png)
 
 ### Search across filter values
 

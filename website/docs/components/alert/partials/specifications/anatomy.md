@@ -2,9 +2,9 @@
 
 ### Page and inline alerts
 
-![Anatomy of the page alert](/assets/components/alert/alert-anatomy-page.png =768x*)
+![](/assets/components/alert/alert-anatomy-page.png =768x*)
 
-![Anatomy of the inline alert](/assets/components/alert/alert-anatomy-inline.png =704x*)
+![](/assets/components/alert/alert-anatomy-inline.png =704x*)
 
 | Element          | Usage                                           |
 |------------------|-------------------------------------------------|
@@ -19,7 +19,7 @@
 
 ### Compact alerts
 
-![Anatomy of the compact alert](/assets/components/alert/alert-anatomy-compact.png =662x*)
+![](/assets/components/alert/alert-anatomy-compact.png =662x*)
 
 | Element          | Usage                         |
 |------------------|-------------------------------|
