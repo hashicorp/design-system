@@ -95,7 +95,7 @@ jobs:
           echo "packageList=$(echo "$PUBLISHED_PACKAGES" | jq -c 'reduce .[] as $item (""; . + "#### \($item.name)@\($item.version)\n```\npnpm up \($item.name)@rc\n```\n")')" >> "$GITHUB_OUTPUT"
 
       - name: Comment
-        uses: marocchino/sticky-pull-request-comment@0ea0beb66eb9baf113663a64ec522f60e49231c0 # v3.0.4
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
         if: success() && steps.changesets.outputs.published == 'true'
         with:
           header: "rc-release"
@@ -111,7 +111,7 @@ jobs:
             </details>
 
       - name: Comment (no changesets)
-        uses: marocchino/sticky-pull-request-comment@0ea0beb66eb9baf113663a64ec522f60e49231c0 # v3.0.4
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
         if: steps.pending.outputs.has_changesets == 'false'
         with:
           header: "rc-release"
